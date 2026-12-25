@@ -67,7 +67,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_name }}
+          tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
           releaseName: 'Halal OS Desktop __VERSION__ ☪'
           releaseBody: 'Official Multi-Platform Desktop binary builds for Halal OS (Windows, Linux, macOS).'
           releaseDraft: false

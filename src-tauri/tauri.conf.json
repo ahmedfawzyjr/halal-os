@@ -56,7 +56,7 @@
       ],
       "resources": [],
       "externalBin": [],
-      "copyright": "GPL-3.0 - Halal OS Core Foundation",
+      "copyright": "MIT - Halal OS Core Foundation",
       "category": "Productivity",
       "shortDescription": "Sovereign Islamic Operating System Desktop Shell",
       "longDescription": "Halal OS provides a sovereign, privacy-first computing environment with native Islamic features, local AI, and zero cloud telemetry."

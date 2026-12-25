@@ -20,7 +20,6 @@
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=for-the-badge)](CONTRIBUTING.md)
 [![Hacktoberfest](https://img.shields.io/badge/Hacktoberfest-participating-orange?style=for-the-badge)](https://hacktoberfest.com)
 [![Good First Issues](https://img.shields.io/github/issues/ahmedfawzyjr/Halal-OS/good%20first%20issue?style=for-the-badge&color=7057ff)](https://github.com/ahmedfawzyjr/Halal-OS/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
-[![Pull Shark](https://img.shields.io/badge/Pull_Shark-Automated-blue?style=for-the-badge&logo=github)](https://github.com/ahmedfawzyjr/Halal-OS/actions/workflows/pull-shark.yml)
 
 <br/>
 

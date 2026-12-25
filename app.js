@@ -4868,7 +4868,7 @@ function checkForUpdates() {
   el.innerHTML=`<div style="padding:8px;color:var(--color-gold)"><i class="ti ti-loader"></i> Checking�</div>`;
   setTimeout(()=>{ el.innerHTML=`<div style="padding:8px;color:var(--color-emerald)"><i class="ti ti-check"></i> Up to date � v2.0.0</div>`; showInsha('? Up to date','success'); },2500);
 }
-function showLicense() { showInsha('?? GPL-3.0 � Free open source software','success'); }
+function showLicense() { showInsha('?? MIT � Free open source software','success'); }
 function showPrivacyPolicy() { showInsha('?? No data. No telemetry. No tracking. Ever.','success'); }
 function showCredits() { showInsha('?? Linux, GTK4, Rust, Go, Ollama, AntiGravity AI','success'); }
 function showUpdateNotes() { openWindow('window-terminal'); }

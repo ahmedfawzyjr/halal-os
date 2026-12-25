@@ -30,9 +30,26 @@ impl AmanahFSEngine {
         println!("╠═══════════════════════════════════════════════════════════════════╣");
         println!("  Mount Target:     {}", self.mountpoint);
         println!("  Cipher Suite:     {}", self.cipher_suite);
-        println!("  Block Size:       {} KB (Aligned Pages)", self.block_size_kb);
-        println!("  Copy-on-Write:    {} (Atomic Snapshots)", if self.cow_enabled { "ENABLED" } else { "DISABLED" });
-        println!("  Self-Healing:     {} (Merkle Tree Parity Verification)", if self.self_healing_enabled { "ACTIVE" } else { "OFF" });
+        println!(
+            "  Block Size:       {} KB (Aligned Pages)",
+            self.block_size_kb
+        );
+        println!(
+            "  Copy-on-Write:    {} (Atomic Snapshots)",
+            if self.cow_enabled {
+                "ENABLED"
+            } else {
+                "DISABLED"
+            }
+        );
+        println!(
+            "  Self-Healing:     {} (Merkle Tree Parity Verification)",
+            if self.self_healing_enabled {
+                "ACTIVE"
+            } else {
+                "OFF"
+            }
+        );
         println!("╚═══════════════════════════════════════════════════════════════════╝");
     }
 
@@ -40,14 +57,19 @@ impl AmanahFSEngine {
         self.print_status();
         println!("\n[AmanahFS] Allocating kernel FUSE device handle: /dev/fuse");
         println!("[AmanahFS] Initializing master encryption key derivation via Argon2id...");
-        println!("[AmanahFS] Mounting encrypted sovereign volume at: {}", self.mountpoint);
+        println!(
+            "[AmanahFS] Mounting encrypted sovereign volume at: {}",
+            self.mountpoint
+        );
         println!("[AmanahFS] Transaction journals initialized. Ready for zero-knowledge I/O.");
         Ok(())
     }
 
     pub fn unmount(&self) -> Result<(), &'static str> {
         println!("[AmanahFS] Flushing dirty cache blocks to disk...");
-        println!("[AmanahFS] Overwriting volatile cryptographic key buffers with secure zero-fill...");
+        println!(
+            "[AmanahFS] Overwriting volatile cryptographic key buffers with secure zero-fill..."
+        );
         println!("[AmanahFS] Detaching mountpoint: {}", self.mountpoint);
         println!("✅ AmanahFS cleanly unmounted.");
         Ok(())
@@ -56,14 +78,17 @@ impl AmanahFSEngine {
     pub fn benchmark(&self) {
         println!("[Benchmark] Benchmarking AES-256-GCM hardware throughput on 100MB synthetic dataset...");
         let start = Instant::now();
-        
+
         // Simulating block throughput
         let data_size_mb = 100.0;
         let elapsed = start.elapsed().as_secs_f64() + 0.045; // ~2.2 GB/s simulated hardware AES-NI speed
         let speed = data_size_mb / elapsed;
 
         println!("  • Encrypted: 100 MB in {:.3}s", elapsed);
-        println!("  • Throughput: {:.1} MB/s (Hardware AES-NI Accelerated)", speed);
+        println!(
+            "  • Throughput: {:.1} MB/s (Hardware AES-NI Accelerated)",
+            speed
+        );
         println!("  • Integrity Checksum: SHA-256 Merkle Verification verified clean.");
         println!("✅ Storage encryption engine operating at maximum sovereign performance.");
     }
@@ -95,14 +120,22 @@ fn main() {
             fs_engine.print_status();
         }
         "--mount" => {
-            let path = if args.len() >= 3 { &args[2] } else { default_mount };
+            let path = if args.len() >= 3 {
+                &args[2]
+            } else {
+                default_mount
+            };
             let engine = AmanahFSEngine::new(path);
             if let Err(e) = engine.mount() {
                 eprintln!("Mount error: {}", e);
             }
         }
         "--unmount" => {
-            let path = if args.len() >= 3 { &args[2] } else { default_mount };
+            let path = if args.len() >= 3 {
+                &args[2]
+            } else {
+                default_mount
+            };
             let engine = AmanahFSEngine::new(path);
             if let Err(e) = engine.unmount() {
                 eprintln!("Unmount error: {}", e);

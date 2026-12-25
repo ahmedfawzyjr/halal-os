@@ -54,7 +54,7 @@ jobs:
         if: startsWith(matrix.platform, 'ubuntu')
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.0-dev build-essential curl wget file libssl-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libsoup2.4-dev
+          sudo apt-get install -y libwebkit2gtk-4.0-dev build-essential curl wget file libssl-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libsoup2.4-dev libfuse2
 
       - name: Install Node dependencies
         run: npm install
@@ -67,7 +67,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_name }}
+          tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
           releaseName: 'Halal OS Desktop __VERSION__ ☪'
           releaseBody: 'Official Multi-Platform Desktop binary builds for Halal OS (Windows, Linux, macOS).'
           releaseDraft: false
@@ -87,7 +87,7 @@ jobs:
           Get-ChildItem -Path src-tauri/target/release/bundle -Recurse -Include *.msi,*.exe | Get-FileHash -Algorithm SHA256 | Out-File target/checksums/SHA256SUMS-windows.txt
 
       - name: Upload Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: halal-os-desktop-${{ matrix.platform }}
           path: |

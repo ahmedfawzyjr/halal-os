@@ -33,7 +33,7 @@
     "sovereign-os"
   ],
   "author": "Halal OS Core Team <core@halalos.org>",
-  "license": "GPL-3.0",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/halalos/halal-os"

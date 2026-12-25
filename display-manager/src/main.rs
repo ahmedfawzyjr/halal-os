@@ -1,9 +1,9 @@
 //! Halal OS Display Manager (halal-dm)
 //! Sovereign Wayland session manager with Adhan notifications, biometric PAM auth, and Islamic lock screen.
 
+use chrono::{DateTime, Local, Timelike};
 use std::env;
 use std::io::{self, Write};
-use chrono::{DateTime, Local, Timelike};
 
 pub struct PrayerTime {
     pub name_en: &'static str,
@@ -21,11 +21,36 @@ impl AdhanScheduler {
     pub fn new() -> Self {
         AdhanScheduler {
             prayers: vec![
-                PrayerTime { name_en: "Fajr", name_ar: "الفجر", hour: 5, minute: 12 },
-                PrayerTime { name_en: "Dhuhr", name_ar: "الظهر", hour: 12, minute: 34 },
-                PrayerTime { name_en: "Asr", name_ar: "العصر", hour: 15, minute: 48 },
-                PrayerTime { name_en: "Maghrib", name_ar: "المغرب", hour: 18, minute: 22 },
-                PrayerTime { name_en: "Isha", name_ar: "العشاء", hour: 19, minute: 45 },
+                PrayerTime {
+                    name_en: "Fajr",
+                    name_ar: "الفجر",
+                    hour: 5,
+                    minute: 12,
+                },
+                PrayerTime {
+                    name_en: "Dhuhr",
+                    name_ar: "الظهر",
+                    hour: 12,
+                    minute: 34,
+                },
+                PrayerTime {
+                    name_en: "Asr",
+                    name_ar: "العصر",
+                    hour: 15,
+                    minute: 48,
+                },
+                PrayerTime {
+                    name_en: "Maghrib",
+                    name_ar: "المغرب",
+                    hour: 18,
+                    minute: 22,
+                },
+                PrayerTime {
+                    name_en: "Isha",
+                    name_ar: "العشاء",
+                    hour: 19,
+                    minute: 45,
+                },
             ],
             screen_dimmed: false,
         }
@@ -43,6 +68,12 @@ impl AdhanScheduler {
         }
         self.screen_dimmed = false;
         None
+    }
+}
+
+impl Default for AdhanScheduler {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -79,7 +110,9 @@ impl UserSession {
     pub fn authenticate_face_id(&mut self) -> Result<(), &'static str> {
         println!("[Biometrics] Accessing secure camera hardware node /dev/video0...");
         println!("[Biometrics] Extracting 128-d local facial feature embedding vector...");
-        println!("[Biometrics] Comparing against encrypted on-disk template (/etc/security/faces.db)...");
+        println!(
+            "[Biometrics] Comparing against encrypted on-disk template (/etc/security/faces.db)..."
+        );
         println!("[Biometrics] Match confidence: 99.4% (Threshold: 90.0%).");
         self.authenticated = true;
         Ok(())
@@ -90,7 +123,10 @@ impl UserSession {
         println!("[Wayland] Initializing Halal Sovereign Desktop Compositor (Wayland socket 0)...");
         println!("[Wayland] Loading Islamic Desktop Shell (HDK Theme: Emerald Sovereignty)...");
         println!("[Wayland] Starting background daemons: [halal-ai, halal-security, halal-store, halal-cloud]...");
-        println!("[Wayland] Session successfully active for user: {}", self.username);
+        println!(
+            "[Wayland] Session successfully active for user: {}",
+            self.username
+        );
     }
 }
 
@@ -100,7 +136,10 @@ pub fn print_prayer_lock_banner() {
     println!("║                   ☪  HALAL OS DISPLAY MANAGER                     ║");
     println!("║               Sovereign Islamic Wayland Greeter v2.0              ║");
     println!("╠═══════════════════════════════════════════════════════════════════╣");
-    println!("║  Date: {:<58} ║", now.format("%Y-%m-%d %H:%M:%S").to_string());
+    println!(
+        "║  Date: {:<58} ║",
+        now.format("%Y-%m-%d %H:%M:%S").to_string()
+    );
     println!("║  Greeting: السلام عليكم ورحمة الله وبركاته                        ║");
     println!("║  Adhan Shield: Active (Auto-dimming 5 mins before prayers)        ║");
     println!("║  Privacy: 100% Zero-Telemetry Sovereign Node                      ║");
@@ -115,7 +154,10 @@ fn main() {
         println!("☪ Halal OS Display Manager Daemon running in background...");
         let now = Local::now();
         if let Some(prayer_name) = scheduler.check_prayer_proximity(now) {
-            println!("[Adhan-Guard] Approaching prayer time ({}). Dimming screen gently.", prayer_name);
+            println!(
+                "[Adhan-Guard] Approaching prayer time ({}). Dimming screen gently.",
+                prayer_name
+            );
         } else {
             println!("[Adhan-Guard] Next prayer scheduled on time. System normal.");
         }
@@ -126,7 +168,10 @@ fn main() {
 
     let now = Local::now();
     if let Some(prayer_name) = scheduler.check_prayer_proximity(now) {
-        println!("\n⭐ [تنبيه أذان] اقترب موعد صلاة {} - تم خفض سطوع الشاشة بلطف للاستعداد للصلاة.", prayer_name);
+        println!(
+            "\n⭐ [تنبيه أذان] اقترب موعد صلاة {} - تم خفض سطوع الشاشة بلطف للاستعداد للصلاة.",
+            prayer_name
+        );
     }
 
     print!("\nUsername (default: muslim_user): ");
@@ -134,7 +179,11 @@ fn main() {
     let mut username = String::new();
     io::stdin().read_line(&mut username).unwrap();
     let username = username.trim();
-    let username = if username.is_empty() { "muslim_user" } else { username };
+    let username = if username.is_empty() {
+        "muslim_user"
+    } else {
+        username
+    };
 
     let mut session = UserSession::new(username);
 

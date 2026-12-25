@@ -2,7 +2,6 @@
 //! Sovereign telemetry blocking (halalfire), YARA threat scanning (halalguard), and Bubblewrap sandboxing (halalbox).
 
 use std::env;
-use std::collections::HashSet;
 
 pub struct TelemetryBlocker {
     pub blocked_domains: Vec<&'static str>,
@@ -65,13 +64,22 @@ impl TelemetryBlocker {
         println!("  Blocked Telemetry Subnets: {}", self.blocked_ips.len());
         println!("  Mode: Strict Sovereign Privacy (Zero Analytics Egress)");
         println!("╚═══════════════════════════════════════════════════════════════════╝");
-        
+
         println!("[halalfire] Injecting Netfilter/iptables rules into Linux kernel...");
         for domain in self.blocked_domains.iter().take(5) {
             println!("  [DROP] Telemetry domain sinkhole: {}", domain);
         }
-        println!("  ... and {} more trackers sinkholed to 127.0.0.1.", self.blocked_domains.len() - 5);
+        println!(
+            "  ... and {} more trackers sinkholed to 127.0.0.1.",
+            self.blocked_domains.len() - 5
+        );
         println!("[halalfire] All outbound surveillance streams blocked successfully.");
+    }
+}
+
+impl Default for TelemetryBlocker {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -81,18 +89,34 @@ pub struct ThreatScanner {
 
 impl ThreatScanner {
     pub fn new() -> Self {
-        ThreatScanner { yara_rules_loaded: 1420 }
+        ThreatScanner {
+            yara_rules_loaded: 1420,
+        }
     }
 
     pub fn scan_path(&self, path: &str) {
-        println!("[halalguard] Loading {} compiled YARA threat signatures...", self.yara_rules_loaded);
-        println!("[halalguard] Initializing recursive filesystem heuristics on '{}'...", path);
-        
+        println!(
+            "[halalguard] Loading {} compiled YARA threat signatures...",
+            self.yara_rules_loaded
+        );
+        println!(
+            "[halalguard] Initializing recursive filesystem heuristics on '{}'...",
+            path
+        );
+
         println!("  • Checking ELF binary headers & code signing...");
         println!("  • Scanning for stealth miners, keyloggers, and spyware...");
-        println!("  • Verifying against Halal OS Trusted System Digest (/var/lib/halal-os/trust.db)...");
-        
+        println!(
+            "  • Verifying against Halal OS Trusted System Digest (/var/lib/halal-os/trust.db)..."
+        );
+
         println!("\n✅ [halalguard] Scan finished on {}. 0 threats found. System 100% clean and sovereign.", path);
+    }
+}
+
+impl Default for ThreatScanner {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -100,7 +124,10 @@ pub struct SandboxManager;
 
 impl SandboxManager {
     pub fn create_sandbox_profile(app_name: &str) {
-        println!("[halalbox] Generating Bubblewrap / Flatpak container profile for '{}'", app_name);
+        println!(
+            "[halalbox] Generating Bubblewrap / Flatpak container profile for '{}'",
+            app_name
+        );
         println!("  - Namespaces: CLONE_NEWNS | CLONE_NEWPID | CLONE_NEWNET | CLONE_NEWUSER");
         println!("  - Filesystem: Read-only root /usr, isolated /tmp, ephemeral /home/.cache");
         println!("  - Seccomp: Disallowing ptrace, kexec_load, bpf, sys_rawio");
@@ -134,8 +161,14 @@ fn main() {
     match args[1].as_str() {
         "--status" => {
             println!("☪ Halal OS Security Suite Status:");
-            println!("  • Amanah Firewall (halalfire): ACTIVE ({} tracker domains blocked)", firewall.blocked_domains.len());
-            println!("  • Antivirus Guard (halalguard): ACTIVE ({} YARA rules loaded)", scanner.yara_rules_loaded);
+            println!(
+                "  • Amanah Firewall (halalfire): ACTIVE ({} tracker domains blocked)",
+                firewall.blocked_domains.len()
+            );
+            println!(
+                "  • Antivirus Guard (halalguard): ACTIVE ({} YARA rules loaded)",
+                scanner.yara_rules_loaded
+            );
             println!("  • Sandbox Guard (halalbox):    ENABLED (Bubblewrap seccomp filter active)");
             println!("  • Sovereign Integrity:         VERIFIED (No telemetry egress)");
         }
@@ -143,14 +176,22 @@ fn main() {
             firewall.apply_rules();
         }
         "--scan" => {
-            let target = if args.len() >= 3 { &args[2] } else { "/usr/bin" };
+            let target = if args.len() >= 3 {
+                &args[2]
+            } else {
+                "/usr/bin"
+            };
             scanner.scan_path(target);
         }
         "--generate-rules" => {
             println!("{}", firewall.generate_nftables_rules());
         }
         "--sandbox" => {
-            let app = if args.len() >= 3 { &args[2] } else { "safa-browser" };
+            let app = if args.len() >= 3 {
+                &args[2]
+            } else {
+                "safa-browser"
+            };
             SandboxManager::create_sandbox_profile(app);
         }
         "--daemon" => {

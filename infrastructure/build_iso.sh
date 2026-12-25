@@ -129,6 +129,11 @@ systemctl enable halal-cloud.service || true
 systemctl enable halal-display.service || true
 EOF
 
+# Unmount before packaging, otherwise mksquashfs reads the live /proc (kcore) and hangs
+sudo umount "$WORKDIR/chroot/dev" || true
+sudo umount "$WORKDIR/chroot/proc" || true
+sudo umount "$WORKDIR/chroot/sys" || true
+
 # 8. Squashfs & GRUB Hybrid ISO Generation
 echo "[8/8] Packaging squashfs filesystem and generating bootable ISO image..."
 sudo mksquashfs "$WORKDIR/chroot" "$WORKDIR/iso/live/filesystem.squashfs" -noappend -e boot
@@ -136,11 +141,6 @@ sudo mksquashfs "$WORKDIR/chroot" "$WORKDIR/iso/live/filesystem.squashfs" -noapp
 # Copy Kernel & Initrd files to ISO partition
 sudo cp "$WORKDIR/chroot/boot/vmlinuz-"* "$WORKDIR/iso/boot/vmlinuz"
 sudo cp "$WORKDIR/chroot/boot/initrd.img-"* "$WORKDIR/iso/boot/initrd"
-
-# Cleanup chroot mounts
-sudo umount "$WORKDIR/chroot/dev" || true
-sudo umount "$WORKDIR/chroot/proc" || true
-sudo umount "$WORKDIR/chroot/sys" || true
 
 # Configure GRUB bootloader configurations with Islamic Greetings
 cat <<EOF > "$WORKDIR/iso/boot/grub/grub.cfg"

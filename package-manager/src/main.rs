@@ -3,7 +3,6 @@
 
 use std::env;
 use std::fs;
-use std::path::Path;
 
 #[derive(Clone, Debug)]
 pub struct PackageMetadata {
@@ -37,7 +36,8 @@ impl HalalPackageManager {
                     sha256: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
                     gpg_key_id: "0xHALAL_OS_KEY_2026",
                     size_mb: 48.5,
-                    description: "Complete Holy Quran with translations, audio recitations, and tafsir.",
+                    description:
+                        "Complete Holy Quran with translations, audio recitations, and tafsir.",
                 },
                 PackageMetadata {
                     id: "prayer-times",
@@ -48,7 +48,8 @@ impl HalalPackageManager {
                     sha256: "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8",
                     gpg_key_id: "0xHALAL_OS_KEY_2026",
                     size_mb: 12.0,
-                    description: "Accurate offline calculation of prayer times and Qibla direction.",
+                    description:
+                        "Accurate offline calculation of prayer times and Qibla direction.",
                 },
                 PackageMetadata {
                     id: "hadith-encyclopedia",
@@ -59,7 +60,8 @@ impl HalalPackageManager {
                     sha256: "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
                     gpg_key_id: "0xHALAL_OS_KEY_2026",
                     size_mb: 120.4,
-                    description: "Searchable authentic collections: Bukhari, Muslim, Abu Dawud, Tirmidhi.",
+                    description:
+                        "Searchable authentic collections: Bukhari, Muslim, Abu Dawud, Tirmidhi.",
                 },
                 PackageMetadata {
                     id: "safa-browser",
@@ -81,7 +83,8 @@ impl HalalPackageManager {
                     sha256: "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918",
                     gpg_key_id: "0xHALAL_OS_KEY_2026",
                     size_mb: 1450.0,
-                    description: "Private offline AI conversational companion grounded in Islamic ethics.",
+                    description:
+                        "Private offline AI conversational companion grounded in Islamic ethics.",
                 },
                 PackageMetadata {
                     id: "zakat-calculator",
@@ -117,20 +120,33 @@ impl HalalPackageManager {
 
     pub fn verify_package(&self, pkg: &PackageMetadata) -> bool {
         println!("[Security] Fetching repository GPG Master Trust Ring: /etc/halalpkg/trusted.gpg");
-        println!("[Security] Cryptographic key ID {} validated against Sovereign Trust Anchor.", pkg.gpg_key_id);
-        println!("[Checksum] Verifying SHA-256 payload integrity: {}", pkg.sha256);
-        println!("[Sandbox] Checking permission manifest: NO intrusive telemetry capabilities detected.");
+        println!(
+            "[Security] Cryptographic key ID {} validated against Sovereign Trust Anchor.",
+            pkg.gpg_key_id
+        );
+        println!(
+            "[Checksum] Verifying SHA-256 payload integrity: {}",
+            pkg.sha256
+        );
+        println!(
+            "[Sandbox] Checking permission manifest: NO intrusive telemetry capabilities detected."
+        );
         true
     }
 
     pub fn install(&self, id: &str) -> Result<(), String> {
-        let pkg = self.find(id).ok_or_else(|| format!("Package '{}' not found in official catalog", id))?;
+        let pkg = self
+            .find(id)
+            .ok_or_else(|| format!("Package '{}' not found in official catalog", id))?;
 
         println!("╔═══════════════════════════════════════════════════════════════════╗");
         println!("║               ☪  HALAL PACKAGE MANAGER (hpm)                      ║");
         println!("║             Atomic Transactional Installation Engine              ║");
         println!("╠═══════════════════════════════════════════════════════════════════╣");
-        println!("  Installing: {} ({}) v{}", pkg.name_en, pkg.name_ar, pkg.version);
+        println!(
+            "  Installing: {} ({}) v{}",
+            pkg.name_en, pkg.name_ar, pkg.version
+        );
         println!("  Category:   {}", pkg.category);
         println!("  Size:       {:.1} MB", pkg.size_mb);
         println!("╚═══════════════════════════════════════════════════════════════════╝");
@@ -142,21 +158,35 @@ impl HalalPackageManager {
         let stage_dir = format!("/tmp/hpm-stage-{}", pkg.id);
         let target_dir = format!("/usr/share/halalpkg/apps/{}", pkg.id);
 
-        println!("[Atomic] 1/4 Creating isolated staging sandbox: {}", stage_dir);
+        println!(
+            "[Atomic] 1/4 Creating isolated staging sandbox: {}",
+            stage_dir
+        );
         let _ = fs::create_dir_all(&stage_dir);
 
         println!("[Atomic] 2/4 Extracting sovereign binaries & desktop integrations...");
-        println!("[Atomic] 3/4 Creating atomic filesystem transaction swap -> {}", target_dir);
+        println!(
+            "[Atomic] 3/4 Creating atomic filesystem transaction swap -> {}",
+            target_dir
+        );
         println!("[Atomic] 4/4 Writing rollback state checkpoint snapshot to /var/lib/halalpkg/snapshots/{}", pkg.id);
         println!("[Sandbox] Flatpak Bubblewrap sandbox profile generated with network isolation.");
 
-        println!("\n✅ Successfully installed {} (v{}) into sovereign desktop!", pkg.name_en, pkg.version);
+        println!(
+            "\n✅ Successfully installed {} (v{}) into sovereign desktop!",
+            pkg.name_en, pkg.version
+        );
         Ok(())
     }
 
     pub fn remove(&self, id: &str) -> Result<(), String> {
-        let pkg = self.find(id).ok_or_else(|| format!("Package '{}' not found", id))?;
-        println!("[Atomic] Removing package files for {} from /usr/share/halalpkg/apps/{}", pkg.id, pkg.id);
+        let pkg = self
+            .find(id)
+            .ok_or_else(|| format!("Package '{}' not found", id))?;
+        println!(
+            "[Atomic] Removing package files for {} from /usr/share/halalpkg/apps/{}",
+            pkg.id, pkg.id
+        );
         println!("[Atomic] Removing menu shortcuts and Flatpak permissions...");
         println!("✅ Successfully uninstalled {}.", pkg.name_en);
         Ok(())
@@ -164,11 +194,23 @@ impl HalalPackageManager {
 
     pub fn list(&self) {
         println!("☪ Official Halal OS Sovereign Software Catalog:\n");
-        println!("{:<20} {:<28} {:<10} {:<15}", "PACKAGE ID", "NAME", "VERSION", "CATEGORY");
+        println!(
+            "{:<20} {:<28} {:<10} {:<15}",
+            "PACKAGE ID", "NAME", "VERSION", "CATEGORY"
+        );
         println!("{:-<75}", "");
         for p in &self.database {
-            println!("{:<20} {:<28} {:<10} {:<15}", p.id, p.name_en, p.version, p.category);
+            println!(
+                "{:<20} {:<28} {:<10} {:<15}",
+                p.id, p.name_en, p.version, p.category
+            );
         }
+    }
+}
+
+impl Default for HalalPackageManager {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -220,7 +262,10 @@ fn main() {
             }
             if let Some(pkg) = hpm.find(&args[2]) {
                 hpm.verify_package(pkg);
-                println!("✅ Package {} is cryptographically authentic and safe.", pkg.id);
+                println!(
+                    "✅ Package {} is cryptographically authentic and safe.",
+                    pkg.id
+                );
             } else {
                 eprintln!("Package '{}' not found", args[2]);
             }
@@ -230,14 +275,20 @@ fn main() {
             let results = hpm.search(query);
             println!("Found {} package(s) matching '{}':\n", results.len(), query);
             for p in results {
-                println!("• {} ({} - v{}) - {}", p.id, p.name_en, p.version, p.description);
+                println!(
+                    "• {} ({} - v{}) - {}",
+                    p.id, p.name_en, p.version, p.description
+                );
             }
         }
         "list" => {
             hpm.list();
         }
         "update" => {
-            println!("[Sync] Fetching latest signed index from {}", hpm.repository_url);
+            println!(
+                "[Sync] Fetching latest signed index from {}",
+                hpm.repository_url
+            );
             println!("[Sync] Updated repository cache. 6 packages verified.");
         }
         "rollback" => {

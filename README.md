@@ -1,41 +1,59 @@
-# Halal Os
+# Halal OS
 
-[![CI](https://github.com/ahmedfawzyjr/halal-os/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmedfawzyjr/halal-os/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![Issues](https://img.shields.io/github/issues/ahmedfawzyjr/halal-os)](https://github.com/ahmedfawzyjr/halal-os/issues) [![Stars](https://img.shields.io/github/stars/ahmedfawzyjr/halal-os?style=social)](https://github.com/ahmedfawzyjr/halal-os/stargazers) [![Forks](https://img.shields.io/github/forks/ahmedfawzyjr/halal-os?style=social)](https://github.com/ahmedfawzyjr/halal-os/network/members)
+[![CI](https://github.com/ahmedfawzyjr/halal-os/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmedfawzyjr/halal-os/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-[![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/) [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript) [![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+An **early-stage prototype** of a privacy-focused, ethically filtered desktop environment and Linux distribution. Most system components are currently **simulations or scaffolding**: they show the intended behaviour but do not perform it.
 
-## 📌 Overview
-Privacy-focused, ethical desktop environment and Linux distribution operating system concept featuring real-time AI content filtering, system-wide protection, and local AI capabilities.
+> [!WARNING]
+> Do not rely on this project for security, privacy or content filtering, and do not expose its services to a network.
+> The cloud service issues a session token for any username without checking the password, and its token validation accepts unknown tokens.
+> The display manager accepts hard-coded passwords, and its "face login" always succeeds.
 
-## ✨ Key Features
-- **Modern Architecture**: Clean, modular structure for scalability and maintainability.
-- **Automated Testing & CI/CD**: Verified GitHub Actions workflows for reliable integration.
-- **Security Policy**: Comprehensive security guidelines and vulnerability reporting standard.
+## What works today
 
-## 🛠️ Technology Stack
-- **Languages**: Python, JavaScript/TypeScript/Node.js, HTML/CSS
-- **Platform**: GitHub Actions CI/CD, Cross-platform compatibility
+| Part | What it does |
+|---|---|
+| Web desktop demo (`index.html`, `app.js`) | Browser UI that simulates the desktop. [Live demo](https://halalosdemo.vercel.app) |
+| Local server (`desktop-shell.js`) | Serves the demo and a status endpoint |
+| Amina assistant (`ai/local_engine.py`) | Keyword-based replies in Arabic and English over a very small SQLite knowledge base. Forwards other questions to a local Ollama instance if you run one |
+| URL filter (`browser/`) | Command-line check of a URL against a short hard-coded list of keywords and domains. It is not a browser |
+| File scanner (`security/yara_scanner.py`) | Pattern-based scan with a few built-in rules, or YARA if installed |
+| App store and sync APIs (`app-store/`, `cloud/`) | Demo HTTP APIs with sample data |
 
-## 🚀 Getting Started
+## Simulated or not implemented
 
-### Prerequisites
-Ensure you have the required runtime environment installed for `Python, JavaScript/TypeScript/Node.js, HTML/CSS`.
+- **Real-time AI content filtering:** not implemented.
+- **Firewall and security daemon (`security/src`):** can print nftables rules for a few IP addresses. It does not apply them, and the scan and status output is simulated.
+- **Encrypted filesystem (`filesystems/`):** prints messages only. No FUSE mount or encryption.
+- **Package manager (`package-manager/`):** fixed catalogue; installation and signature checks are simulated.
+- **Display manager (`display-manager/`):** console mock-up with fixed prayer times. No PAM integration.
+- **Voice assistant (`ai/voice_assistant.py`):** no speech recognition or synthesis.
+- **Prayer times (`islamic/prayer_calc.py`):** returns fixed sample times.
+- **Kernel module (`kernel/`):** sample hook that blocks one placeholder address.
 
-### Installation
+## Experimental
+
+The Debian live ISO pipeline (`infrastructure/`) and the Tauri desktop build (`src-tauri/`) have not been verified to produce a working release.
+
+## Run the demo
+
 ```bash
 git clone https://github.com/ahmedfawzyjr/halal-os.git
 cd halal-os
-```
-
-### Running Tests
-```bash
-# Execute local test suite
 npm install
-npm test
+npm start        # opens the web demo
+npm test         # structure and logic checks
 ```
 
-## 🔒 Security
-Please review [.github/SECURITY.md](.github/SECURITY.md) for vulnerability reporting guidelines.
+Tests mostly check that files and expected code are present. The Rust and Go modules have no unit tests yet.
 
-## 📄 License
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## Roadmap
+
+1. Replace the mock authentication in `cloud/` and `display-manager/`.
+2. Build a first real local content filter.
+3. Add unit tests for each module.
+4. Produce a bootable ISO and verify it in a virtual machine.
+
+## Security and license
+
+Report vulnerabilities as described in [.github/SECURITY.md](.github/SECURITY.md). Licensed under the [MIT License](LICENSE).

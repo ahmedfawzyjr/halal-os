@@ -29,16 +29,56 @@ impl SafaBrowserEngine {
         domains.insert("outbrain.com");
 
         let rules = vec![
-            FilterRule { category: "Gambling/Maysir", pattern: "casino", reason: "Maysir (gambling/betting) violates Islamic ethics" },
-            FilterRule { category: "Gambling/Maysir", pattern: "betting", reason: "Maysir (gambling/betting) violates Islamic ethics" },
-            FilterRule { category: "Gambling/Maysir", pattern: "poker", reason: "Maysir (gambling/betting) violates Islamic ethics" },
-            FilterRule { category: "Gambling/Maysir", pattern: "slot-machine", reason: "Maysir (gambling/betting) violates Islamic ethics" },
-            FilterRule { category: "Pornography/Fahisha", pattern: "porn", reason: "Explicit content / Fahisha violates Islamic ethics" },
-            FilterRule { category: "Pornography/Fahisha", pattern: "xxx", reason: "Explicit content / Fahisha violates Islamic ethics" },
-            FilterRule { category: "Pornography/Fahisha", pattern: "nudity", reason: "Explicit content / Fahisha violates Islamic ethics" },
-            FilterRule { category: "Usury/Riba", pattern: "payday-loan", reason: "Predatory usury / Riba violates Islamic ethics" },
-            FilterRule { category: "Usury/Riba", pattern: "binary-options-scam", reason: "Gharar and deceptive trading schemes" },
-            FilterRule { category: "Intoxicants/Khamr", pattern: "online-liquor", reason: "Intoxicants / Khamr promotion violates Islamic ethics" },
+            FilterRule {
+                category: "Gambling/Maysir",
+                pattern: "casino",
+                reason: "Maysir (gambling/betting) violates Islamic ethics",
+            },
+            FilterRule {
+                category: "Gambling/Maysir",
+                pattern: "betting",
+                reason: "Maysir (gambling/betting) violates Islamic ethics",
+            },
+            FilterRule {
+                category: "Gambling/Maysir",
+                pattern: "poker",
+                reason: "Maysir (gambling/betting) violates Islamic ethics",
+            },
+            FilterRule {
+                category: "Gambling/Maysir",
+                pattern: "slot-machine",
+                reason: "Maysir (gambling/betting) violates Islamic ethics",
+            },
+            FilterRule {
+                category: "Pornography/Fahisha",
+                pattern: "porn",
+                reason: "Explicit content / Fahisha violates Islamic ethics",
+            },
+            FilterRule {
+                category: "Pornography/Fahisha",
+                pattern: "xxx",
+                reason: "Explicit content / Fahisha violates Islamic ethics",
+            },
+            FilterRule {
+                category: "Pornography/Fahisha",
+                pattern: "nudity",
+                reason: "Explicit content / Fahisha violates Islamic ethics",
+            },
+            FilterRule {
+                category: "Usury/Riba",
+                pattern: "payday-loan",
+                reason: "Predatory usury / Riba violates Islamic ethics",
+            },
+            FilterRule {
+                category: "Usury/Riba",
+                pattern: "binary-options-scam",
+                reason: "Gharar and deceptive trading schemes",
+            },
+            FilterRule {
+                category: "Intoxicants/Khamr",
+                pattern: "online-liquor",
+                reason: "Intoxicants / Khamr promotion violates Islamic ethics",
+            },
         ];
 
         SafaBrowserEngine {
@@ -55,7 +95,10 @@ impl SafaBrowserEngine {
         // 1. Check tracker domains
         for domain in &self.blocked_domains {
             if lower_url.contains(domain) {
-                return Err(("Telemetry/Ad Tracker", "Blocked intrusive advertising and tracking beacon"));
+                return Err((
+                    "Telemetry/Ad Tracker",
+                    "Blocked intrusive advertising and tracking beacon",
+                ));
             }
         }
 
@@ -76,10 +119,22 @@ impl SafaBrowserEngine {
         println!("╠═══════════════════════════════════════════════════════════════════╣");
         println!("  Primary DoH:   {}", self.doh_primary);
         println!("  Secondary DoH: {}", self.doh_secondary);
-        println!("  Active Rules:  {} Faith-Safety Filter Patterns", self.filter_rules.len());
-        println!("  Adblock Rules: {} Known Tracker Domains Intercepted", self.blocked_domains.len());
+        println!(
+            "  Active Rules:  {} Faith-Safety Filter Patterns",
+            self.filter_rules.len()
+        );
+        println!(
+            "  Adblock Rules: {} Known Tracker Domains Intercepted",
+            self.blocked_domains.len()
+        );
         println!("  Mode:          Clean Islamic Family Browsing (100% On-Device)",);
         println!("╚═══════════════════════════════════════════════════════════════════╝");
+    }
+}
+
+impl Default for SafaBrowserEngine {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -136,13 +191,16 @@ fn main() {
             for url in samples {
                 match engine.inspect_url(url) {
                     Ok(_) => println!("  ✅ ALLOWED: {:<50}", url),
-                    Err((cat, reason)) => println!("  🛑 BLOCKED: {:<50} [{}: {}]", url, cat, reason),
+                    Err((cat, reason)) => {
+                        println!("  🛑 BLOCKED: {:<50} [{}: {}]", url, cat, reason)
+                    }
                 }
             }
         }
         "--list-categories" => {
             println!("☪ Safa Browser Active Faith-Safety Filter Categories:");
-            let mut cats: Vec<&'static str> = engine.filter_rules.iter().map(|r| r.category).collect();
+            let mut cats: Vec<&'static str> =
+                engine.filter_rules.iter().map(|r| r.category).collect();
             cats.sort();
             cats.dedup();
             for c in cats {

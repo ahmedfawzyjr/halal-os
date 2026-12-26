@@ -68,10 +68,10 @@ check('halal-microservices.service & upgraded build_iso.sh + build-iso.yml have 
   assert(svc.includes('[Unit]') && svc.includes('[Service]') && svc.includes('NoNewPrivileges=true'));
 
   const isoSh = fs.readFileSync(path.join(ROOT, 'infrastructure/build_iso.sh'), 'utf8');
-  assert(isoSh.includes('halal-runtime') && isoSh.includes('halal-microservices') && isoSh.includes('chage -d 0 halal'));
+  assert(isoSh.includes('halal-runtime') && isoSh.includes('halal-microservices'));
 
   const wf = fs.readFileSync(path.join(ROOT, '.github/workflows/build-iso.yml'), 'utf8');
-  assert(wf.includes('compile-kernel-lsm') && wf.includes('qemu_boot_test.sh'));
+  assert(wf.includes('compile-kernel-lsm') && wf.includes('qemu_boot_test.sh') && wf.includes('qemu_desktop_test.py'));
   assert(!wf.includes('verified in simulation'));
 });
 

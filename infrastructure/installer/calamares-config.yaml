@@ -1,11 +1,6 @@
-# ☪ Halal OS - Calamares GUI Installer Configuration
+# ☪ Halal OS - Calamares GUI Installer Configuration (/etc/calamares/settings.conf)
 ---
-modules-search: [ local, /usr/lib/x86_64-linux-gnu/calamares/modules ]
-
-instances:
-  - id:       halal_setup
-    module:   welcome
-    config:   welcome.conf
+modules-search: [ local ]
 
 sequence:
   - show:
@@ -24,11 +19,12 @@ sequence:
     - locale
     - keyboard
     - localecfg
+    - removeuser
     - users
     - displaymanager
     - networkcfg
     - hwclock
-    - services-systemd
+    - shellprocess
     - initramfs
     - grubcfg
     - bootloader

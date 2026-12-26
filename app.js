@@ -1837,7 +1837,7 @@ function toggleFirewall(checked) {
     startAuditLogging();
     showInshaNotification("Firewall Shield Active", "Outbound telemetry interceptor running.", "success");
   } else {
-    topShield.className = "ti ti-shield-alert privacy-shield-indicator danger";
+    topShield.className = "ti ti-shield-exclamation privacy-shield-indicator danger";
     stopAuditLogging();
     showInshaNotification("Firewall Deactivated", "Warning: outbound tracking requests unblocked.", "danger");
   }
@@ -6986,7 +6986,7 @@ function renderPrayerTimes() {
     { name_en: "Fajr", name_ar: "الفجر", time: prayerSchedule.Fajr, icon: "ti-sun" },
     { name_en: "Sunrise", name_ar: "الشروق", time: prayerSchedule.Shuruq, icon: "ti-sunrise" },
     { name_en: "Dhuhr", name_ar: "الظهر", time: prayerSchedule.Dhuhr, icon: "ti-sun-filled" },
-    { name_en: "Asr", name_ar: "العصر", time: prayerSchedule.Asr, icon: "ti-cloud-sun" },
+    { name_en: "Asr", name_ar: "العصر", time: prayerSchedule.Asr, icon: "ti-sun-low" },
     { name_en: "Maghrib", name_ar: "المغرب", time: prayerSchedule.Maghrib, icon: "ti-sunset-2" },
     { name_en: "Isha", name_ar: "العشاء", time: prayerSchedule.Isha, icon: "ti-moon-stars" }
   ];
@@ -7382,7 +7382,7 @@ const FALLBACK_FOSS_CATALOG = [
   { id: '2', slug: 'amina-ai', name: 'Amina AI Assistant', category: 'AI & Productivity', version: '2.0.0', license: 'MIT', rating: 4.9, icon: 'ti-sparkles', installed: true, description: 'Offline local AI assistant with FTS5 Islamic RAG.' },
   { id: '3', slug: 'prayer-qibla-suite', name: 'Mawaqeet & Qibla', category: 'Islamic Suite', version: '2.1.0', license: 'MIT', rating: 4.95, icon: 'ti-compass', installed: true, description: '12-method astronomical prayer & spherical Qibla.' },
   { id: '4', slug: 'zakat-calculator', name: 'Amanah Zakat Calc', category: 'Finance', version: '1.8.0', license: 'MIT', rating: 4.85, icon: 'ti-coins', installed: true, description: 'Shariah-compliant Zakat accounting.' },
-  { id: '5', slug: 'safa-browser', name: 'Safa Clean Browser', category: 'Internet & Security', version: '3.1.2', license: 'MPL-2.0', rating: 4.9, icon: 'ti-world-shield', installed: true, description: 'Faith-safe filtering proxy & DoH shield.' },
+  { id: '5', slug: 'safa-browser', name: 'Safa Clean Browser', category: 'Internet & Security', version: '3.1.2', license: 'MPL-2.0', rating: 4.9, icon: 'ti-world-check', installed: true, description: 'Faith-safe filtering proxy & DoH shield.' },
   { id: '6', slug: 'kalam-shell', name: 'Kalam Terminal', category: 'System Tools', version: '2.0.0', license: 'MIT', rating: 4.95, icon: 'ti-terminal-2', installed: true, description: 'RTL-aware sovereign terminal & halalpkg.' },
   { id: '7', slug: 'hafiz-files', name: 'Hafiz Encrypted Vault', category: 'System Tools', version: '2.2.0', license: 'MIT', rating: 4.8, icon: 'ti-folder', installed: true, description: 'AES-256-GCM / ChaCha20 / PQC vault.' },
   { id: '9', slug: 'libreoffice', name: 'LibreOffice Suite', category: 'Productivity', version: '24.8.3', license: 'MPL-2.0', rating: 4.8, icon: 'ti-file-text', installed: false, description: 'Full offline office suite with RTL Arabic.' },
@@ -7394,7 +7394,7 @@ const FALLBACK_FOSS_CATALOG = [
   { id: '15', slug: 'thunderbird', name: 'Thunderbird Mail', category: 'Communication', version: '128.4.0', license: 'MPL-2.0', rating: 4.8, icon: 'ti-mail', installed: false, description: 'OpenPGP encrypted email & calendar.' },
   { id: '16', slug: 'keepassxc', name: 'KeePassXC Vault', category: 'Privacy & Security', version: '2.7.9', license: 'GPLv3', rating: 5.0, icon: 'ti-key', installed: false, description: 'Offline Argon2id password vault.' },
   { id: '17', slug: 'nextcloud-desktop', name: 'Nextcloud Desktop', category: 'Productivity', version: '3.14.2', license: 'GPLv2+', rating: 4.8, icon: 'ti-cloud-lock', installed: false, description: 'Self-hosted sovereign cloud sync.' },
-  { id: '18', slug: 'signal-desktop', name: 'Signal Messenger', category: 'Communication', version: '7.32.0', license: 'AGPLv3', rating: 4.9, icon: 'ti-message-lock', installed: false, description: 'End-to-end encrypted private chat.' },
+  { id: '18', slug: 'signal-desktop', name: 'Signal Messenger', category: 'Communication', version: '7.32.0', license: 'AGPLv3', rating: 4.9, icon: 'ti-lock', installed: false, description: 'End-to-end encrypted private chat.' },
   { id: '19', slug: 'element-matrix', name: 'Element (Matrix)', category: 'Communication', version: '1.11.84', license: 'Apache-2.0', rating: 4.7, icon: 'ti-users-group', installed: false, description: 'Federated chat for mosque communities.' },
   { id: '20', slug: 'vscodium', name: 'VSCodium IDE', category: 'Development', version: '1.95.2', license: 'MIT', rating: 4.9, icon: 'ti-code', installed: false, description: 'Telemetry-free open-source code editor.' },
   { id: '21', slug: 'blender', name: 'Blender 3D Suite', category: 'Media & Design', version: '4.2.3', license: 'GPLv3', rating: 4.9, icon: 'ti-cube', installed: false, description: 'Offline 3D modeling & architecture.' },

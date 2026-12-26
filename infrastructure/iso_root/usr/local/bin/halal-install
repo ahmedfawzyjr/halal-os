@@ -1,0 +1,3 @@
+#!/bin/bash
+# Starts the disk installer from the live session.
+exec sudo -E calamares "$@"

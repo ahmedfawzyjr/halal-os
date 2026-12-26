@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Install Halal OS
+Name[ar]=تثبيت نظام حلال
+Comment=Install Halal OS on this computer's disk
+Comment[ar]=تثبيت النظام على قرص الجهاز
+Exec=/usr/local/bin/halal-install
+Icon=calamares
+Categories=System;

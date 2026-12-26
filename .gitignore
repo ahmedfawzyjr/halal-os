@@ -53,3 +53,4 @@ Project Plan/
 
 # Local secrets
 .env
+qemu-desktop/

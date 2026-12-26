@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""☪ Halal OS - desktop and disk-install test in QEMU.
+
+1. Boots the ISO and checks the live desktop, the Halal OS window, the browser and the services.
+2. Installs to an empty virtual disk by pressing keys in the real installer window.
+3. Boots that disk without the ISO, checks nothing live-only was left, and logs in on the login screen.
+
+Usage: qemu_desktop_test.py <iso> [--firmware bios|uefi] [--out <dir>] [--log-screenshots]
+
+It runs checks in the guest through qemu-guest-agent. --log-screenshots also prints each
+screenshot as base64 JPEG (needs ImageMagick), for places where files cannot be downloaded.
+"""
+import argparse
+import base64
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+USER, PASSWORD = "tester", "bismillah2026"
+SERVICES = ["halal-ai", "halal-firewall", "halal-store", "halal-cloud", "halal-microservices",
+            "halal-shell", "halal-browser-proxy", "lightdm"]
+SHELL_TITLE = "Halal OS - Privacy First"
+OVMF = [("/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_VARS_4M.fd"),
+        ("/usr/share/OVMF/OVMF_CODE.fd", "/usr/share/OVMF/OVMF_VARS.fd")]
+
+
+class Failed(Exception):
+    pass
+
+
+class JsonSocket:
+    """One-request-at-a-time JSON client, for both QMP and the guest agent."""
+
+    def __init__(self, path):
+        self.path, self.sock = path, None
+
+    def call(self, command, arguments=None, timeout=20):
+        if not self.sock:
+            self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            self.sock.connect(str(self.path))
+            self.buffer = b""
+        self.sock.settimeout(timeout)
+        try:
+            self.sock.sendall(json.dumps({"execute": command, "arguments": arguments or {}}).encode() + b"\n")
+            while True:
+                while b"\n" not in self.buffer:
+                    chunk = self.sock.recv(65536)
+                    if not chunk:
+                        raise OSError("connection closed")
+                    self.buffer += chunk
+                line, self.buffer = self.buffer.split(b"\n", 1)
+                reply = json.loads(line)
+                if "error" in reply:
+                    raise Failed(f"{command}: {reply['error']}")
+                if "return" in reply:
+                    return reply["return"]
+        except OSError:
+            self.sock.close()
+            self.sock = None
+            raise
+
+
+class Machine:
+    def __init__(self, name, opts, disk, iso=None):
+        self.name, self.opts, self.shots = name, opts, 0
+        run = opts.out / name
+        shutil.rmtree(run, ignore_errors=True)
+        run.mkdir(parents=True)
+        self.run = run
+        args = ["qemu-system-x86_64", "-m", "4096", "-smp", "2", "-display", "none", "-vga", "std",
+                "-serial", f"file:{run}/serial.log", "-qmp", f"unix:{run}/qmp,server,nowait",
+                "-chardev", f"socket,path={run}/qga,server=on,wait=off,id=qga", "-device", "virtio-serial",
+                "-device", "virtserialport,chardev=qga,name=org.qemu.guest_agent.0",
+                "-drive", f"file={disk},format=qcow2,if=virtio", "-nic", "user,model=virtio-net-pci"]
+        if os.access("/dev/kvm", os.R_OK | os.W_OK):
+            args += ["-enable-kvm", "-cpu", "host"]
+        if opts.firmware == "uefi":
+            code, variables = next(p for p in OVMF if os.path.exists(p[0]))
+            shutil.copy(variables, run / "vars.fd")
+            args += ["-machine", "q35", "-drive", f"if=pflash,format=raw,readonly=on,file={code}",
+                     "-drive", f"if=pflash,format=raw,file={run}/vars.fd"]
+        if iso:
+            args += ["-cdrom", str(iso), "-boot", "d"]
+        self.proc = subprocess.Popen(args)
+        self.qmp, self.agent = JsonSocket(run / "qmp"), JsonSocket(run / "qga")
+        self.wait("QEMU to start", lambda: self.qmp.call("qmp_capabilities") is not None, 20)
+        self.wait("the guest agent", lambda: self.agent.call("guest-ping", timeout=5) is not None, opts.timeout)
+
+    def wait(self, what, check, timeout=120):
+        """Polls until check() is truthy; a refused or lost connection counts as not yet."""
+        start = time.time()
+        while time.time() - start < timeout:
+            if self.proc.poll() is not None:
+                raise Failed(f"QEMU exited while waiting for {what}")
+            try:
+                result = check()
+                if result:
+                    print(f"  ✔ {what} ({time.time() - start:.0f}s)", flush=True)
+                    return result
+            except OSError:
+                pass
+            time.sleep(2)
+        raise Failed(f"timed out after {timeout}s waiting for {what}")
+
+    def sh(self, command, user=None):
+        """Runs a shell command in the guest and returns (exit code, output)."""
+        argv = ["-c", command]
+        path = "/bin/bash"
+        if user:
+            path, argv = "/usr/sbin/runuser", ["-u", user, "--", "env", "DISPLAY=:0", f"XAUTHORITY=/home/{user}/.Xauthority",
+                                               f"HOME=/home/{user}", "/bin/bash", "-c", command]
+        pid = self.agent.call("guest-exec", {"path": path, "arg": argv, "capture-output": True})["pid"]
+        deadline = time.time() + 60
+        while time.time() < deadline:
+            status = self.agent.call("guest-exec-status", {"pid": pid})
+            if status["exited"]:
+                out = b"".join(base64.b64decode(status.get(k, "")) for k in ("out-data", "err-data"))
+                return status.get("exitcode", -1), out.decode(errors="replace").strip()
+            time.sleep(0.3)
+        raise Failed(f"guest command did not finish: {command}")
+
+    def ok(self, what, command, user=None):
+        code, out = self.sh(command, user)
+        if code != 0:
+            raise Failed(f"{what}: exit {code}: {out}")
+        print(f"  ✔ {what}", flush=True)
+
+    def window(self, title, user, timeout=180):
+        self.wait(f"window “{title}”", lambda: title in self.sh("xwininfo -root -tree", user)[1], timeout)
+
+    def screenshot(self, label):
+        self.shots += 1
+        path = self.run / f"{self.shots:02d}-{label}.png"
+        self.qmp.call("screendump", {"filename": str(path), "format": "png"})
+        if self.opts.log_screenshots:
+            jpg = subprocess.run(["convert", str(path), "-resize", "1000x", "-quality", "45", "jpg:-"],
+                                 stdout=subprocess.PIPE, check=True).stdout
+            print(f"SCREENSHOT {self.opts.firmware}-{self.name}-{path.stem} {base64.b64encode(jpg).decode()}", flush=True)
+
+    def key(self, *names):
+        self.qmp.call("send-key", {"keys": [{"type": "qcode", "data": n} for n in names]})
+        time.sleep(0.25)
+
+    def type(self, text):
+        for char in text:
+            self.key(char)
+
+    def check_services(self):
+        for name in SERVICES:
+            self.wait(f"{name} active", lambda: self.sh(f"systemctl is-active {name}")[1] == "active", 90)
+        for port, path in ((3000, "/"), (8080, "/health"), (8082, "/health"), (8084, "/health"), (8088, "/health")):
+            self.wait(f"port {port} answers", lambda: self.sh(f"curl -fsS -o /dev/null http://127.0.0.1:{port}{path}")[0] == 0, 60)
+        self.ok("filtering proxy forwards requests", "curl -fsS -o /dev/null --noproxy '' -x http://127.0.0.1:8888 http://127.0.0.1:3000/")
+
+    def check_desktop(self, user):
+        self.wait(f"Plasma desktop of {user}", lambda: self.sh(f"pgrep -u {user} -x plasmashell")[0] == 0, 180)
+        self.window(SHELL_TITLE, user)
+
+    def diagnose(self):
+        for command in ("systemctl --failed --no-legend", "journalctl -b -p warning --no-pager | tail -n 40",
+                        "tail -n 60 /home/live/.cache/calamares/session.log /root/.cache/calamares/session.log",
+                        "tail -n 20 /var/log/lightdm/lightdm.log; tail -n 20 /home/*/.xsession-errors"):
+            try:
+                print(f"--- {command}\n{self.sh(command)[1]}", file=sys.stderr)
+            except (OSError, Failed) as e:
+                print(f"--- {command}: {e}", file=sys.stderr)
+        if self.proc.poll() is None:
+            self.screenshot("failure")
+
+    def power_off(self):
+        self.sh("systemd-run --on-active=1 systemctl poweroff")
+        try:
+            self.proc.wait(120)
+        except subprocess.TimeoutExpired:
+            raise Failed("the system did not power off")
+
+
+def test_live(vm):
+    vm.check_desktop("live")
+    vm.check_services()
+    time.sleep(8)  # let the page finish drawing
+    vm.screenshot("live-desktop")
+    vm.ok("a browser window can open", "nohup chromium --new-window http://127.0.0.1:3000/manifest.json >/dev/null 2>&1 &", "live")
+    vm.window("manifest.json", "live", 60)
+
+
+def install(vm):
+    # The shipped installer preselects nothing; only this test picks "erase disk" in advance
+    vm.ok("test preselects the empty disk", "sed -i 's/^initialPartitioningChoice: .*/initialPartitioningChoice: erase/' /etc/calamares/modules/partition.conf")
+    vm.sh("nohup /usr/local/bin/halal-install >/tmp/installer.log 2>&1 &", "live")
+    vm.window("Halal OS Installer", "live", 90)
+    time.sleep(10)
+    for page in ("welcome", "location", "keyboard", "partition"):
+        vm.screenshot(page)
+        vm.key("alt", "n")
+        time.sleep(6)
+    vm.type(USER)
+    for field in ("login", "hostname"):
+        vm.key("tab")
+    for field in ("password", "repeat"):
+        vm.key("tab")
+        vm.type(PASSWORD)
+    time.sleep(3)
+    vm.screenshot("user")
+    vm.key("alt", "n")
+    time.sleep(4)
+    vm.screenshot("summary")
+    vm.key("alt", "i")
+    time.sleep(3)
+    vm.screenshot("confirm")
+    vm.key("alt", "i")
+
+    log = "cat /home/live/.cache/calamares/session.log /root/.cache/calamares/session.log 2>/dev/null"
+    vm.wait("the installer to start copying", lambda: vm.sh("findmnt -rno TARGET | grep -q /tmp/calamares-root")[0] == 0, 120)
+    time.sleep(20)
+    vm.screenshot("installing")
+
+    def finished():
+        if vm.sh(f"{log} | grep -q 'Installation failed'")[0] == 0:
+            raise Failed("the installer reported a failure")
+        return vm.sh("findmnt -rno TARGET | grep -q /tmp/calamares-root")[0] != 0
+
+    vm.wait("the installer to finish", finished, vm.opts.timeout * 2)
+    time.sleep(5)
+    vm.screenshot("finished")
+    finished()
+
+
+def test_installed(vm):
+    vm.ok("runs from the disk", "findmnt -no SOURCE / | grep -q ^/dev/vda && [ ! -e /run/live ]")
+    vm.ok("uses the chosen firmware", "[ -d /sys/firmware/efi ]" if vm.opts.firmware == "uefi" else "[ ! -d /sys/firmware/efi ]")
+    vm.ok("the new user exists and may use sudo", f"id -nG {USER} | grep -qw sudo")
+    vm.ok("the live user is gone", "! id live")
+    vm.ok("no live-only file is left", "! ls /etc/sudoers.d/halal-live /etc/lightdm/lightdm.conf.d/90-halal-live.conf /usr/local/bin/halal-install 2>/dev/null")
+    vm.ok("live-boot and the installer are gone", "! dpkg -s live-boot 2>/dev/null | grep -q 'ok installed' && ! dpkg -s calamares 2>/dev/null | grep -q 'ok installed'")
+    vm.ok("root and halal have no password", "! getent shadow root halal | grep -q ':\\$'")
+    vm.check_services()
+    vm.wait("the login screen", lambda: vm.sh("pgrep -f lightdm-gtk-greeter")[0] == 0, 90)
+    time.sleep(8)
+    vm.screenshot("login")
+    vm.type(PASSWORD)
+    vm.key("ret")
+    vm.check_desktop(USER)
+    time.sleep(8)
+    vm.screenshot("installed-desktop")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("iso", type=Path)
+    parser.add_argument("--firmware", choices=("bios", "uefi"), default="bios")
+    parser.add_argument("--out", type=Path, default=Path("qemu-desktop"))
+    parser.add_argument("--timeout", type=int, default=600, help="seconds to wait for a boot")
+    parser.add_argument("--log-screenshots", action="store_true")
+    opts = parser.parse_args()
+    opts.out = (opts.out / opts.firmware).resolve()
+    opts.out.mkdir(parents=True, exist_ok=True)
+    disk = opts.out / "disk.qcow2"
+    subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", str(disk), "24G"], check=True)
+
+    for name, iso, steps in (("live", opts.iso.resolve(), (test_live, install)), ("installed", None, (test_installed,))):
+        print(f"▶ {opts.firmware}: {name} system", flush=True)
+        vm = None
+        try:
+            vm = Machine(name, opts, disk, iso)
+            for step in steps:
+                step(vm)
+            vm.power_off()
+        except Failed as error:
+            print(f"❌ {opts.firmware} {name}: {error}", file=sys.stderr)
+            if vm:
+                vm.diagnose()
+            else:
+                os.system(f"tail -n 40 '{opts.out}/{name}/serial.log' >&2")
+            return 1
+        finally:
+            if vm and vm.proc.poll() is None:
+                vm.proc.kill()
+    disk.unlink()
+    print(f"✅ {opts.firmware}: desktop, browser, installer and installed system all work")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

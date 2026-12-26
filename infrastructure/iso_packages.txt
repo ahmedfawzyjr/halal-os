@@ -1,0 +1,77 @@
+# Packages of the Halal OS live system (Debian bookworm). One per line.
+
+# Boot, base and live session
+linux-image-amd64
+live-boot
+systemd-sysv
+sudo
+dbus
+dbus-user-session
+libpam-systemd
+locales
+console-setup
+keyboard-configuration
+ca-certificates
+curl
+python3
+
+# Desktop
+xserver-xorg
+x11-utils
+lightdm
+lightdm-gtk-greeter
+plasma-desktop
+plasma-workspace
+kwin-x11
+kscreen
+systemsettings
+polkit-kde-agent-1
+breeze
+breeze-gtk-theme
+dolphin
+konsole
+plasma-nm
+plasma-pa
+powerdevil
+pipewire-pulse
+wireplumber
+udisks2
+fonts-noto-core
+fonts-noto-color-emoji
+fonts-hosny-amiri
+fonts-inter
+fonts-jetbrains-mono
+
+# Halal OS shell and browser
+nodejs
+chromium
+chromium-sandbox
+
+# Hardware, network and filtering
+network-manager
+wpasupplicant
+iptables
+nftables
+yara
+fuse3
+libfuse3-3
+qemu-guest-agent
+
+# Installer and what it needs to install offline
+calamares
+qml-module-qtquick2
+qml-module-qtquick-window2
+rsync
+squashfs-tools
+parted
+gdisk
+fdisk
+dosfstools
+e2fsprogs
+btrfs-progs
+cryptsetup
+efibootmgr
+os-prober
+grub2-common
+grub-pc-bin
+grub-efi-amd64-bin

@@ -44,34 +44,22 @@ sudo mount --bind /dev "$WORKDIR/chroot/dev"
 sudo mount --bind /proc "$WORKDIR/chroot/proc"
 sudo mount --bind /sys "$WORKDIR/chroot/sys"
 
-cat <<EOF | sudo chroot "$WORKDIR/chroot" /bin/bash
+PACKAGES="$(grep -vE '^[[:space:]]*(#|$)' iso_packages.txt | tr '\n' ' ')"
+sudo chroot "$WORKDIR/chroot" /bin/bash -e -s -- "${HALAL_LIVE_PASS:-live}" "$PACKAGES" <<'EOF'
+export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y --no-install-recommends \
-    linux-image-amd64 \
-    live-boot \
-    systemd-sysv \
-    xserver-xorg-core \
-    lightdm \
-    libgtk-4-1 \
-    libadwaita-1-0 \
-    iptables \
-    nftables \
-    yara \
-    dbus \
-    network-manager \
-    fuse3 \
-    libfuse3-3 \
-    btrfs-progs \
-    cryptsetup \
-    python3 \
-    python3-pip \
-    ca-certificates \
-    curl
+apt-get install -y --no-install-recommends $2 < /dev/null
 
-# Create default halal sovereign user and force password change on first login
-useradd -m -s /bin/bash -G sudo,audio,video,fuse halal
-echo "halal:${HALAL_LIVE_PASS:-halal-live}" | chpasswd
-chage -d 0 halal
+printf '%s\n' 'en_US.UTF-8 UTF-8' 'ar_EG.UTF-8 UTF-8' > /etc/locale.gen
+locale-gen
+echo 'LANG=en_US.UTF-8' > /etc/default/locale
+
+# The services run as "halal", which nobody can log in to
+useradd --system --user-group --home-dir /var/lib/halal-os --shell /usr/sbin/nologin halal
+
+# The live session's user; the installer deletes it from the installed system
+useradd -m -s /bin/bash -G sudo,audio,video,plugdev,netdev live
+echo "live:$1" | chpasswd
 EOF
 
 # 3. Compile Custom Kernel LSM Security Module (only when Linux kernel headers exist)
@@ -148,15 +136,33 @@ sudo cp -r ../index.html ../index.css ../app.js ../desktop-shell.js ../sw.js ../
 # 7. Install Systemd Services
 echo "[7/8] Installing & enabling sovereign systemd services..."
 sudo mkdir -p "$WORKDIR/chroot/etc/systemd/system"
-sudo cp services/*.service "$WORKDIR/chroot/etc/systemd/system/" || true
+sudo cp services/*.service "$WORKDIR/chroot/etc/systemd/system/"
 
-cat <<EOF | sudo chroot "$WORKDIR/chroot" /bin/bash
-systemctl enable halal-ai.service || true
-systemctl enable halal-firewall.service || true
-systemctl enable halal-store.service || true
-systemctl enable halal-cloud.service || true
-systemctl enable halal-microservices.service || true
-systemctl enable halal-display.service || true
+# Desktop session, launchers and installer configuration
+sudo cp -r --no-preserve=ownership iso_root/. "$WORKDIR/chroot/"
+sudo chmod 0440 "$WORKDIR/chroot/etc/sudoers.d/halal-live"
+sudo chmod 0755 "$WORKDIR/chroot/usr/local/bin/"*
+sudo mkdir -p "$WORKDIR/chroot/usr/share/color-schemes" "$WORKDIR/chroot/etc/calamares/branding/halalos"
+sudo cp ../desktop/plasma/halal-emerald.colors "$WORKDIR/chroot/usr/share/color-schemes/HalalEmerald.colors"
+sudo cp installer/calamares-config.yaml "$WORKDIR/chroot/etc/calamares/settings.conf"
+sudo cp -r installer/modules "$WORKDIR/chroot/etc/calamares/"
+sudo cp installer/branding/* "$WORKDIR/chroot/etc/calamares/branding/halalos/"
+
+sudo chroot "$WORKDIR/chroot" /bin/bash -e <<'EOF'
+systemctl enable halal-ai.service halal-firewall.service halal-store.service halal-cloud.service \
+    halal-microservices.service halal-shell.service halal-browser-proxy.service
+
+# Live desktop: installer icon, and no screen lock while someone tries the system
+install -d -o live -g live /home/live/Desktop /home/live/.config
+install -o live -g live -m 755 /usr/share/applications/halal-installer.desktop /home/live/Desktop/
+printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > /home/live/.config/kscreenlockerrc
+chown live:live /home/live/.config/kscreenlockerrc
+
+apt-get clean
+rm -rf /var/lib/apt/lists/*
+: > /etc/machine-id
+echo halal-os > /etc/hostname
+printf '127.0.0.1 localhost\n127.0.1.1 halal-os\n::1 localhost ip6-localhost ip6-loopback\n' > /etc/hosts
 EOF
 
 # Unmount before packaging, otherwise mksquashfs reads the live /proc (kcore) and hangs
@@ -166,7 +172,7 @@ sudo umount "$WORKDIR/chroot/sys" || true
 
 # 8. Squashfs & GRUB Hybrid ISO Generation
 echo "[8/8] Packaging squashfs filesystem and generating bootable ISO image..."
-sudo mksquashfs "$WORKDIR/chroot" "$WORKDIR/iso/live/filesystem.squashfs" -noappend -e boot
+sudo mksquashfs "$WORKDIR/chroot" "$WORKDIR/iso/live/filesystem.squashfs" -noappend -comp zstd
 
 # Copy Kernel & Initrd files to ISO partition
 sudo cp "$WORKDIR/chroot/boot/vmlinuz-"* "$WORKDIR/iso/boot/vmlinuz"

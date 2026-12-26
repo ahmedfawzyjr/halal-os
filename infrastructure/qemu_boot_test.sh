@@ -23,7 +23,7 @@ if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
     ACCEL=(-enable-kvm -cpu host)
 fi
 
-qemu-system-x86_64 "${ACCEL[@]}" -m 2048 -smp 2 -boot d -cdrom "$ISO" \
+qemu-system-x86_64 "${ACCEL[@]}" -m 4096 -smp 2 -boot d -cdrom "$ISO" \
     -display none -monitor none -serial "file:$LOG" -no-reboot &
 QEMU_PID=$!
 trap 'kill "$QEMU_PID" 2>/dev/null || true' EXIT

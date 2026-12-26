@@ -6,11 +6,13 @@ All notable changes to the Halal OS project are documented in this file.
 
 ### Fixed
 - **Desktop prayer & date widgets**: they showed fixed sample values (15 Dhul-Hijjah 1447, 12 September 2026, Fajr 04:12). They now show today's computed prayer times, next prayer, Hijri and Gregorian dates.
+- **Hijri calendar tab**: it was fixed on Dhul-Hijjah 1447. It now shows the current Hijri month and the next Islamic event, in the system language.
 - **ISO boot test in CI**: it passed without booting anything. `infrastructure/qemu_boot_test.sh` now boots the ISO and fails unless it reaches a login prompt; GRUB entries gained a serial console for this.
 
 ### Security
 - **Update service**: `publish`, `apply` and `rollback` now require an admin token.
 - **Store, cloud and microservices**: listen on `127.0.0.1` by default (`HALAL_BIND_ADDR` to change) and refuse browser requests from untrusted origins (`HALAL_ALLOWED_ORIGINS` to extend) instead of allowing every site.
+- **Docker Compose**: PostgreSQL and Keycloak are published on `127.0.0.1` only, and their passwords have no default any more.
 
 ## [2.5.0] - 2026-12-26
 

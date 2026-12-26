@@ -100,10 +100,6 @@ const translations = {
     lblZakatResNisab: "Nisab Obligation Status",
     lblZakatResDue: "Zakat Due (2.5%)",
     lblCalTitle: "Hijri Calendar Sync",
-    lblCalHijriMonth: "Dhul-Hijjah 1447",
-    lblCalHTitle: "Upcoming Holiday: Eid al-Adha",
-    lblCalHDesc: "Occurs on 10 Dhul-Hijjah 1447. Notification triggers automatically.",
-    lblCalHTag: "Eid Holiday",
 
     // Launcher Category Buttons
     lblLchAll: "All Apps",
@@ -249,10 +245,6 @@ const translations = {
     lblZakatResNisab: "حالة وجوب النصاب",
     lblZakatResDue: "الزكاة المستحقة (2.5%)",
     lblCalTitle: "مزامنة التقويم الهجري",
-    lblCalHijriMonth: "ذو الحجة 1447",
-    lblCalHTitle: "المناسبة القادمة: عيد الأضحى المبارك",
-    lblCalHDesc: "يوافق 10 ذو الحجة 1447. سيتم تفعيل التنبيه تلقائياً.",
-    lblCalHTag: "عطلة العيد",
 
     // Launcher Category Buttons
     lblLchAll: "كل التطبيقات",
@@ -398,10 +390,6 @@ const translations = {
     lblZakatResNisab: "وجوب نصاب کی حیثیت",
     lblZakatResDue: "قابل ادائیگی زکوٰۃ (2.5%)",
     lblCalTitle: "ہجری کیلنڈر مطابقت",
-    lblCalHijriMonth: "ذو الحجہ 1447",
-    lblCalHTitle: "اگلی تعطیل: عید الاضحیٰ",
-    lblCalHDesc: "عید الاضحیٰ 10 ذو الحجہ 1447 کو ہوگی۔ نوٹیفکیشن خودکار ظاہر ہوگا۔",
-    lblCalHTag: "عید تعطیل",
 
     // Launcher Category Buttons
     lblLchAll: "تمام ایپس",
@@ -535,10 +523,6 @@ const translations = {
     lblZakatResNisab: "Statut d'Éligibilité au Nisab",
     lblZakatResDue: "Zakat à Payer (2.5%)",
     lblCalTitle: "Synchronisation Calendrier Hégirien",
-    lblCalHijriMonth: "Dhou al-Hijja 1447",
-    lblCalHTitle: "Fête à Venir : Aïd al-Adha",
-    lblCalHDesc: "Tombe le 10 Dhou al-Hijja 1447. Notification automatique.",
-    lblCalHTag: "Vacances de l'Aïd",
     lblLchAll: "Toutes les Applications",
     lblLchFaith: "Applications Islamiques",
     lblLchSys: "Outils Système",
@@ -662,10 +646,6 @@ const translations = {
     lblZakatResNisab: "Status Kewajiban Nisab",
     lblZakatResDue: "Zakat yang Harus Dibayar (2.5%)",
     lblCalTitle: "Sinkronisasi Kalender Hijriah",
-    lblCalHijriMonth: "Zulhijah 1447",
-    lblCalHTitle: "Hari Besar Mendatang: Iduladha",
-    lblCalHDesc: "Jatuh pada 10 Zulhijah 1447. Pemberitahuan akan muncul otomatis.",
-    lblCalHTag: "Libur Iduladha",
     lblLchAll: "Semua Aplikasi",
     lblLchFaith: "Aplikasi Islami",
     lblLchSys: "Alat Sistem",
@@ -1435,6 +1415,8 @@ function changeSystemLanguage(lang) {
   renderPrayersList();
   // Re-render files
   renderFiles();
+  // Re-render the Hijri calendar tab
+  renderHijriCalendar();
 }
 
 function translateSetupWizard() {
@@ -3624,104 +3606,6 @@ function calculateZakat() {
     badge.textContent = setupState.lang === "ar" ? "دون النصاب" : (setupState.lang === "ur" ? "کم" : "Not Met");
     badge.className = "tag tag-gold";
     dueVal.textContent = `$0.00`;
-  }
-}
-
-// Calendar Days grid rendering
-const hijriHolidays = {
-  1: { title: "Start of Dhul-Hijjah", desc: "First day of the sacred month of pilgrimage. Good deeds are highly beloved to Allah during these 10 days.", tag: "Sacred Season", type: "gold" },
-  9: { title: "Day of Arafah", desc: "The pinnacle day of Hajj. Fasting is expiation for the sins of the previous and coming year.", tag: "Arafah Day", type: "gold" },
-  10: { title: "Eid al-Adha", desc: "Festival of Sacrifice commemorating Prophet Ibrahim's obedience. Sacrifices and Eid prayers are performed.", tag: "Eid Holiday", type: "success" },
-  11: { title: "Days of Tashreeq (Day 1)", desc: "Days of eating, drinking, and remembrance of Allah following Eid.", tag: "Tashreeq", type: "info" },
-  12: { title: "Days of Tashreeq (Day 2)", desc: "Days of eating, drinking, and remembrance of Allah following Eid.", tag: "Tashreeq", type: "info" },
-  13: { title: "Days of Tashreeq (Day 3)", desc: "Last day of Tashreeq. Pilgrims conclude Hajj rituals in Mina.", tag: "Tashreeq", type: "info" },
-  15: { title: "Yaum al-Bidh (White Day)", desc: "15th of the lunar month. Recommended to fast the three white days (13, 14, 15) of every month.", tag: "Voluntary Fast", type: "info" }
-};
-
-let currentSelectedDay = 15;
-
-function renderHijriCalendar() {
-  const grid = document.getElementById("calendar-days-grid");
-  if (!grid) return;
-  grid.innerHTML = "";
-
-  for (let i = 0; i < 3; i++) {
-    const blank = document.createElement("div");
-    grid.appendChild(blank);
-  }
-
-  for (let d = 1; d <= 29; d++) {
-    const day = document.createElement("div");
-    day.style.padding = "8px 6px";
-    day.style.borderRadius = "4px";
-    day.style.fontSize = "12px";
-    day.style.cursor = "pointer";
-    day.style.textAlign = "center";
-    day.style.transition = "all 0.2s ease";
-    day.onclick = () => selectCalendarDay(d);
-    
-    const isHoliday = hijriHolidays[d] !== undefined;
-    const isSelected = d === currentSelectedDay;
-    
-    if (isSelected) {
-      day.style.background = "var(--color-gold)";
-      day.style.color = "#412402";
-      day.style.fontWeight = "700";
-      day.style.border = "1px solid var(--color-gold)";
-    } else if (isHoliday) {
-      day.style.background = "rgba(212, 160, 23, 0.12)";
-      day.style.border = "1px solid rgba(212, 160, 23, 0.3)";
-      day.style.color = "var(--color-gold-light)";
-    } else {
-      day.style.background = "rgba(255,255,255,0.02)";
-      day.style.border = "1px solid var(--color-border)";
-      day.style.color = "var(--color-text-primary)";
-    }
-
-    day.innerHTML = `
-      <div style="font-size:11px; font-weight:600;">${d}</div>
-      <div style="font-size:8px; opacity:0.8; font-family:var(--font-mono);">${d + 14}</div>
-    `;
-    grid.appendChild(day);
-  }
-  
-  updateHolidayCard();
-}
-
-function selectCalendarDay(day) {
-  currentSelectedDay = day;
-  renderHijriCalendar();
-}
-
-function updateHolidayCard() {
-  const holiday = hijriHolidays[currentSelectedDay];
-  const titleEl = document.getElementById("lbl-cal-h-title");
-  const descEl = document.getElementById("lbl-cal-h-desc");
-  const tagEl = document.getElementById("lbl-cal-h-tag");
-
-  if (!titleEl || !descEl || !tagEl) return;
-
-  if (holiday) {
-    titleEl.textContent = holiday.title;
-    descEl.textContent = holiday.desc;
-    tagEl.textContent = holiday.tag;
-    tagEl.style.display = "inline-block";
-    
-    if (holiday.type === "success") {
-      tagEl.className = "tag tag-green";
-    } else if (holiday.type === "info") {
-      tagEl.className = "tag tag-blue";
-    } else {
-      tagEl.className = "tag tag-gold";
-    }
-  } else {
-    const gregorianDay = currentSelectedDay + 14;
-    titleEl.textContent = `Dhul-Hijjah ${currentSelectedDay}, 1447`;
-    descEl.textContent = `Gregorian equivalence: June ${gregorianDay}, 2026. Standard system faith synchronization active. No major holidays scheduled today.`;
-    tagEl.textContent = "Standard Day";
-    tagEl.className = "tag";
-    tagEl.style.background = "rgba(255,255,255,0.1)";
-    tagEl.style.color = "var(--color-text-secondary)";
   }
 }
 
@@ -7132,40 +7016,93 @@ function renderPrayerTimes() {
   container.innerHTML = html;
 }
 
+const HIJRI_EVENTS = [
+  { month: 1, day: 1, en: "Islamic New Year", ar: "رأس السنة الهجرية", ur: "اسلامی نیا سال", fr: "Nouvel an hégirien", id: "Tahun Baru Islam" },
+  { month: 1, day: 10, en: "Day of Ashura", ar: "يوم عاشوراء", ur: "یوم عاشورہ", fr: "Achoura", id: "Hari Asyura" },
+  { month: 9, day: 1, en: "Start of Ramadan", ar: "بداية شهر رمضان", ur: "آغازِ رمضان", fr: "Début du Ramadan", id: "Awal Ramadan" },
+  { month: 9, day: 27, en: "Laylat al-Qadr (27th night)", ar: "ليلة القدر (27 رمضان)", ur: "لیلۃ القدر (27 رمضان)", fr: "Laylat al-Qadr (27e nuit)", id: "Lailatulqadar (malam ke-27)" },
+  { month: 10, day: 1, en: "Eid al-Fitr", ar: "عيد الفطر المبارك", ur: "عید الفطر", fr: "Aïd al-Fitr", id: "Idulfitri" },
+  { month: 12, day: 9, en: "Day of Arafah", ar: "يوم عرفة", ur: "یوم عرفہ", fr: "Jour d'Arafat", id: "Hari Arafah" },
+  { month: 12, day: 10, en: "Eid al-Adha", ar: "عيد الأضحى المبارك", ur: "عید الاضحیٰ", fr: "Aïd al-Adha", id: "Iduladha" }
+];
+
+const UPCOMING_LABEL = {
+  en: "Upcoming: ", ar: "المناسبة القادمة: ", ur: "اگلی مناسبت: ", fr: "À venir : ", id: "Mendatang: "
+};
+
+/** "Rajab 1448" for a date, with the month name in the system language. */
+function hijriMonthTitle(date, lang) {
+  const h = gregorianToHijri(date);
+  const name = lang === "en"
+    ? HIJRI_MONTH_NAMES[h.month]
+    : new Intl.DateTimeFormat(`${lang}-u-ca-islamic-civil`, { month: "long" }).format(date);
+  return `${name} ${h.year}`;
+}
+
+/** First event on or after `from`; every event recurs within one Hijri year (at most 355 days). */
+function nextHijriEvent(from) {
+  for (let daysLeft = 0; daysLeft <= 355; daysLeft++) {
+    const date = new Date(from.getFullYear(), from.getMonth(), from.getDate() + daysLeft);
+    const h = gregorianToHijri(date);
+    const event = HIJRI_EVENTS.find((e) => e.month === h.month && e.day === h.day);
+    if (event) return { event, date, daysLeft };
+  }
+  return null;
+}
+
 function renderHijriCalendar() {
   const container = document.getElementById('calendar-days-grid');
   if (!container) return;
 
-  let html = '';
-  // 30 days grid for Dhul-Hijjah 1447
-  for (let day = 1; day <= 30; day++) {
-    const isToday = (day === 15);
-    const isFriday = ((day + 4) % 7 === 0);
-    const isEid = (day >= 10 && day <= 13);
+  const lang = setupState.lang || "en";
+  const now = new Date();
+  const today = gregorianToHijri(now);
+  const dayAt = (day) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - today.day + day);
+  const monthLength = gregorianToHijri(dayAt(30)).month === today.month ? 30 : 29;
+  const shortDate = new Intl.DateTimeFormat(`${lang}-u-nu-latn`, { day: "numeric", month: "short" });
+  const pad = (n) => String(n).padStart(2, "0");
+
+  let html = '<div data-blank></div>'.repeat(dayAt(1).getDay());
+  for (let day = 1; day <= monthLength; day++) {
+    const date = dayAt(day);
+    const event = HIJRI_EVENTS.find((e) => e.month === today.month && e.day === day);
 
     let bg = 'rgba(255,255,255,0.02)';
-    let border = 'rgba(255,255,255,0.04)';
-    let color = 'white';
+    let border = 'var(--color-border)';
+    let color = 'var(--color-text-primary)';
 
-    if (isToday) {
+    if (day === today.day) {
       bg = 'rgba(212, 160, 23, 0.2)';
       border = 'var(--color-gold)';
       color = 'var(--color-gold-light)';
-    } else if (isEid) {
+    } else if (event) {
       bg = 'rgba(27, 94, 32, 0.2)';
       border = 'var(--color-emerald)';
       color = 'var(--color-emerald-active)';
     }
 
     html += `
-      <div style="background: ${bg}; border: 1px solid ${border}; border-radius: 4px; padding: 8px 4px; text-align: center; color: ${color};">
+      <div ${day === today.day ? 'aria-current="date" ' : ''}data-day="${day}" data-date="${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}"${event ? ` title="${event[lang]}"` : ''} style="background: ${bg}; border: 1px solid ${border}; border-radius: 4px; padding: 8px 4px; text-align: center; color: ${color};">
         <div style="font-size: 13px; font-weight: 700;">${day}</div>
-        <div style="font-size: 9px; color: var(--color-text-muted); margin-top: 2px;">${isFriday ? 'Jumuah' : 'Sep ' + day}</div>
+        <div style="font-size: 9px; color: var(--color-text-muted); margin-top: 2px;">${shortDate.format(date)}</div>
       </div>
     `;
   }
-
   container.innerHTML = html;
+
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  setText("lbl-cal-hijri-month", hijriMonthTitle(now, lang));
+
+  const next = nextHijriEvent(now);
+  if (next) {
+    const longDate = new Intl.DateTimeFormat(`${lang === "en" ? "en-GB" : lang}-u-nu-latn`, { day: "numeric", month: "long", year: "numeric" });
+    setText("lbl-cal-h-title", UPCOMING_LABEL[lang] + next.event[lang]);
+    setText("lbl-cal-h-desc", `${next.event.day} ${hijriMonthTitle(next.date, lang)} · ${longDate.format(next.date)}`);
+    setText("lbl-cal-h-tag", new Intl.RelativeTimeFormat(`${lang}-u-nu-latn`, { numeric: "auto" }).format(next.daysLeft, "day"));
+  }
 }
 
 function escapeHtml(str) {

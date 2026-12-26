@@ -25,7 +25,7 @@ function check(name, fn) {
 function source(start) {
   const from = appJs.indexOf(`\n${start}`);
   assert(from !== -1, `app.js declares: ${start}`);
-  const end = appJs.slice(from).match(/\n\};?\n/);
+  const end = appJs.slice(from).match(/\n[}\]];?\n/);
   return appJs.slice(from, from + end.index + end[0].length);
 }
 
@@ -105,6 +105,56 @@ check('Hijri conversion matches the ICU tabular Islamic calendar for 2020-2040',
     const h = ctx.gregorianToHijri(d);
     assert.strictEqual(`${h.day}/${h.month}/${h.year}`, `${p.day}/${p.month}/${p.year}`, d.toDateString());
   }
+});
+
+/** Renders the calendar tab at `nowIso` in `lang`. */
+function calendarAt(nowIso, lang) {
+  const els = Object.fromEntries(['calendar-days-grid', 'lbl-cal-hijri-month', 'lbl-cal-h-title', 'lbl-cal-h-desc', 'lbl-cal-h-tag']
+    .filter((id) => html.includes(`id="${id}"`)).map((id) => [id, { textContent: '', innerHTML: '' }]));
+  const now = new Date(nowIso);
+  class FixedDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [now.getTime()])); }
+  }
+  const ctx = vm.createContext({ Date: FixedDate, Math, Intl, setupState: { lang }, document: { getElementById: (id) => els[id] || null } });
+  vm.runInContext(['const HIJRI_MONTH_NAMES = {', 'function gregorianToHijri(', 'const HIJRI_EVENTS = [', 'const UPCOMING_LABEL = {',
+    'function hijriMonthTitle(', 'function nextHijriEvent(', 'function renderHijriCalendar('].map(source).join('\n') + '\nrenderHijriCalendar();', ctx);
+  const grid = els['calendar-days-grid'].innerHTML;
+  return {
+    blanks: (grid.match(/data-blank/g) || []).length,
+    days: [...grid.matchAll(/data-day="(\d+)" data-date="([\d-]+)"/g)].map(([, d, g]) => `${d}=${g}`),
+    today: [...grid.matchAll(/aria-current="date" data-day="(\d+)"/g)].map(([, d]) => d),
+    month: els['lbl-cal-hijri-month'].textContent,
+    title: els['lbl-cal-h-title'].textContent, desc: els['lbl-cal-h-desc'].textContent, tag: els['lbl-cal-h-tag'].textContent
+  };
+}
+
+check('Calendar tab shows the current Hijri month under the right weekdays', () => {
+  const cal = calendarAt('2026-12-26T13:00:00+02:00', 'en'); // Saturday, 16 Rajab 1448
+  assert.strictEqual(cal.month, 'Rajab 1448');
+  assert.deepStrictEqual(cal.today, ['16']);
+  assert.strictEqual(cal.days.length, 30);
+  assert.strictEqual(cal.days[0], '1=2026-12-11');
+  assert.strictEqual(cal.blanks, 5); // 11 December 2026 is a Friday, the grid starts on Sunday
+  assert.strictEqual(cal.days[29], '30=2027-01-09');
+  assert.strictEqual(calendarAt('2027-01-20T13:00:00+02:00', 'en').days.length, 29); // Shaban
+});
+
+check('Calendar tab announces the next real event, in the system language', () => {
+  const en = calendarAt('2026-12-26T13:00:00+02:00', 'en');
+  assert.strictEqual(en.title, 'Upcoming: Start of Ramadan');
+  assert.strictEqual(en.desc, '1 Ramadan 1448 · 8 February 2027');
+  assert.strictEqual(en.tag, 'in 44 days');
+  const ar = calendarAt('2026-12-26T13:00:00+02:00', 'ar');
+  assert.strictEqual(ar.month, 'رجب 1448');
+  assert.strictEqual(ar.title, 'المناسبة القادمة: بداية شهر رمضان');
+  assert.strictEqual(calendarAt('2027-02-08T13:00:00+02:00', 'en').tag, 'today');
+  for (const lang of ['ur', 'fr', 'id']) assert(!/undefined/.test(JSON.stringify(calendarAt('2026-12-26T13:00:00+02:00', lang))), lang);
+});
+
+check('Changing the language redraws the calendar tab, and no fixed month is left', () => {
+  assert(source('function changeSystemLanguage(').includes('renderHijriCalendar()'));
+  assert.strictEqual(appJs.split('\nfunction renderHijriCalendar(').length, 2, 'declared once');
+  assert(!/id="lbl-cal-h[^"]*"[^>]*>[^<]*1447/.test(html) && !/lblCalH\w*:/.test(appJs));
 });
 
 check('index.html ships no made-up prayer times or dates in the widgets', () => {

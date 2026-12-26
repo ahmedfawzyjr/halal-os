@@ -86,7 +86,7 @@ suite('3. Calamares Installer & Islamic Branding', () => {
     assert(configContent.includes('branding: halalos'), 'Points to halalos branding descriptor');
     assert(configContent.includes('unpackfs') && configContent.includes('bootloader'), 'Defines complete installation sequence');
 
-    const welcomePath = path.join(INSTALLER_DIR, 'welcome.conf');
+    const welcomePath = path.join(INSTALLER_DIR, 'modules', 'welcome.conf');
     assert(fs.existsSync(welcomePath), 'welcome.conf exists');
     const welcomeContent = fs.readFileSync(welcomePath, 'utf8');
     assert(welcomeContent.includes('internetCheckUrl:   ""'), 'Allows 100% sovereign offline installation');
@@ -152,6 +152,69 @@ suite('6. GitHub Actions CI/CD (build-iso.yml)', () => {
     assert(workflowContent.includes('sha256sum'), 'Calculates SHA256 integrity checksums');
     assert(workflowContent.includes('upload-artifact'), 'Uploads ISO artifact');
     assert(workflowContent.includes('softprops/action-gh-release'), 'Publishes release on Git tag push');
+
+    const workflow = fs.readFileSync(workflowPath, 'utf8');
+    const buildScript = fs.readFileSync(path.join(INFRA_DIR, 'build_iso.sh'), 'utf8');
+    const kernelLines = buildScript.match(/^ +linux \/boot\/vmlinuz.*$/gm);
+    assert(/infrastructure\/qemu_boot_test\.sh dist\/halal-os-v2\.0-amd64\.iso/.test(workflow), 'Boot test runs qemu_boot_test.sh on the built ISO');
+    assert(!/qemu[^\n]*\|\| true/.test(workflow) && !workflow.includes('test -s /tmp/qemu-boot.log'), 'Boot test result is not ignored');
+    assert(kernelLines.length === 3 && kernelLines.every((l) => l.includes('console=ttyS0,115200 console=tty0')), 'Every GRUB entry has a serial console, with the screen as primary');
+});
+
+// 8. Desktop session, browser and disk installer inside the ISO
+suite('8. Live desktop, browser & disk installer', () => {
+    const read = (...p) => fs.readFileSync(path.join(...p), 'utf8');
+    const script = read(INFRA_DIR, 'build_iso.sh');
+    const packages = read(INFRA_DIR, 'iso_packages.txt').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+    const rootfs = path.join(INFRA_DIR, 'iso_root');
+
+    for (const pkg of ['lightdm', 'plasma-desktop', 'kwin-x11', 'nodejs', 'chromium', 'calamares', 'fdisk', 'grub2-common', 'grub-pc-bin', 'grub-efi-amd64-bin']) {
+        assert(packages.includes(pkg), `ISO installs ${pkg}`);
+    }
+    assert(new Set(packages).size === packages.length, 'Package list has no duplicates');
+    const chroots = script.match(/chroot "\$WORKDIR\/chroot" \/bin\/bash.*$/gm);
+    assert(chroots.length >= 2 && chroots.every((l) => l.includes('/bin/bash -e')), 'A failed command inside the chroot fails the build');
+    assert(script.includes('iso_packages.txt') && script.includes('iso_root/.'), 'Build uses the package list and root overlay');
+    assert(!/mksquashfs.*-e boot/.test(script), 'Kernel and initrd stay in the image, so the installed system can boot');
+    assert(!/systemctl enable halal-display/.test(script) && !read(SERVICES_DIR, 'halal-display.service').includes('Alias=display-manager.service'), 'halal-display does not replace LightDM');
+    for (const svc of fs.readdirSync(SERVICES_DIR).filter((f) => f !== 'halal-display.service')) {
+        assert(new RegExp(`systemctl enable[^\\n]*${svc}`).test(script.replace(/\\\n/g, ' ')), `${svc} is enabled in the ISO`);
+    }
+
+    // No account with a known password may reach the installed system
+    assert(/useradd --system [^\n]*halal$/m.test(script) && !/halal:\$?\{?[^"\n]*" \| chpasswd/.test(script), 'The halal service account has no password');
+    const cleanup = read(INSTALLER_DIR, 'modules', 'shellprocess.conf');
+    const liveOnly = ['etc/lightdm/lightdm.conf.d/90-halal-live.conf', 'etc/sudoers.d/halal-live', 'usr/share/applications/halal-installer.desktop', 'usr/local/bin/halal-install'];
+    for (const f of liveOnly) {
+        assert(fs.existsSync(path.join(rootfs, f)) && cleanup.includes(`/${f}`), `Installer removes live-only /${f}`);
+    }
+    assert(/^username: +live$/m.test(read(INSTALLER_DIR, 'modules', 'removeuser.conf')), 'Installer removes the live user');
+
+    const settings = read(INSTALLER_DIR, 'calamares-config.yaml');
+    const exec = settings.split('- exec:')[1].split('- show:')[0].match(/- [a-z@-]+/g).map((s) => s.slice(2));
+    const before = (a, b) => exec.includes(a) && exec.includes(b) && exec.indexOf(a) < exec.indexOf(b);
+    assert(before('unpackfs', 'removeuser') && before('removeuser', 'users'), 'Live user is removed before the real user is created');
+    assert(before('shellprocess', 'initramfs') && before('initramfs', 'bootloader'), 'Live packages go before the initramfs is built');
+    assert(read(INSTALLER_DIR, 'modules', 'unpackfs.conf').includes('/run/live/medium/live/filesystem.squashfs'), 'Installer copies the live image');
+
+    const branding = read(BRANDING_DIR, 'branding.desc');
+    for (const key of ['sidebarBackground', 'sidebarText', 'sidebarTextSelect', 'sidebarTextHighlight']) {
+        assert(new RegExp(`^ +${key}:`, 'm').test(branding), `Branding sets ${key}`);
+    }
+    const files = [...branding.matchAll(/^ *(?:product(?:Logo|Icon|Welcome)|slideshow): +"([^"]+)"/gm)].map((m) => m[1]);
+    assert(files.length === 4 && files.every((f) => fs.existsSync(path.join(BRANDING_DIR, f))), 'Every branding file exists');
+
+    const policy = JSON.parse(read(ROOT_DIR, 'browser/chromium-policy/halal_managed_policies.json'));
+    assert(!policy.ProxyBypassList.includes('<-loopback>') && policy.ProxyBypassList.includes('127.0.0.1'), 'Browser reaches the local shell without the proxy');
+
+    const html = read(ROOT_DIR, 'index.html');
+    const icons = read(ROOT_DIR, 'assets/icons/tabler/tabler-icons.css');
+    const used = new Set((html + read(ROOT_DIR, 'app.js')).match(/\bti-[a-z0-9]+(?:-[a-z0-9]+)*/g));
+    const missing = [...used].filter((i) => !icons.includes(`.${i}:before`));
+    assert(!/<link[^>]+href="https?:/.test(html) && missing.length === 0, `Icons work offline${missing.length ? `, missing: ${missing}` : ''}`);
+
+    const workflow = read(WORKFLOWS_DIR, 'build-iso.yml');
+    assert(/qemu_desktop_test\.py[^\n]*--firmware bios/.test(workflow) && /qemu_desktop_test\.py[^\n]*--firmware uefi/.test(workflow), 'CI installs the ISO to a disk with BIOS and UEFI');
 });
 
 // 7. Package.json Script Hooks

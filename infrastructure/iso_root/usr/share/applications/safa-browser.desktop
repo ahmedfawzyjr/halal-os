@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Safa Browser
+Name[ar]=متصفح صفا
+Comment=Chromium with the Halal OS filtering proxy
+Comment[ar]=كروميوم مع بروكسي الفلترة
+Exec=chromium %U
+Icon=chromium
+Categories=Network;WebBrowser;
+MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;

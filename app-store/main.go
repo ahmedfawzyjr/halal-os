@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -419,7 +420,6 @@ func (s *StoreServer) verifyAppSignature(app AppItem) bool {
 
 func setCORS(w http.ResponseWriter) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 	w.Header().Set("X-Halal-Store", "Halal-OS-AppStore-v2.0")
@@ -966,7 +966,7 @@ func (s *StoreServer) Handler() http.Handler {
 	mux.HandleFunc("/api/v1/developer/submit", s.developerSubmitHandler)
 	mux.HandleFunc("/api/v1/updates/check", s.updatesCheckHandler)
 	mux.HandleFunc("/api/v1/family/policy", s.familyPolicyHandler)
-	return mux
+	return guardOrigin(mux)
 }
 
 func main() {
@@ -978,9 +978,9 @@ func main() {
 	if err != nil {
 		log.Fatalf("Failed to initialize App Store server: %v", err)
 	}
-	addr := fmt.Sprintf(":%d", *portFlag)
+	addr := listenAddr(strconv.Itoa(*portFlag))
 	fmt.Println("------------------------------------------------------------")
-	fmt.Printf("☪ Halal OS Store Server v2.0 running on http://127.0.0.1%s\n", addr)
+	fmt.Printf("☪ Halal OS Store Server v2.0 running on http://%s\n", addr)
 	fmt.Println("🔒 Ed25519 Root Signing & SHA-256 Registry Verification: ACTIVE")
 	fmt.Println("------------------------------------------------------------")
 	log.Fatal(http.ListenAndServe(addr, srv.Handler()))

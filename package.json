@@ -20,6 +20,7 @@
     "test:python": "python -m unittest discover -s islamic -v && python -m unittest discover -s ai -v && python -m unittest discover -s security -v && python -m unittest discover -s editions -v && python -m unittest discover -s sdk -v && python -m unittest discover -s app-store/registry -v",
     "test:go": "cd cloud && go test -v ./... && cd ../app-store && go test -v ./... && cd ../microservices && go test -v ./...",
     "test:rust": "cd browser && cargo test && cd ../display-manager && cargo test && cd ../security && cargo test && cd ../filesystems && cargo test && cd ../package-manager && cargo test && cd ../runtime && cargo test && cd ../desktop/hdk && cargo test",
+    "test:widgets": "node tests/desktop_widgets.test.js",
     "test:editions": "node tests/editions_and_mobile.test.js",
     "test:overlays": "node tests/os_overlays_and_sdk.test.js",
     "test:e2e": "node tests/e2e_live.test.js",
@@ -27,7 +28,7 @@
     "tauri:dev": "node build-dist.js && tauri dev",
     "tauri:build": "node build-dist.js && tauri build",
     "build:dist": "node build-dist.js",
-    "test": "node tests/integration.test.js && node tests/iso_pipeline.test.js && node tests/tauri_and_ui.test.js && node tests/editions_and_mobile.test.js && node tests/os_overlays_and_sdk.test.js",
+    "test": "node tests/integration.test.js && node tests/iso_pipeline.test.js && node tests/tauri_and_ui.test.js && node tests/editions_and_mobile.test.js && node tests/os_overlays_and_sdk.test.js && node tests/desktop_widgets.test.js",
     "test:all": "npm test && npm run test:python && npm run test:go && npm run test:rust && npm run test:e2e"
   },
   "keywords": [

@@ -192,7 +192,6 @@ func computeBlockHash(deviceID, dataType, dataHash, payload string) string {
 }
 
 func enableCORS(w http.ResponseWriter, r *http.Request) bool {
-	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Halal-Device-ID")
 	w.Header().Set("Content-Type", "application/json")
@@ -1086,10 +1085,10 @@ func (s *CloudServer) Handler() http.Handler {
 	mux.HandleFunc("/api/sync/push", s.dataSyncPushHandler)
 	mux.HandleFunc("/api/storage/backup", s.storageBackupHandler)
 
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return guardOrigin(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		s.reqTotal.Add(1)
 		mux.ServeHTTP(w, r)
-	})
+	}))
 }
 
 func main() {
@@ -1097,13 +1096,11 @@ func main() {
 	if port == "" {
 		port = "8082"
 	}
-	if port[0] != ':' {
-		port = ":" + port
-	}
+	addr := listenAddr(port)
 	srv, err := NewCloudServer(os.Getenv("HALAL_CLOUD_DATA_DIR"), nil)
 	if err != nil {
 		log.Fatalf("Failed to initialize Halal Cloud server: %v", err)
 	}
-	fmt.Printf("☪ Halal OS Cloud Orchestrator v2.0 (Auth + MFA + E2E Messaging + Backup) on %s\n", port)
-	log.Fatal(http.ListenAndServe(port, srv.Handler()))
+	fmt.Printf("☪ Halal OS Cloud Orchestrator v2.0 (Auth + MFA + E2E Messaging + Backup) on %s\n", addr)
+	log.Fatal(http.ListenAndServe(addr, srv.Handler()))
 }

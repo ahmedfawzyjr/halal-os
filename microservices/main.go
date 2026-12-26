@@ -22,7 +22,6 @@ type ServicesHub struct {
 
 func writeJSON(w http.ResponseWriter, code int, payload interface{}) {
 	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 	w.WriteHeader(code)
@@ -31,7 +30,6 @@ func writeJSON(w http.ResponseWriter, code int, payload interface{}) {
 
 func withCORS(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Access-Control-Allow-Origin", "*")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 		if r.Method == http.MethodOptions {
@@ -105,9 +103,9 @@ func (h *ServicesHub) Handler() http.Handler {
 
 	if h.mode == "all" || h.mode == "update" {
 		mux.HandleFunc("/api/v1/updates/manifest", withCORS(h.updater.manifestHandler))
-		mux.HandleFunc("/api/v1/updates/publish", withCORS(h.updater.publishHandler))
-		mux.HandleFunc("/api/v1/updates/apply", withCORS(h.updater.applyHandler))
-		mux.HandleFunc("/api/v1/updates/rollback", withCORS(h.updater.rollbackHandler))
+		mux.HandleFunc("/api/v1/updates/publish", withCORS(h.updater.requireAdmin(h.updater.publishHandler)))
+		mux.HandleFunc("/api/v1/updates/apply", withCORS(h.updater.requireAdmin(h.updater.applyHandler)))
+		mux.HandleFunc("/api/v1/updates/rollback", withCORS(h.updater.requireAdmin(h.updater.rollbackHandler)))
 		mux.HandleFunc("/api/v1/updates/status", withCORS(h.updater.statusHandler))
 	}
 	if h.mode == "all" || h.mode == "notify" {
@@ -125,10 +123,10 @@ func (h *ServicesHub) Handler() http.Handler {
 		mux.HandleFunc("/api/v1/ai/models", withCORS(h.aiGateway.modelsHandler))
 		mux.HandleFunc("/api/v1/ai/route", withCORS(h.aiGateway.routeHandler))
 	}
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return guardOrigin(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h.reqTotal.Add(1)
 		mux.ServeHTTP(w, r)
-	})
+	}))
 }
 
 func main() {
@@ -145,10 +143,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("Failed to initialize microservices hub: %v", err)
 	}
-	addr := *port
-	if addr[0] != ':' {
-		addr = ":" + addr
-	}
+	addr := listenAddr(*port)
 	fmt.Printf("☪ Halal OS Microservices Hub (update + notify + telemetry + ai-gateway) on %s\n", addr)
 	log.Fatal(http.ListenAndServe(addr, hub.Handler()))
 }

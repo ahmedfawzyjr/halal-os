@@ -10,6 +10,8 @@ const STATIC_ASSETS = [
   './index.html',
   './index.css',
   './app.js',
+  './assets/icons/tabler/tabler-icons.css',
+  './assets/icons/tabler/tabler-icons.woff2',
   './favicon.svg',
   './manifest.json'
 ];

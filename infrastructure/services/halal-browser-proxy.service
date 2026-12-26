@@ -1,0 +1,18 @@
+[Unit]
+Description=Halal OS Safa filtering proxy (Chromium policy sends its traffic here)
+After=network.target
+
+[Service]
+Type=simple
+User=halal
+Group=halal
+ExecStart=/usr/local/bin/safa-browser --proxy --listen 127.0.0.1:8888
+Restart=on-failure
+RestartSec=2s
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

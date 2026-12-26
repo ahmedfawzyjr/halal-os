@@ -50,3 +50,7 @@ halaldm_sessions.json
 # Exclude antigravity workspace metadata and project plan documents
 antigravity/
 Project Plan/
+
+# Local secrets
+.env
+qemu-desktop/

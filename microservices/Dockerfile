@@ -10,6 +10,7 @@ WORKDIR /app
 COPY --from=builder /out/halal-microservices /app/halal-microservices
 USER halal
 ENV PORT=8084
+ENV HALAL_BIND_ADDR=0.0.0.0
 ENV HALAL_SERVICES_DATA_DIR=/var/lib/halal-microservices
 EXPOSE 8084
 CMD ["/app/halal-microservices"]

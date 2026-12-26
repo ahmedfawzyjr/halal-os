@@ -1,0 +1,11 @@
+#!/bin/bash
+# Applies the Halal OS look on a user's first login; later changes by the user are kept.
+DONE="${XDG_CONFIG_HOME:-$HOME/.config}/halal-os-session-setup"
+[ -e "$DONE" ] && exit 0
+plasma-apply-desktoptheme breeze-dark
+plasma-apply-colorscheme HalalEmerald
+for _ in $(seq 1 30); do
+    plasma-apply-wallpaperimage /usr/share/halalos/desktop/assets/wallpapers/emerald_dark.svg && break
+    sleep 1
+done
+mkdir -p "$(dirname "$DONE")" && touch "$DONE"

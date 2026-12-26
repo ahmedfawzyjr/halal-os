@@ -7,6 +7,11 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      log_screenshots:
+        description: Print the desktop test's screenshots in the log as base64
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -41,7 +46,7 @@ jobs:
   build-iso:
     name: ☪ Build & QEMU-Smoke Halal OS Sovereign Live ISO
     runs-on: ubuntu-22.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -69,17 +74,32 @@ jobs:
           sha256sum halal-os-v2.0-amd64.iso > SHA256SUMS
           cat SHA256SUMS
 
-      - name: QEMU Headless Boot Smoke Test
+      - name: QEMU Headless Boot Test (must reach a login prompt)
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends qemu-system-x86
-          timeout 45 qemu-system-x86_64 \
-            -cdrom dist/halal-os-v2.0-amd64.iso \
-            -m 1024 \
-            -nographic \
-            -serial stdio \
-            -no-reboot | tee /tmp/qemu-boot.log || true
-          test -s /tmp/qemu-boot.log
+          # GitHub runners have KVM, but only root may use it by default
+          sudo chmod 666 /dev/kvm || echo "No KVM: falling back to software emulation"
+          ./infrastructure/qemu_boot_test.sh dist/halal-os-v2.0-amd64.iso qemu-boot.log
+
+      - name: Desktop & Disk Install Test (BIOS and UEFI)
+        run: |
+          sudo apt-get install -y --no-install-recommends qemu-utils ovmf imagemagick
+          df -h .
+          ./infrastructure/qemu_desktop_test.py dist/halal-os-v2.0-amd64.iso --firmware bios ${{ inputs.log_screenshots && '--log-screenshots' || '' }}
+          ./infrastructure/qemu_desktop_test.py dist/halal-os-v2.0-amd64.iso --firmware uefi ${{ inputs.log_screenshots && '--log-screenshots' || '' }}
+
+      - name: Upload QEMU Boot Log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qemu-boot-log
+          path: |
+            qemu-boot.log
+            qemu-desktop/**/*.png
+            qemu-desktop/**/serial.log
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Upload ISO Artifact
         uses: actions/upload-artifact@v4

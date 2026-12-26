@@ -13,6 +13,8 @@ Restart=on-failure
 RestartSec=5s
 Environment=PYTHONUNBUFFERED=1
 Environment=HALAL_AI_OFFLINE=1
+Environment=HALAL_AI_DB_PATH=/var/lib/halal-os/ai/amina_knowledge.db
+StateDirectory=halal-os/ai
 
 # Security Hardening
 ProtectSystem=strict

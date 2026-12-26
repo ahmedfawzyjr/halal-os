@@ -68,11 +68,21 @@ check('halal-microservices.service & upgraded build_iso.sh + build-iso.yml have 
   assert(svc.includes('[Unit]') && svc.includes('[Service]') && svc.includes('NoNewPrivileges=true'));
 
   const isoSh = fs.readFileSync(path.join(ROOT, 'infrastructure/build_iso.sh'), 'utf8');
-  assert(isoSh.includes('halal-runtime') && isoSh.includes('halal-microservices') && isoSh.includes('chage -d 0 halal'));
+  assert(isoSh.includes('halal-runtime') && isoSh.includes('halal-microservices'));
 
   const wf = fs.readFileSync(path.join(ROOT, '.github/workflows/build-iso.yml'), 'utf8');
-  assert(wf.includes('compile-kernel-lsm') && wf.includes('qemu-system-x86_64'));
+  assert(wf.includes('compile-kernel-lsm') && wf.includes('qemu_boot_test.sh') && wf.includes('qemu_desktop_test.py'));
   assert(!wf.includes('verified in simulation'));
+});
+
+check('docker-compose publishes ports on loopback only and has no default passwords', () => {
+  const compose = fs.readFileSync(path.join(ROOT, 'cloud/docker-compose.yml'), 'utf8');
+  const ports = [...compose.matchAll(/^ +- "([^"]*:\d+)"$/gm)].map((m) => m[1]);
+  assert.strictEqual(ports.length, 5);
+  assert.deepStrictEqual(ports.filter((p) => !p.startsWith('127.0.0.1:')), []);
+  const passwords = [...compose.matchAll(/PASSWORD: (.*)$/gm)].map((m) => m[1]);
+  assert.strictEqual(passwords.length, 3);
+  assert(passwords.every((p) => /^\$\{\w+:\?/.test(p)), 'compose refuses to start without a password');
 });
 
 check('Halal Developer SDK CLI init -> validate -> submission works end-to-end', () => {

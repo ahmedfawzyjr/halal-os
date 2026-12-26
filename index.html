@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="Halal OS">
   <link rel="stylesheet" href="index.css">
   <!-- Tabler Icons CDN -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <link rel="stylesheet" href="assets/icons/tabler/tabler-icons.css">
 </head>
 <body class="wp-dhuhr">
 
@@ -189,7 +189,7 @@
       </div>
       <div class="hp-center">
         <div class="hp-clock" id="top-clock" onclick="openWindow('window-islamic'); selectIslamicSubTab('calendar')" tabindex="0" role="button" aria-label="Open Calendar Window">12:18 PM</div>
-        <div style="font-size: 11px; color: var(--color-gold-light); font-weight: 500; cursor: pointer; margin-left: 8px;" id="top-hijri-date" onclick="openWindow('window-islamic'); selectIslamicSubTab('calendar')" tabindex="0" role="button" aria-label="Open Hijri Calendar Tab">15 Dhul-Hijjah 1447</div>
+        <div style="font-size: 11px; color: var(--color-gold-light); font-weight: 500; cursor: pointer; margin-left: 8px;" id="top-hijri-date" onclick="openWindow('window-islamic'); selectIslamicSubTab('calendar')" tabindex="0" role="button" aria-label="Open Hijri Calendar Tab"></div>
       </div>
       <div class="hp-right">
         <div class="hp-icon-btn" title="Toggle Light / Dark Theme" id="theme-quick-btn" onclick="toggleDesktopTheme()" tabindex="0" role="button" aria-label="Toggle Light or Dark Theme">
@@ -333,12 +333,12 @@
           </div>
           <div class="widget-body">
             <div class="widget-prayer-grid" id="widget-prayer-list">
-              <div class="widget-prayer-item" data-prayer="fajr"><span>Fajr</span><strong id="w-fajr-time">04:12 AM</strong></div>
-              <div class="widget-prayer-item" data-prayer="sunrise"><span>Sunrise</span><strong id="w-sunrise-time">05:38 AM</strong></div>
-              <div class="widget-prayer-item active" data-prayer="dhuhr"><span>Dhuhr</span><strong id="w-dhuhr-time">12:18 PM</strong></div>
-              <div class="widget-prayer-item" data-prayer="asr"><span>Asr</span><strong id="w-asr-time">03:45 PM</strong></div>
-              <div class="widget-prayer-item" data-prayer="maghrib"><span>Maghrib</span><strong id="w-maghrib-time">06:58 PM</strong></div>
-              <div class="widget-prayer-item" data-prayer="isha"><span>Isha</span><strong id="w-isha-time">08:24 PM</strong></div>
+              <div class="widget-prayer-item" data-prayer="fajr"><span>Fajr</span><strong id="w-fajr-time">--:--</strong></div>
+              <div class="widget-prayer-item" data-prayer="sunrise"><span>Sunrise</span><strong id="w-sunrise-time">--:--</strong></div>
+              <div class="widget-prayer-item" data-prayer="dhuhr"><span>Dhuhr</span><strong id="w-dhuhr-time">--:--</strong></div>
+              <div class="widget-prayer-item" data-prayer="asr"><span>Asr</span><strong id="w-asr-time">--:--</strong></div>
+              <div class="widget-prayer-item" data-prayer="maghrib"><span>Maghrib</span><strong id="w-maghrib-time">--:--</strong></div>
+              <div class="widget-prayer-item" data-prayer="isha"><span>Isha</span><strong id="w-isha-time">--:--</strong></div>
             </div>
           </div>
         </div>
@@ -358,8 +358,8 @@
           </div>
           <div class="widget-body">
             <div class="widget-date-badge">
-              <div class="widget-hijri-month" id="widget-hijri-date-display">15 Dhul-Hijjah 1447</div>
-              <div class="widget-gregorian" id="widget-gregorian-date-display">Saturday, 12 September 2026</div>
+              <div class="widget-hijri-month" id="widget-hijri-date-display"></div>
+              <div class="widget-gregorian" id="widget-gregorian-date-display"></div>
               <div class="widget-event-pill" id="widget-fasting-badge">
                 <i class="ti ti-sparkles"></i>
                 <span id="widget-fasting-text">Sunnah Fasting: Mon &amp; Thu</span>
@@ -2447,7 +2447,7 @@ LAN status: sandbox Isolated
               <div class="islamic-tab-panel" id="isl-tab-calendar" style="display: none;">
                 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--color-border); padding-bottom: 12px;">
                   <div style="font-weight: 700; font-size: 15px;" id="lbl-cal-title">Hijri Calendar Sync</div>
-                  <span style="font-size: 12px; color: var(--color-gold-light); font-weight: 500;" id="lbl-cal-hijri-month">Dhul-Hijjah 1447</span>
+                  <span style="font-size: 12px; color: var(--color-gold-light); font-weight: 500;" id="lbl-cal-hijri-month"></span>
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; font-size: 11px; font-weight: 600; color: var(--color-text-muted); padding-top: 8px;">
                   <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
@@ -2457,10 +2457,10 @@ LAN status: sandbox Isolated
                 </div>
                 <div class="settings-row" style="margin-top: 16px; background: rgba(255,255,255,0.02);">
                   <div class="settings-row-info">
-                    <div class="settings-row-title" id="lbl-cal-h-title">Upcoming Holiday: Eid al-Adha</div>
-                    <div class="settings-row-desc" id="lbl-cal-h-desc">Occurs on 10 Dhul-Hijjah 1447. Notification triggers automatically.</div>
+                    <div class="settings-row-title" id="lbl-cal-h-title"></div>
+                    <div class="settings-row-desc" id="lbl-cal-h-desc"></div>
                   </div>
-                  <span class="tag tag-gold" style="font-weight: 600;" id="lbl-cal-h-tag">Eid Holiday</span>
+                  <span class="tag tag-gold" style="font-weight: 600;" id="lbl-cal-h-tag"></span>
                 </div>
               </div>
 

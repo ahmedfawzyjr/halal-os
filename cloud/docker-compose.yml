@@ -5,9 +5,9 @@ services:
     environment:
       POSTGRES_DB: halal_cloud
       POSTGRES_USER: halalos_admin
-      POSTGRES_PASSWORD: ${HALAL_DB_PASSWORD:-change-me-in-env}
+      POSTGRES_PASSWORD: ${HALAL_DB_PASSWORD:?set it in cloud/.env (see cloud/.env.example)}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -24,13 +24,13 @@ services:
     command: start-dev
     environment:
       KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-change-me-in-env}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set it in cloud/.env (see cloud/.env.example)}
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://database:5432/halal_cloud
       KC_DB_USERNAME: halalos_admin
-      KC_DB_PASSWORD: ${HALAL_DB_PASSWORD:-change-me-in-env}
+      KC_DB_PASSWORD: ${HALAL_DB_PASSWORD:?set it in cloud/.env (see cloud/.env.example)}
     ports:
-      - "8081:8080"
+      - "127.0.0.1:8081:8080"
     depends_on:
       database:
         condition: service_healthy

@@ -58,3 +58,4 @@
 ## Network exposure of the Go services (store, cloud, microservices)
 - They listen on `127.0.0.1` only. Set `HALAL_BIND_ADDR` (for example `0.0.0.0`) to accept other machines; the Docker images set it, and `cloud/docker-compose.yml` publishes the ports on the host's loopback.
 - Browser requests are accepted only from pages on `localhost`/`127.0.0.1` and the Tauri shell; any other `Origin` gets 403. Add origins, comma separated, with `HALAL_ALLOWED_ORIGINS=https://shell.example.org`.
+- `cloud/docker-compose.yml` also keeps PostgreSQL and Keycloak on loopback, and does not start until `HALAL_DB_PASSWORD` and `KEYCLOAK_ADMIN_PASSWORD` are set in `cloud/.env` (template: `cloud/.env.example`). PostgreSQL reads its password only when the `pgdata` volume is first created: if you already ran it with the old default, change it with `ALTER USER halalos_admin PASSWORD '...'`.

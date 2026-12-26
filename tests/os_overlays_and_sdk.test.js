@@ -75,6 +75,16 @@ check('halal-microservices.service & upgraded build_iso.sh + build-iso.yml have 
   assert(!wf.includes('verified in simulation'));
 });
 
+check('docker-compose publishes ports on loopback only and has no default passwords', () => {
+  const compose = fs.readFileSync(path.join(ROOT, 'cloud/docker-compose.yml'), 'utf8');
+  const ports = [...compose.matchAll(/^ +- "([^"]*:\d+)"$/gm)].map((m) => m[1]);
+  assert.strictEqual(ports.length, 5);
+  assert.deepStrictEqual(ports.filter((p) => !p.startsWith('127.0.0.1:')), []);
+  const passwords = [...compose.matchAll(/PASSWORD: (.*)$/gm)].map((m) => m[1]);
+  assert.strictEqual(passwords.length, 3);
+  assert(passwords.every((p) => /^\$\{\w+:\?/.test(p)), 'compose refuses to start without a password');
+});
+
 check('Halal Developer SDK CLI init -> validate -> submission works end-to-end', () => {
   const py = process.platform === 'win32' ? 'python' : 'python3';
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'halal-sdk-test-'));

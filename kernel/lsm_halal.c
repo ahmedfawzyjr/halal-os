@@ -16,6 +16,7 @@
 #define pr_fmt(fmt) "halal_lsm: " fmt
 
 #include <linux/atomic.h>
+#include <linux/fs.h>
 #include <linux/in.h>
 #include <linux/in6.h>
 #include <linux/inet.h>
@@ -32,6 +33,7 @@
 #include <linux/rculist.h>
 #include <linux/rcupdate.h>
 #include <linux/security.h>
+#include <linux/skbuff.h>
 #include <linux/slab.h>
 #include <linux/socket.h>
 #include <linux/uaccess.h>
@@ -61,6 +63,9 @@ static atomic64_t halal_blocked_v4_count = ATOMIC64_INIT(0);
 static atomic64_t halal_blocked_v6_count = ATOMIC64_INIT(0);
 static atomic_t halal_khushu_mode = ATOMIC_INIT(0);
 static struct dentry *halal_secfs_dir;
+static struct dentry *halal_secfs_stats;
+static struct dentry *halal_secfs_khushu;
+static struct dentry *halal_secfs_ips;
 
 static int halal_add_ipv4(__be32 addr)
 {
@@ -130,7 +135,7 @@ static const struct file_operations halal_stats_fops = {
 static ssize_t halal_khushu_write(struct file *file, const char __user *buf, size_t count, loff_t *ppos)
 {
 	char kbuf[8];
-	size_t n = min(count, sizeof(kbuf) - 1);
+	size_t n = min_t(size_t, count, sizeof(kbuf) - 1);
 
 	if (copy_from_user(kbuf, buf, n))
 		return -EFAULT;
@@ -148,7 +153,7 @@ static ssize_t halal_blocked_ips_write(struct file *file, const char __user *buf
 {
 	char kbuf[64];
 	u8 ip_bytes[4];
-	size_t n = min(count, sizeof(kbuf) - 1);
+	size_t n = min_t(size_t, count, sizeof(kbuf) - 1);
 
 	if (copy_from_user(kbuf, buf, n))
 		return -EFAULT;
@@ -173,9 +178,9 @@ static int __init halal_securityfs_init(void)
 		return 0;
 	}
 
-	securityfs_create_file("stats", 0444, halal_secfs_dir, NULL, &halal_stats_fops);
-	securityfs_create_file("khushu_mode", 0600, halal_secfs_dir, NULL, &halal_khushu_fops);
-	securityfs_create_file("blocked_ips", 0600, halal_secfs_dir, NULL, &halal_blocked_ips_fops);
+	halal_secfs_stats = securityfs_create_file("stats", 0444, halal_secfs_dir, NULL, &halal_stats_fops);
+	halal_secfs_khushu = securityfs_create_file("khushu_mode", 0600, halal_secfs_dir, NULL, &halal_khushu_fops);
+	halal_secfs_ips = securityfs_create_file("blocked_ips", 0600, halal_secfs_dir, NULL, &halal_blocked_ips_fops);
 	return 0;
 }
 
@@ -233,7 +238,7 @@ static int __init halal_mod_init(void)
 	int ret;
 
 	/* Seed default placeholder telemetry IP (10.0.0.10) */
-	halal_add_ipv4(htonl(0x0A00000A));
+	halal_add_ipv4(cpu_to_be32(0x0A00000A));
 	ret = nf_register_net_hooks(&init_net, halal_nf_ops, ARRAY_SIZE(halal_nf_ops));
 	if (ret)
 		return ret;
@@ -248,8 +253,20 @@ static void __exit halal_mod_exit(void)
 	struct halal_blocked_v6 *v6, *tmp6;
 
 	nf_unregister_net_hooks(&init_net, halal_nf_ops, ARRAY_SIZE(halal_nf_ops));
-	if (halal_secfs_dir) {
-		securityfs_recursive_remove(halal_secfs_dir);
+	if (!IS_ERR_OR_NULL(halal_secfs_ips)) {
+		securityfs_remove(halal_secfs_ips);
+		halal_secfs_ips = NULL;
+	}
+	if (!IS_ERR_OR_NULL(halal_secfs_khushu)) {
+		securityfs_remove(halal_secfs_khushu);
+		halal_secfs_khushu = NULL;
+	}
+	if (!IS_ERR_OR_NULL(halal_secfs_stats)) {
+		securityfs_remove(halal_secfs_stats);
+		halal_secfs_stats = NULL;
+	}
+	if (!IS_ERR_OR_NULL(halal_secfs_dir)) {
+		securityfs_remove(halal_secfs_dir);
 		halal_secfs_dir = NULL;
 	}
 	mutex_lock(&halal_list_lock);
@@ -316,7 +333,7 @@ static const struct lsm_id halal_lsmid = {
 
 static int __init halal_lsm_init(void)
 {
-	halal_add_ipv4(htonl(0x0A00000A));
+	halal_add_ipv4(cpu_to_be32(0x0A00000A));
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 8, 0)
 	security_add_hooks(halal_hooks, ARRAY_SIZE(halal_hooks), &halal_lsmid);
 #else

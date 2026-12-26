@@ -2,6 +2,15 @@
 
 All notable changes to the Halal OS project are documented in this file.
 
+## [2.5.0] - 2026-12-26
+
+### Wave 7 — Minimal Tauri Dependencies, Complete v3 Light/Dark GUI, Window Snapping & Microservices Bridge
+- **`src-tauri` Attack-Surface Reduction**: Removed `chrono` and `reqwest` from `src-tauri/Cargo.toml`, replacing `chrono::Local::now()` with pure-stdlib `SystemTime` + Howard Hinnant `civil_from_unix()` and replacing `reqwest::Client` in `query_local_ai` with pure-stdlib `TcpStream` HTTP/1.1 POST to `127.0.0.1:8088/api/v1/chat`. Untracked stale `src-tauri/Cargo.lock` (added to `.gitignore`).
+- **Halal OS v3 Light/Dark Theme & Polish (`index.css`, `index.html`, `app.js`)**: Added complete `[data-theme="light"]` v3 overrides across Hifz Panel, Amal Bar, windows, Store, and Ilm Panel; added 1-click theme toggle (`#theme-quick-btn`) persisted in `localStorage`; hid obstructive `#custom-cursor` overlay.
+- **Window Snapping & Launcher Shortcuts**: Added `.os-window.snap-left` / `.snap-right` half-screen tiling (`Alt+ArrowLeft` / `Alt+ArrowRight`) and `Ctrl+K` (`Cmd+K`) Bismillah Launcher shortcut.
+- **Companion Suites & Dist Packaging (`index.html`, `build-dist.js`)**: Added Companion Suites card inside `#ilm-panel` linking to Mosque Adhan Kiosk (`editions/mosque/`), Mobile Companion PWA (`mobile/`), and Quran Audio Player (`player/`), and copied all three into `dist/`.
+- **Microservices Shell Bridge (`desktop-shell.js`)**: Added `microservices: 8084` (`halal_microservices`) to `DAEMON_PORTS`, `/metrics`, and `/api/system-bridge`.
+
 ## [2.4.0] - 2026-12-26
 
 ### Wave 6 — Halal OS v3 GUI Redesign, 24-App FOSS Ecosystem, Registry Gate & Linux Tauri Fix

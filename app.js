@@ -5014,9 +5014,30 @@ document.addEventListener('keydown', (e) => {
     return;
   }
 
+  // Alt + Left/Right = half-screen window snapping
+  if (e.altKey && !e.ctrlKey && !e.metaKey && !isEditing) {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      snapFocusedWindow('left');
+      return;
+    }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      snapFocusedWindow('right');
+      return;
+    }
+  }
+
   // Super / Meta + key shortcuts
   if ((e.metaKey || e.ctrlKey) && !isEditing) {
     const key = e.key.toLowerCase();
+
+    // Ctrl+K / Cmd+K = Toggle Bismillah Launcher
+    if (!e.shiftKey && !e.altKey && key === 'k') {
+      e.preventDefault();
+      toggleLauncher();
+      return;
+    }
     
     // Ctrl+Shift+S ? Security
     if (e.shiftKey && key === 's') {
@@ -7554,6 +7575,38 @@ function cycleUiFontScale() {
   document.documentElement.style.setProperty('--ui-font-scale', String(uiFontScaleStep));
 }
 
+function toggleDesktopTheme() {
+  const root = document.documentElement;
+  const current = root.dataset.theme === 'light' ? 'light' : 'dark';
+  const next = current === 'light' ? 'dark' : 'light';
+  root.dataset.theme = next;
+  const icon = document.getElementById('theme-quick-icon');
+  if (icon) {
+    icon.className = next === 'light' ? 'ti ti-moon' : 'ti ti-sun';
+  }
+  try {
+    localStorage.setItem('halal_os_theme', next);
+  } catch (_) {}
+  return next;
+}
+
+function snapFocusedWindow(side) {
+  const windows = Array.from(document.querySelectorAll('.os-window')).filter((el) => el.style.display !== 'none');
+  if (windows.length === 0) return null;
+  let target = windows.find((el) => el.classList.contains('active'));
+  if (!target) {
+    target = windows.sort((a, b) => (parseInt(b.style.zIndex || '0', 10) - parseInt(a.style.zIndex || '0', 10)))[0];
+  }
+  if (!target) return null;
+  target.classList.remove('snap-left', 'snap-right', 'maximized');
+  if (side === 'left') {
+    target.classList.add('snap-left');
+  } else if (side === 'right') {
+    target.classList.add('snap-right');
+  }
+  return target.id;
+}
+
 window.switchStoreTab = switchStoreTab;
 window.loadHalalStoreCatalog = loadHalalStoreCatalog;
 window.selectStoreCategory = selectStoreCategory;
@@ -7562,9 +7615,19 @@ window.installStoreApp = installStoreApp;
 window.submitDeveloperApp = submitDeveloperApp;
 window.toggleHighContrastMode = toggleHighContrastMode;
 window.cycleUiFontScale = cycleUiFontScale;
+window.toggleDesktopTheme = toggleDesktopTheme;
+window.snapFocusedWindow = snapFocusedWindow;
 
 if (typeof document !== 'undefined') {
   document.addEventListener('DOMContentLoaded', () => {
+    try {
+      const savedTheme = localStorage.getItem('halal_os_theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.dataset.theme = savedTheme;
+        const icon = document.getElementById('theme-quick-icon');
+        if (icon) icon.className = savedTheme === 'light' ? 'ti ti-moon' : 'ti ti-sun';
+      }
+    } catch (_) {}
     renderHalalStoreCatalog();
   });
 }

@@ -24,7 +24,7 @@ filesToCopy.forEach(file => {
   }
 });
 
-const dirsToCopy = ['locales', 'assets'];
+const dirsToCopy = ['locales', 'assets', 'mobile', 'player'];
 dirsToCopy.forEach(dir => {
   const srcDir = path.join(__dirname, dir);
   const destDir = path.join(distDir, dir);
@@ -33,5 +33,14 @@ dirsToCopy.forEach(dir => {
     console.log(`[build-dist] Copied ${dir}/ -> dist/${dir}/`);
   }
 });
+
+// Copy Mosque Edition kiosk
+const mosqueSrc = path.join(__dirname, 'editions', 'mosque');
+const mosqueDest = path.join(distDir, 'editions', 'mosque');
+if (fs.existsSync(mosqueSrc)) {
+  fs.mkdirSync(path.dirname(mosqueDest), { recursive: true });
+  fs.cpSync(mosqueSrc, mosqueDest, { recursive: true });
+  console.log('[build-dist] Copied editions/mosque/ -> dist/editions/mosque/');
+}
 
 console.log('[build-dist] Static web distribution assets ready in dist/');

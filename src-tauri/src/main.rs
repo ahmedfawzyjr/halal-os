@@ -2,8 +2,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use serde::{Deserialize, Serialize};
+use std::io::{Read, Write};
 use std::net::TcpStream;
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{
     AppHandle, CustomMenuItem, Manager, SystemTray, SystemTrayEvent, SystemTrayMenu,
     SystemTrayMenuItem, Window, WindowEvent,
@@ -83,6 +84,22 @@ fn get_system_status() -> SystemStatus {
     }
 }
 
+// Pure-stdlib Howard Hinnant civil date conversion from Unix timestamp (seconds)
+fn civil_from_unix(unix_secs: i64) -> (i32, u32, u32) {
+    let days = unix_secs.div_euclid(86_400);
+    let z = days + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = (z - era * 146_097) as u64;
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let y = (yoe as i64) + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = (doy - (153 * mp + 2) / 5 + 1) as u32;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 } as u32;
+    let y_adj = if m <= 2 { y + 1 } else { y } as i32;
+    (y_adj, m, d)
+}
+
 // 2. Native Rust astronomical solar prayer calculation (uses current local date unless overridden)
 #[tauri::command]
 fn calculate_prayer_times(
@@ -109,10 +126,15 @@ fn calculate_prayer_times(
         _ => prayer::CalculationMethod::MuslimWorldLeague,
     };
 
-    let now = chrono::Local::now();
-    let y = year.unwrap_or_else(|| now.format("%Y").to_string().parse().unwrap_or(2026));
-    let m = month.unwrap_or_else(|| now.format("%m").to_string().parse().unwrap_or(1));
-    let d = day.unwrap_or_else(|| now.format("%d").to_string().parse().unwrap_or(1));
+    let now_secs = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(1_767_225_600);
+    let local_secs = now_secs + (tz * 3600.0).round() as i64;
+    let (cur_y, cur_m, cur_d) = civil_from_unix(local_secs);
+    let y = year.unwrap_or(cur_y);
+    let m = month.unwrap_or(cur_m);
+    let d = day.unwrap_or(cur_d);
 
     let schedule = prayer::calculate_prayer_times(lat, lon, tz, y, m, d, calc_method);
     let qibla = prayer::calculate_qibla(lat, lon);
@@ -170,33 +192,59 @@ fn trigger_adhan_notification(app: tauri::AppHandle, prayer_name: String) -> Res
         .map_err(|e| e.to_string())
 }
 
-// 6. Fast native client querying local Python Amina AI engine
+// 6. Fast native client querying local Python Amina AI engine (pure-stdlib HTTP/1.1)
 #[tauri::command]
 async fn query_local_ai(prompt: String, lang: String) -> Result<String, String> {
-    let client = reqwest::Client::new();
-    let body = serde_json::json!({
+    let payload = serde_json::json!({
         "prompt": prompt,
         "lang": lang
-    });
+    })
+    .to_string();
 
-    match client.post("http://127.0.0.1:8088/api/v1/chat")
-        .json(&body)
-        .timeout(Duration::from_secs(10))
-        .send()
-        .await
-    {
-        Ok(resp) => {
-            if let Ok(json) = resp.json::<serde_json::Value>().await {
+    let addr: std::net::SocketAddr = "127.0.0.1:8088".parse().unwrap();
+    let mut stream = match TcpStream::connect_timeout(&addr, Duration::from_secs(2)) {
+        Ok(s) => s,
+        Err(_) => {
+            return Ok(format!(
+                "(محرك أمينة المحلي): وعليكم السلام ورحمة الله. تم تلقي طلبك: {}",
+                prompt
+            ));
+        }
+    };
+
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(10)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(5)));
+
+    let request = format!(
+        "POST /api/v1/chat HTTP/1.1\r\nHost: 127.0.0.1:8088\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+        payload.len(),
+        payload
+    );
+
+    if stream.write_all(request.as_bytes()).is_err() {
+        return Ok(format!(
+            "(محرك أمينة المحلي): وعليكم السلام ورحمة الله. تم تلقي طلبك: {}",
+            prompt
+        ));
+    }
+
+    let mut raw_resp = String::new();
+    if stream.read_to_string(&mut raw_resp).is_ok() {
+        if let Some(idx) = raw_resp.find("\r\n\r\n") {
+            let body = &raw_resp[idx + 4..];
+            if let Ok(json) = serde_json::from_str::<serde_json::Value>(body) {
                 if let Some(text) = json.get("response").and_then(|v| v.as_str()) {
                     return Ok(text.to_string());
                 }
             }
-            Ok("تم استلام الاستجابة من محرك أمينة بنجاح.".to_string())
         }
-        Err(_) => {
-            Ok(format!("(محرك أمينة المحلي): وعليكم السلام ورحمة الله. تم تلقي طلبك: {}", prompt))
-        }
+        return Ok("تم استلام الاستجابة من محرك أمينة بنجاح.".to_string());
     }
+
+    Ok(format!(
+        "(محرك أمينة المحلي): وعليكم السلام ورحمة الله. تم تلقي طلبك: {}",
+        prompt
+    ))
 }
 
 // 7. Dynamic background system tray prayer & Hijri status updater

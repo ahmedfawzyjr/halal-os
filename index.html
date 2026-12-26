@@ -192,6 +192,9 @@
         <div style="font-size: 11px; color: var(--color-gold-light); font-weight: 500; cursor: pointer; margin-left: 8px;" id="top-hijri-date" onclick="openWindow('window-islamic'); selectIslamicSubTab('calendar')" tabindex="0" role="button" aria-label="Open Hijri Calendar Tab">15 Dhul-Hijjah 1447</div>
       </div>
       <div class="hp-right">
+        <div class="hp-icon-btn" title="Toggle Light / Dark Theme" id="theme-quick-btn" onclick="toggleDesktopTheme()" tabindex="0" role="button" aria-label="Toggle Light or Dark Theme">
+          <i class="ti ti-sun" id="theme-quick-icon"></i>
+        </div>
         <div class="hp-icon-btn" title="Dual-Mode System Bridge" id="dual-mode-badge" onclick="toggleDaemonStatusDropdown()" tabindex="0" role="button" aria-label="Microservices Daemon Status" aria-haspopup="true" aria-expanded="false">
           <i class="ti ti-server-2" id="dual-mode-icon" style="color: var(--color-emerald-active);"></i>
         </div>
@@ -2591,6 +2594,21 @@ python sdk/halal_sdk.py submission my-app</div>
           <div class="ilm-card">
             <div class="ilm-card-title"><i class="ti ti-note"></i> <span id="lbl-ilm-notes">Local Notes</span></div>
             <textarea class="ilm-textarea" id="ilm-notes" placeholder="Write quick notes here... Synced with Halal Cloud."></textarea>
+          </div>
+          <!-- Companion Suites Card -->
+          <div class="ilm-card">
+            <div class="ilm-card-title"><i class="ti ti-apps"></i> <span id="lbl-ilm-suites">Companion Suites</span></div>
+            <div class="ilm-quick-links">
+              <a class="ilm-quick-link" href="editions/mosque/index.html" target="_blank" rel="noopener">
+                <i class="ti ti-building-mosque"></i> <span>Mosque Adhan Kiosk</span>
+              </a>
+              <a class="ilm-quick-link" href="mobile/index.html" target="_blank" rel="noopener">
+                <i class="ti ti-device-mobile"></i> <span>Mobile Companion PWA</span>
+              </a>
+              <a class="ilm-quick-link" href="player/index.html" target="_blank" rel="noopener">
+                <i class="ti ti-headphones"></i> <span>Quran Audio Player</span>
+              </a>
+            </div>
           </div>
         </div>
       </aside>

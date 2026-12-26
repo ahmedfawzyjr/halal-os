@@ -8,6 +8,7 @@ node_modules/
 dist/
 target/
 src-tauri/target/
+src-tauri/Cargo.lock
 browser/target/
 display-manager/target/
 security/target/

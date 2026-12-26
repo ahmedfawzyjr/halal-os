@@ -60,7 +60,8 @@ const MIME_TYPES = {
 const DAEMON_PORTS = {
   ai: 8088,
   store: 8080,
-  cloud: 8082
+  cloud: 8082,
+  microservices: 8084
 };
 
 // Check if a local TCP port is responding
@@ -99,10 +100,11 @@ const server = http.createServer(async (req, res) => {
   // Prometheus metrics endpoint
   if (pathname === '/metrics') {
     requestsTotal++;
-    const [aiLive, storeLive, cloudLive] = await Promise.all([
+    const [aiLive, storeLive, cloudLive, msLive] = await Promise.all([
       checkDaemonStatus(DAEMON_PORTS.ai),
       checkDaemonStatus(DAEMON_PORTS.store),
-      checkDaemonStatus(DAEMON_PORTS.cloud)
+      checkDaemonStatus(DAEMON_PORTS.cloud),
+      checkDaemonStatus(DAEMON_PORTS.microservices)
     ]);
     res.writeHead(200, { 'Content-Type': 'text/plain; version=0.0.4' });
     res.end(
@@ -116,7 +118,8 @@ const server = http.createServer(async (req, res) => {
       `# TYPE halal_daemon_online gauge\n` +
       `halal_daemon_online{daemon="amina_ai"} ${aiLive ? 1 : 0}\n` +
       `halal_daemon_online{daemon="halal_store"} ${storeLive ? 1 : 0}\n` +
-      `halal_daemon_online{daemon="amanah_cloud"} ${cloudLive ? 1 : 0}\n`
+      `halal_daemon_online{daemon="amanah_cloud"} ${cloudLive ? 1 : 0}\n` +
+      `halal_daemon_online{daemon="halal_microservices"} ${msLive ? 1 : 0}\n`
     );
     return;
   }
@@ -137,22 +140,25 @@ const server = http.createServer(async (req, res) => {
 
   // System Bridge endpoint: aggregates connected daemons
   if (pathname === '/api/system-bridge') {
-    const [aiLive, storeLive, cloudLive] = await Promise.all([
+    const [aiLive, storeLive, cloudLive, msLive] = await Promise.all([
       checkDaemonStatus(DAEMON_PORTS.ai),
       checkDaemonStatus(DAEMON_PORTS.store),
-      checkDaemonStatus(DAEMON_PORTS.cloud)
+      checkDaemonStatus(DAEMON_PORTS.cloud),
+      checkDaemonStatus(DAEMON_PORTS.microservices)
     ]);
 
     const daemonsMap = {
       amina_ai: { port: DAEMON_PORTS.ai, online: aiLive, endpoint: `http://127.0.0.1:${DAEMON_PORTS.ai}` },
       halal_store: { port: DAEMON_PORTS.store, online: storeLive, endpoint: `http://127.0.0.1:${DAEMON_PORTS.store}` },
-      amanah_cloud: { port: DAEMON_PORTS.cloud, online: cloudLive, endpoint: `http://127.0.0.1:${DAEMON_PORTS.cloud}` }
+      amanah_cloud: { port: DAEMON_PORTS.cloud, online: cloudLive, endpoint: `http://127.0.0.1:${DAEMON_PORTS.cloud}` },
+      halal_microservices: { port: DAEMON_PORTS.microservices, online: msLive, endpoint: `http://127.0.0.1:${DAEMON_PORTS.microservices}` }
     };
 
     const daemonsList = [
       { id: 'amina_ai', name: 'Amina AI Engine', port: DAEMON_PORTS.ai, online: aiLive, endpoint: `http://127.0.0.1:${DAEMON_PORTS.ai}` },
       { id: 'halal_store', name: 'Halal App Store', port: DAEMON_PORTS.store, online: storeLive, endpoint: `http://127.0.0.1:${DAEMON_PORTS.store}` },
-      { id: 'amanah_cloud', name: 'Amanah Cloud E2EE', port: DAEMON_PORTS.cloud, online: cloudLive, endpoint: `http://127.0.0.1:${DAEMON_PORTS.cloud}` }
+      { id: 'amanah_cloud', name: 'Amanah Cloud E2EE', port: DAEMON_PORTS.cloud, online: cloudLive, endpoint: `http://127.0.0.1:${DAEMON_PORTS.cloud}` },
+      { id: 'halal_microservices', name: 'Halal Microservices Hub', port: DAEMON_PORTS.microservices, online: msLive, endpoint: `http://127.0.0.1:${DAEMON_PORTS.microservices}` }
     ];
 
     res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -162,7 +168,7 @@ const server = http.createServer(async (req, res) => {
       telemetry: 'BLOCKED_ZERO_CLOUD',
       daemons: daemonsList,
       daemons_map: daemonsMap,
-      mode: (aiLive || storeLive || cloudLive) ? 'CONNECTED_HYBRID' : 'OFFLINE_STANDALONE',
+      mode: (aiLive || storeLive || cloudLive || msLive) ? 'CONNECTED_HYBRID' : 'OFFLINE_STANDALONE',
       privacy_guarantee: '100% Zero Cloud Telemetry'
     }));
     return;

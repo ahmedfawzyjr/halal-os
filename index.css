@@ -5337,3 +5337,150 @@ html { font-size: calc(16px * var(--ui-font-scale, 1)); }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   HALAL OS v3 — WAVE 7: LIGHT THEME OVERRIDES, WINDOW SNAPPING & POLISH
+   ========================================================================== */
+
+/* Hide obstructive custom cursor overlay for crisp native pointer ergonomics */
+#custom-cursor,
+#custom-cursor-ring {
+  display: none !important;
+}
+
+/* Half-screen window snapping */
+.os-window.snap-left {
+  top: calc(var(--topbar-h, 40px) + 6px) !important;
+  left: 6px !important;
+  right: auto !important;
+  width: calc(50vw - 9px) !important;
+  height: calc(100vh - var(--topbar-h, 40px) - 86px) !important;
+  transform: none !important;
+}
+.os-window.snap-right {
+  top: calc(var(--topbar-h, 40px) + 6px) !important;
+  left: auto !important;
+  right: 6px !important;
+  width: calc(50vw - 9px) !important;
+  height: calc(100vh - var(--topbar-h, 40px) - 86px) !important;
+  transform: none !important;
+}
+
+/* Companion Suites Quick Links inside Ilm Panel */
+.ilm-quick-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+.ilm-quick-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--color-text-primary);
+  background: rgba(13, 115, 119, 0.16);
+  border: 1px solid rgba(212, 160, 23, 0.22);
+  font-size: 12px;
+  font-weight: 600;
+  transition: transform 0.16s var(--ease-spring), border-color 0.16s ease, background 0.16s ease;
+}
+.ilm-quick-link:hover {
+  transform: translateX(2px);
+  background: rgba(13, 115, 119, 0.30);
+  border-color: var(--color-gold);
+}
+html[dir="rtl"] .ilm-quick-link:hover {
+  transform: translateX(-2px);
+}
+.ilm-quick-link i {
+  font-size: 16px;
+  color: var(--color-gold-light);
+}
+
+/* Complete v3 Light Theme Overrides */
+[data-theme="light"] body.wp-dhuhr {
+  background:
+    radial-gradient(circle at 18% 15%, rgba(212, 160, 23, 0.18), transparent 44%),
+    radial-gradient(circle at 82% 24%, rgba(20, 145, 155, 0.22), transparent 52%),
+    linear-gradient(155deg, #F3F8F6 0%, #E1EFEA 48%, #CFE6DF 100%);
+}
+[data-theme="light"] .hifz-panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(241, 248, 245, 0.82) 100%);
+  border-bottom: 1px solid rgba(13, 115, 119, 0.20);
+  color: #0B201C;
+}
+[data-theme="light"] .hp-prayer-widget {
+  background: linear-gradient(90deg, rgba(13, 115, 119, 0.14), rgba(212, 160, 23, 0.18));
+  border: 1px solid rgba(13, 115, 119, 0.28);
+  color: #0A4D46;
+  box-shadow: 0 2px 10px rgba(13, 115, 119, 0.10);
+}
+[data-theme="light"] .amal-bar-container {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(237, 245, 242, 0.90) 100%);
+  border: 1px solid rgba(13, 115, 119, 0.22);
+  box-shadow: 0 14px 36px rgba(6, 41, 37, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+[data-theme="light"] .dock-item {
+  background: rgba(13, 115, 119, 0.08);
+  border: 1px solid rgba(13, 115, 119, 0.16);
+  color: #0B201C;
+}
+[data-theme="light"] .dock-item:hover {
+  background: linear-gradient(145deg, rgba(13, 115, 119, 0.22), rgba(212, 160, 23, 0.22));
+  border-color: rgba(13, 115, 119, 0.45);
+}
+[data-theme="light"] .os-window {
+  background: rgba(250, 253, 252, 0.94);
+  border: 1px solid rgba(13, 115, 119, 0.22);
+  box-shadow: 0 20px 52px rgba(6, 41, 37, 0.18);
+  color: #0B201C;
+}
+[data-theme="light"] .os-window.active {
+  border-color: rgba(13, 115, 119, 0.45);
+  box-shadow: 0 24px 60px rgba(6, 41, 37, 0.22), 0 0 0 1px rgba(212, 160, 23, 0.25);
+}
+[data-theme="light"] .window-titlebar {
+  background: linear-gradient(90deg, #E8F3EF, #F3F8F6);
+  border-bottom: 1px solid rgba(13, 115, 119, 0.16);
+  color: #0B201C;
+}
+[data-theme="light"] .store-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(236, 246, 242, 0.92));
+  border: 1px solid rgba(13, 115, 119, 0.20);
+  color: #0B201C;
+}
+[data-theme="light"] .store-card:hover {
+  border-color: rgba(13, 115, 119, 0.48);
+  box-shadow: 0 10px 24px rgba(6, 41, 37, 0.14);
+}
+[data-theme="light"] .store-sdk-box {
+  background: #EDF4F2;
+  border-color: rgba(13, 115, 119, 0.25);
+  color: #0A4D46;
+}
+[data-theme="light"] .store-search-input {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(13, 115, 119, 0.25);
+  color: #0B201C;
+}
+[data-theme="light"] .store-tab-btn {
+  background: rgba(13, 115, 119, 0.08);
+  border-color: rgba(13, 115, 119, 0.22);
+  color: #1F423B;
+}
+[data-theme="light"] .store-tab-btn.active,
+[data-theme="light"] .store-tab-btn:hover {
+  background: linear-gradient(135deg, #0D7377, #0A4D46);
+  color: #FFFFFF;
+  border-color: #0D7377;
+}
+[data-theme="light"] .ilm-quick-link {
+  background: rgba(13, 115, 119, 0.10);
+  color: #0B201C;
+}
+[data-theme="light"] .ilm-quick-link i {
+  color: #0D7377;
+}

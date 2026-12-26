@@ -152,6 +152,13 @@ suite('6. GitHub Actions CI/CD (build-iso.yml)', () => {
     assert(workflowContent.includes('sha256sum'), 'Calculates SHA256 integrity checksums');
     assert(workflowContent.includes('upload-artifact'), 'Uploads ISO artifact');
     assert(workflowContent.includes('softprops/action-gh-release'), 'Publishes release on Git tag push');
+
+    const workflow = fs.readFileSync(workflowPath, 'utf8');
+    const buildScript = fs.readFileSync(path.join(INFRA_DIR, 'build_iso.sh'), 'utf8');
+    const kernelLines = buildScript.match(/^ +linux \/boot\/vmlinuz.*$/gm);
+    assert(/infrastructure\/qemu_boot_test\.sh dist\/halal-os-v2\.0-amd64\.iso/.test(workflow), 'Boot test runs qemu_boot_test.sh on the built ISO');
+    assert(!/qemu[^\n]*\|\| true/.test(workflow) && !workflow.includes('test -s /tmp/qemu-boot.log'), 'Boot test result is not ignored');
+    assert(kernelLines.length === 3 && kernelLines.every((l) => l.includes('console=ttyS0,115200 console=tty0')), 'Every GRUB entry has a serial console, with the screen as primary');
 });
 
 // 7. Package.json Script Hooks

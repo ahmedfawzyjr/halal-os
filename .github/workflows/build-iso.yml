@@ -69,17 +69,22 @@ jobs:
           sha256sum halal-os-v2.0-amd64.iso > SHA256SUMS
           cat SHA256SUMS
 
-      - name: QEMU Headless Boot Smoke Test
+      - name: QEMU Headless Boot Test (must reach a login prompt)
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends qemu-system-x86
-          timeout 45 qemu-system-x86_64 \
-            -cdrom dist/halal-os-v2.0-amd64.iso \
-            -m 1024 \
-            -nographic \
-            -serial stdio \
-            -no-reboot | tee /tmp/qemu-boot.log || true
-          test -s /tmp/qemu-boot.log
+          # GitHub runners have KVM, but only root may use it by default
+          sudo chmod 666 /dev/kvm || echo "No KVM: falling back to software emulation"
+          ./infrastructure/qemu_boot_test.sh dist/halal-os-v2.0-amd64.iso qemu-boot.log
+
+      - name: Upload QEMU Boot Log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qemu-boot-log
+          path: qemu-boot.log
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Upload ISO Artifact
         uses: actions/upload-artifact@v4

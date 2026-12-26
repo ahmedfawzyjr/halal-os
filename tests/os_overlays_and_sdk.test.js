@@ -71,7 +71,7 @@ check('halal-microservices.service & upgraded build_iso.sh + build-iso.yml have 
   assert(isoSh.includes('halal-runtime') && isoSh.includes('halal-microservices') && isoSh.includes('chage -d 0 halal'));
 
   const wf = fs.readFileSync(path.join(ROOT, '.github/workflows/build-iso.yml'), 'utf8');
-  assert(wf.includes('compile-kernel-lsm') && wf.includes('qemu-system-x86_64'));
+  assert(wf.includes('compile-kernel-lsm') && wf.includes('qemu_boot_test.sh'));
   assert(!wf.includes('verified in simulation'));
 });
 

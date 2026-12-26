@@ -178,17 +178,17 @@ set default=0
 set timeout=5
 
 menuentry "☪ Launch Halal OS v2.0 (Bismillah - Sovereign Mode)" {
-    linux /boot/vmlinuz boot=live quiet splash security=halal
+    linux /boot/vmlinuz boot=live quiet splash security=halal console=ttyS0,115200 console=tty0
     initrd /boot/initrd
 }
 
 menuentry "☪ Launch Halal OS v2.0 (Safe Mode - Fail-Safe Graphics)" {
-    linux /boot/vmlinuz boot=live nomodeset security=halal
+    linux /boot/vmlinuz boot=live nomodeset security=halal console=ttyS0,115200 console=tty0
     initrd /boot/initrd
 }
 
 menuentry "☪ Launch Halal OS v2.0 (Ramdisk - 100% In-Memory Transient)" {
-    linux /boot/vmlinuz boot=live toram quiet splash security=halal
+    linux /boot/vmlinuz boot=live toram quiet splash security=halal console=ttyS0,115200 console=tty0
     initrd /boot/initrd
 }
 EOF

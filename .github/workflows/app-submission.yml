@@ -1,0 +1,25 @@
+name: 📦 Community App Submission Gate
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app-store/registry/**'
+  push:
+    branches: [main]
+    paths:
+      - 'app-store/registry/**'
+
+jobs:
+  validate-registry:
+    name: Validate Community App Manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run registry validator & tests
+        run: |
+          python app-store/registry/validate_registry.py
+          python -m unittest discover -s app-store/registry -v

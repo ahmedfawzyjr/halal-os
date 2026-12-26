@@ -209,7 +209,10 @@ fn update_tray_prayer_status(
 ) -> Result<(), String> {
     let tray_handle = app.tray_handle();
     let status_text = format!("☪ الصلاة القادمة: {} ({}) | {}", next_prayer, time_remaining, hijri_date);
-    let _ = tray_handle.set_tooltip(&format!("Halal OS (نظام حلال) - {}", status_text));
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = tray_handle.set_tooltip(&format!("Halal OS (نظام حلال) - {}", status_text));
+    }
     
     // Update menu item title dynamically if available
     let item = tray_handle.get_item("prayer_status");

@@ -2,49 +2,50 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Arabic:wght@300;400;500;600;700;800&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
 :root {
-  /* Brand Palette */
-  --color-emerald-dark: #0A3D12;
-  --color-emerald: #1B5E20;
-  --color-emerald-light: #2E7D32;
-  --color-emerald-hover: #43A047;
-  --color-emerald-active: #66BB6A;
-  --color-emerald-tint: #E8F5E9;
-  
+  /* Halal OS v3 Brand Palette (Tawhid / Hikma / Ihsan) */
+  --color-emerald-dark: #062925;
+  --color-emerald: #0D7377;
+  --color-emerald-light: #14919B;
+  --color-emerald-hover: #19A7AE;
+  --color-emerald-active: #34D399;
+  --color-emerald-tint: #E6F7F5;
+
   --color-gold-dark: #8B6914;
   --color-gold: #D4A017;
-  --color-gold-light: #FAC775;
-  --color-gold-tint: #FAEEDA;
+  --color-gold-light: #F3C95C;
+  --color-gold-tint: #FDF6E2;
 
   /* Semantics */
-  --color-success: #2E7D32;
-  --color-warning: #F9A825;
-  --color-danger: #C62828;
-  --color-info: #1565C0;
+  --color-success: #22C55E;
+  --color-warning: #F59E0B;
+  --color-danger: #EF4444;
+  --color-info: #38BDF8;
 
-  /* Neutrals & Shell (Default Dark Theme) */
-  --color-bg-base: #0D0F0D;
-  --color-bg-surface: rgba(26, 26, 26, 0.7);
-  --color-bg-elevated: rgba(36, 36, 36, 0.8);
-  --color-text-primary: #F8F7F4;
-  --color-text-secondary: #C0C0C0;
-  --color-text-muted: #888888;
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-border-focused: rgba(27, 94, 32, 0.5);
-  --color-shadow: rgba(0, 0, 0, 0.4);
+  /* Neutrals & Shell (Obsidian-Emerald Dark Theme) */
+  --color-bg-base: #060E0D;
+  --color-bg-surface: rgba(10, 24, 22, 0.72);
+  --color-bg-elevated: rgba(12, 28, 25, 0.88);
+  --color-text-primary: #F5F7F5;
+  --color-text-secondary: #B8CBC6;
+  --color-text-muted: #7B968F;
+  --color-border: rgba(212, 160, 23, 0.16);
+  --color-border-focused: rgba(212, 160, 23, 0.55);
+  --color-shadow: rgba(0, 0, 0, 0.48);
 
   /* Easing curves */
   --ease-enter: cubic-bezier(0.0, 0.0, 0.2, 1);
   --ease-exit: cubic-bezier(0.4, 0.0, 1, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring: cubic-bezier(0.22, 1.32, 0.36, 1);
   --ease-prayer: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
   /* Layout Constants */
-  --r-large: 16px;
-  --r-medium: 12px;
-  --r-small: 8px;
+  --r-large: 18px;
+  --r-medium: 14px;
+  --r-small: 10px;
   --r-pill: 99px;
-  --topbar-h: 40px;
-  --dock-h: 68px;
+  --topbar-h: 44px;
+  --dock-h: 70px;
+  --ui-font-scale: 1;
 
   /* Fonts */
   --font-latin: 'Inter', system-ui, -apple-system, sans-serif;
@@ -55,35 +56,54 @@
 
 /* Light Theme Variables */
 [data-theme="light"] {
-  --color-bg-base: #F4F6F4;
-  --color-bg-surface: rgba(255, 255, 255, 0.75);
-  --color-bg-elevated: rgba(248, 247, 244, 0.85);
-  --color-text-primary: #1A1A1A;
-  --color-text-secondary: #555555;
-  --color-text-muted: #999999;
-  --color-border: rgba(0, 0, 0, 0.08);
-  --color-border-focused: rgba(27, 94, 32, 0.4);
-  --color-shadow: rgba(0, 0, 0, 0.08);
+  --color-bg-base: #F2F6F4;
+  --color-bg-surface: rgba(255, 255, 255, 0.78);
+  --color-bg-elevated: rgba(248, 251, 249, 0.92);
+  --color-text-primary: #0B201C;
+  --color-text-secondary: #38524C;
+  --color-text-muted: #6C8680;
+  --color-border: rgba(13, 115, 119, 0.16);
+  --color-border-focused: rgba(13, 115, 119, 0.55);
+  --color-shadow: rgba(6, 41, 37, 0.12);
 }
 
-/* --- ADAPTIVE PRAYER TIME WALLPAPERS --- */
+/* --- ADAPTIVE PRAYER TIME WALLPAPERS (MESH GRADIENTS) --- */
 body.wp-fajr {
-  background: linear-gradient(135deg, #18112b 0%, #352352 40%, #7e577a 80%, #b88b85 100%);
+  background:
+    radial-gradient(circle at 18% 22%, rgba(212, 160, 23, 0.18), transparent 46%),
+    radial-gradient(circle at 82% 18%, rgba(126, 87, 194, 0.32), transparent 50%),
+    linear-gradient(145deg, #0d1224 0%, #1d2142 48%, #47335c 85%, #7c566d 100%);
 }
 body.wp-dhuhr {
-  background: linear-gradient(135deg, #0f52ba 0%, #157dec 30%, #a0c4ff 70%, #e8f5e9 100%);
+  background:
+    radial-gradient(circle at 20% 15%, rgba(212, 160, 23, 0.22), transparent 42%),
+    radial-gradient(circle at 80% 25%, rgba(20, 145, 155, 0.38), transparent 52%),
+    radial-gradient(circle at 50% 90%, rgba(13, 115, 119, 0.35), transparent 58%),
+    linear-gradient(155deg, #041715 0%, #09312d 42%, #0b4a46 75%, #072623 100%);
 }
 body.wp-asr {
-  background: linear-gradient(135deg, #0d3b66 0%, #f4d35e 50%, #ee964b 80%, #f95738 100%);
+  background:
+    radial-gradient(circle at 80% 20%, rgba(243, 201, 92, 0.28), transparent 45%),
+    radial-gradient(circle at 15% 80%, rgba(13, 115, 119, 0.32), transparent 55%),
+    linear-gradient(145deg, #0a1f24 0%, #173c3c 45%, #5b4827 82%, #7c4d28 100%);
 }
 body.wp-maghrib {
-  background: linear-gradient(135deg, #1b0c22 0%, #381a44 30%, #8c2f39 70%, #d1603d 100%);
+  background:
+    radial-gradient(circle at 75% 70%, rgba(217, 119, 6, 0.30), transparent 48%),
+    radial-gradient(circle at 20% 20%, rgba(112, 26, 58, 0.38), transparent 50%),
+    linear-gradient(145deg, #130b1c 0%, #2a1834 42%, #682839 78%, #8f472d 100%);
 }
 body.wp-isha {
-  background: linear-gradient(135deg, #05070a 0%, #0d131a 40%, #17223b 80%, #263859 100%);
+  background:
+    radial-gradient(circle at 22% 18%, rgba(13, 115, 119, 0.24), transparent 45%),
+    radial-gradient(circle at 82% 80%, rgba(212, 160, 23, 0.14), transparent 48%),
+    linear-gradient(150deg, #03070b 0%, #07151b 48%, #0d2433 82%, #07121a 100%);
 }
 body.wp-qiyam {
-  background: linear-gradient(135deg, #010103 0%, #050712 40%, #0b0c24 80%, #15163a 100%);
+  background:
+    radial-gradient(circle at 50% 10%, rgba(52, 211, 153, 0.14), transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(212, 160, 23, 0.12), transparent 45%),
+    linear-gradient(160deg, #020406 0%, #050d10 50%, #091820 100%);
 }
 
 /* Base resets */
@@ -5002,4 +5022,318 @@ html[dir="rtl"] .widget-prayer-item.active {
 .tajweed-tafkheem {
   color: #d4af37 !important; /* Halal OS Gold */
   font-weight: 600;
+}
+
+/* ==========================================================================
+   HALAL OS v3 GUI REDESIGN — TAWHID / HIKMA / AMANAH / IHSAN / RAHMA
+   ========================================================================== */
+
+/* Subtle Islamic 8-point star geometric background overlay */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23d4a017' stroke-width='0.9'%3E%3Crect x='24' y='24' width='48' height='48'/%3E%3Crect x='24' y='24' width='48' height='48' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='10'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 96px 96px;
+}
+
+/* Specular frosted glassmorphism */
+.glass-panel {
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  border-color: rgba(212, 160, 23, 0.16);
+}
+.glass-panel-elevated {
+  box-shadow: 0 22px 58px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  border-color: rgba(212, 160, 23, 0.24);
+}
+
+/* Refined Hifz Top Panel */
+.hifz-panel {
+  background: linear-gradient(180deg, rgba(6, 22, 19, 0.88) 0%, rgba(8, 28, 24, 0.72) 100%);
+  border-bottom: 1px solid rgba(212, 160, 23, 0.22);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+}
+.hp-brand {
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  transition: background 0.2s ease;
+}
+.hp-brand:hover { background: rgba(212, 160, 23, 0.14); }
+.hp-prayer-widget {
+  background: linear-gradient(90deg, rgba(13, 115, 119, 0.34), rgba(212, 160, 23, 0.14));
+  border: 1px solid rgba(212, 160, 23, 0.34);
+  color: var(--color-gold-light);
+  padding: 4px 12px;
+  box-shadow: 0 0 16px rgba(13, 115, 119, 0.22);
+}
+.hp-clock {
+  padding: 3px 10px;
+  border-radius: var(--r-small);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+.hp-icon-btn {
+  border: 1px solid transparent;
+  transition: transform 0.18s var(--ease-spring), background 0.18s ease, border-color 0.18s ease;
+}
+.hp-icon-btn:hover {
+  transform: translateY(-1px) scale(1.06);
+  background: rgba(212, 160, 23, 0.14);
+  border-color: rgba(212, 160, 23, 0.32);
+}
+
+/* Floating Amal Bar Dock v3 */
+.amal-bar-container {
+  background: linear-gradient(180deg, rgba(12, 32, 28, 0.80) 0%, rgba(5, 17, 15, 0.88) 100%);
+  border: 1px solid rgba(212, 160, 23, 0.26);
+  border-radius: 22px;
+  padding: 0 16px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+  backdrop-filter: blur(26px) saturate(210%);
+  -webkit-backdrop-filter: blur(26px) saturate(210%);
+}
+.dock-item {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+.dock-item:hover {
+  transform: scale(1.18) translateY(-8px);
+  background: linear-gradient(145deg, rgba(13, 115, 119, 0.55), rgba(212, 160, 23, 0.26));
+  border-color: rgba(243, 201, 92, 0.65);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(212, 160, 23, 0.25);
+}
+.dock-item.active::after {
+  background: linear-gradient(90deg, var(--color-emerald-active), var(--color-gold-light));
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.65);
+}
+
+/* Windows v3 */
+.os-window {
+  border-radius: 16px;
+  border: 1px solid rgba(212, 160, 23, 0.22);
+}
+.os-window.active {
+  border-color: rgba(212, 160, 23, 0.45);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(212, 160, 23, 0.15);
+}
+.window-titlebar {
+  background: linear-gradient(90deg, rgba(8, 28, 24, 0.94), rgba(14, 42, 37, 0.88));
+  border-bottom: 1px solid rgba(212, 160, 23, 0.18);
+  padding: 0 16px;
+}
+.wt-title { letter-spacing: 0.2px; }
+.window-dot { transition: transform 0.15s ease, filter 0.15s ease; }
+.window-dot:hover { transform: scale(1.18); filter: brightness(1.15); }
+
+/* Bismillah Launcher v3 */
+.menu-content {
+  border: 1px solid rgba(212, 160, 23, 0.30);
+  border-radius: 22px;
+}
+.menu-search-bar:focus {
+  border-color: var(--color-gold);
+  box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.18), 0 0 18px rgba(13, 115, 119, 0.25);
+}
+.launcher-app-card {
+  border: 1px solid transparent;
+  border-radius: 14px;
+}
+.launcher-app-card:hover {
+  background: linear-gradient(145deg, rgba(13, 115, 119, 0.24), rgba(212, 160, 23, 0.12));
+  border-color: rgba(212, 160, 23, 0.35);
+}
+.launcher-app-icon {
+  background: linear-gradient(145deg, rgba(13, 115, 119, 0.38), rgba(6, 41, 37, 0.72));
+  border: 1px solid rgba(212, 160, 23, 0.28);
+  color: var(--color-gold-light);
+}
+
+/* Halal App Store & Developer Portal UI */
+.store-layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  gap: 12px;
+  overflow: hidden;
+}
+.store-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.store-tabs {
+  display: flex;
+  gap: 6px;
+}
+.store-tab-btn {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--color-text-secondary);
+  border: 1px solid rgba(212, 160, 23, 0.2);
+  border-radius: var(--r-pill);
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.store-tab-btn.active, .store-tab-btn:hover {
+  background: linear-gradient(135deg, var(--color-emerald), #0A4D46);
+  color: var(--color-gold-light);
+  border-color: var(--color-gold);
+}
+.store-search-input {
+  flex: 1;
+  min-width: 190px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(212, 160, 23, 0.24);
+  border-radius: var(--r-pill);
+  color: var(--color-text-primary);
+  padding: 7px 14px;
+  font-size: 12.5px;
+  outline: none;
+}
+.store-search-input:focus {
+  border-color: var(--color-gold);
+  box-shadow: 0 0 0 2px rgba(212, 160, 23, 0.2);
+}
+.store-categories {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.store-cat-pill {
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--color-text-secondary);
+  border-radius: var(--r-pill);
+  padding: 4px 12px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.store-cat-pill.active {
+  background: rgba(212, 160, 23, 0.2);
+  border-color: var(--color-gold);
+  color: var(--color-gold-light);
+  font-weight: 600;
+}
+.store-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.store-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  background: linear-gradient(155deg, rgba(13, 44, 39, 0.68), rgba(7, 22, 20, 0.78));
+  border: 1px solid rgba(212, 160, 23, 0.18);
+  transition: transform 0.18s var(--ease-spring), border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.store-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(212, 160, 23, 0.5);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+}
+.store-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.store-card-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(13, 115, 119, 0.5), rgba(212, 160, 23, 0.2));
+  color: var(--color-gold-light);
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.store-card-title { font-size: 13px; font-weight: 700; color: var(--color-text-primary); }
+.store-card-sub { font-size: 11px; color: var(--color-text-muted); }
+.store-card-desc { font-size: 11.5px; color: var(--color-text-secondary); line-height: 1.45; flex: 1; }
+.store-card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10.5px;
+  color: var(--color-text-muted);
+}
+.verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #34D399;
+  background: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  border-radius: var(--r-pill);
+  padding: 2px 8px;
+}
+.store-dev-panel {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.store-dev-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.store-dev-form .full-row { grid-column: 1 / -1; }
+.store-sdk-box {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(212, 160, 23, 0.24);
+  border-radius: 10px;
+  padding: 12px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--color-gold-light);
+  white-space: pre-wrap;
+}
+
+/* WCAG Accessibility & Reduced Motion */
+body.high-contrast {
+  --color-bg-base: #000000;
+  --color-bg-surface: rgba(0, 0, 0, 0.96);
+  --color-bg-elevated: #0a0a0a;
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: #F1F5F9;
+  --color-border: #FFE600;
+  --color-gold: #FFE600;
+  --color-gold-light: #FFF176;
+}
+body.high-contrast::before { opacity: 0; }
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+html { font-size: calc(16px * var(--ui-font-scale, 1)); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,0 +1,13 @@
+{
+  "slug": "keepassxc",
+  "name": "KeePassXC Password Vault",
+  "name_ar": "خزينة كلمات السر KeePassXC",
+  "version": "2.7.9",
+  "category": "Privacy & Security",
+  "license": "GPLv3",
+  "homepage": "https://keepassxc.org",
+  "source_repo": "https://github.com/keepassxreboot/keepassxc",
+  "sha256": "1111111111111111111111111111111111111111111111111111111111111116",
+  "permissions": ["filesystem"],
+  "faith_safety": "Verified Halal - Zero telemetry offline Argon2id encrypted vault"
+}

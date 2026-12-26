@@ -9,6 +9,7 @@ on:
       - 'security/**'
       - 'editions/**'
       - 'sdk/**'
+      - 'app-store/registry/**'
   pull_request:
     branches: [main]
     paths:
@@ -17,6 +18,7 @@ on:
       - 'security/**'
       - 'editions/**'
       - 'sdk/**'
+      - 'app-store/registry/**'
 
 jobs:
   python-tests:
@@ -40,3 +42,7 @@ jobs:
         run: python -m unittest discover -s editions -v
       - name: Run Developer SDK unit tests
         run: python -m unittest discover -s sdk -v
+      - name: Run Community App Registry validator & tests
+        run: |
+          python app-store/registry/validate_registry.py
+          python -m unittest discover -s app-store/registry -v

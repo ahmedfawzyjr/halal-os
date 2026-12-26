@@ -298,6 +298,8 @@
           <button class="qs-btn active" onclick="toggleQSSetting(this, 'shield')" aria-pressed="true" aria-label="Toggle Firewall"><i class="ti ti-shield-check"></i> <span id="lbl-qs-fw">Firewall</span></button>
           <button class="qs-btn" onclick="toggleQSSetting(this, 'bluetooth')" aria-pressed="false" aria-label="Toggle Bluetooth"><i class="ti ti-bluetooth"></i> <span>Bluetooth</span></button>
           <button class="qs-btn active" onclick="toggleQSSetting(this, 'doh')" aria-pressed="true" aria-label="Toggle Secure DNS"><i class="ti ti-lock-square"></i> <span id="lbl-qs-dns">Secure DNS</span></button>
+          <button class="qs-btn" onclick="toggleHighContrastMode(this)" aria-pressed="false" aria-label="Toggle High Contrast Mode"><i class="ti ti-contrast-2"></i> <span>Contrast</span></button>
+          <button class="qs-btn" onclick="cycleUiFontScale(this)" aria-label="Increase UI Text Scale"><i class="ti ti-text-size"></i> <span>Text A+</span></button>
         </div>
         <div class="qs-footer">
           <div style="font-size: 11px; color: var(--color-text-secondary);" aria-label="Battery status 94 percent"><i class="ti ti-battery-4"></i> Battery: 94%</div>
@@ -2464,6 +2466,74 @@ LAN status: sandbox Isolated
         </div>
       </div> <!-- end window-deck -->
 
+      <!-- ==================== HALAL APP STORE & DEVELOPER PORTAL ==================== -->
+      <div class="os-window glass-panel-elevated" id="window-store" style="left: 110px; top: 56px; width: 880px; height: 560px;" role="dialog" aria-label="Halal App Store and Developer Portal">
+        <div class="window-titlebar">
+          <div class="wt-title">
+            <span class="network-dot green" title="Ed25519 Verified Registry"></span>
+            <i class="ti ti-building-store" style="color: var(--color-gold-light);"></i>
+            <span>Halal Store &amp; Developer Portal — متجر حلال</span>
+            <span class="verified-badge"><i class="ti ti-shield-check"></i> Ed25519</span>
+          </div>
+          <div class="wt-controls">
+            <button class="window-dot minimize" onclick="minimizeWindow('window-store')" aria-label="Minimize Store"></button>
+            <button class="window-dot maximize" onclick="maximizeWindow('window-store')" aria-label="Maximize Store"></button>
+            <button class="window-dot close" onclick="closeWindow('window-store')" aria-label="Close Store"></button>
+          </div>
+        </div>
+        <div class="window-content">
+          <div class="store-layout">
+            <div class="store-toolbar">
+              <div class="store-tabs" role="tablist" aria-label="Store Views">
+                <button type="button" class="store-tab-btn active" id="store-tab-catalog" onclick="switchStoreTab('catalog')">
+                  <i class="ti ti-apps"></i> Curated Catalog (<span id="store-total-count">24</span>)
+                </button>
+                <button type="button" class="store-tab-btn" id="store-tab-developer" onclick="switchStoreTab('developer')">
+                  <i class="ti ti-code-plus"></i> Developer Portal
+                </button>
+              </div>
+              <input type="search" id="store-search-input" class="store-search-input" placeholder="Search verified FOSS & Islamic apps..." oninput="filterStoreApps(this.value)" aria-label="Search Halal Store">
+              <button type="button" class="btn btn-sm" onclick="loadHalalStoreCatalog()" aria-label="Refresh Store Catalog"><i class="ti ti-refresh"></i> Sync</button>
+            </div>
+            <div class="store-categories" id="store-categories-bar">
+              <button type="button" class="store-cat-pill active" onclick="selectStoreCategory('all', this)">All</button>
+              <button type="button" class="store-cat-pill" onclick="selectStoreCategory('Islamic Suite', this)">Islamic Suite</button>
+              <button type="button" class="store-cat-pill" onclick="selectStoreCategory('Productivity', this)">Productivity</button>
+              <button type="button" class="store-cat-pill" onclick="selectStoreCategory('Development', this)">Development</button>
+              <button type="button" class="store-cat-pill" onclick="selectStoreCategory('Media & Design', this)">Media &amp; Design</button>
+              <button type="button" class="store-cat-pill" onclick="selectStoreCategory('Communication', this)">Communication</button>
+              <button type="button" class="store-cat-pill" onclick="selectStoreCategory('Privacy & Security', this)">Privacy &amp; Security</button>
+              <button type="button" class="store-cat-pill" onclick="selectStoreCategory('Education', this)">Education</button>
+            </div>
+            <div id="store-catalog-panel" class="store-grid"></div>
+            <div id="store-developer-panel" class="store-dev-panel" style="display: none;">
+              <div class="store-sdk-box"># Scaffold, validate &amp; generate signed submission with Halal OS Developer SDK:
+python sdk/halal_sdk.py init my-app --id org.example.app --name "My Halal App"
+python sdk/halal_sdk.py validate my-app
+python sdk/halal_sdk.py submission my-app</div>
+              <form class="store-dev-form" onsubmit="submitDeveloperApp(event)">
+                <input class="store-search-input" id="dev-slug" placeholder="Slug (e.g. my-islamic-app)" required>
+                <input class="store-search-input" id="dev-name" placeholder="App Name" required>
+                <input class="store-search-input" id="dev-version" placeholder="Version (e.g. 1.0.0)" value="1.0.0" required>
+                <select class="store-search-input" id="dev-category">
+                  <option>Islamic Suite</option>
+                  <option>Productivity</option>
+                  <option>Development</option>
+                  <option>Media &amp; Design</option>
+                  <option>Communication</option>
+                  <option>Privacy &amp; Security</option>
+                  <option>Education</option>
+                </select>
+                <input class="store-search-input full-row" id="dev-sha256" placeholder="64-hex SHA-256 package digest" required>
+                <input class="store-search-input full-row" id="dev-perms" placeholder="Comma-separated permissions (e.g. local_storage,audio)" value="local_storage">
+                <button type="submit" class="btn btn-primary full-row" style="justify-content:center;"><i class="ti ti-upload"></i> Submit to Ed25519 Verification Gate</button>
+              </form>
+              <div id="dev-submit-status" style="font-size: 12px; color: var(--color-emerald-active);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Ramadan Fasting Tracker Widget (Floating) -->
       <div id="fasting-tracker-widget" class="fasting-tracker-widget glass-panel-elevated" style="display: none;">
         <div class="ft-header">
@@ -2560,6 +2630,12 @@ LAN status: sandbox Isolated
         <div class="dock-item" id="dock-window-browser" onclick="openWindow('window-browser')" tabindex="0" role="button" aria-label="Open Halal Web Browser">
           <i class="ti ti-world"></i>
           <span class="dock-tooltip" id="tip-browser">Browser</span>
+        </div>
+
+        <!-- Halal Store -->
+        <div class="dock-item" id="dock-window-store" onclick="openWindow('window-store'); if (typeof loadHalalStoreCatalog === 'function') loadHalalStoreCatalog();" tabindex="0" role="button" aria-label="Open Halal App Store">
+          <i class="ti ti-building-store" style="color: var(--color-gold-light);"></i>
+          <span class="dock-tooltip" id="tip-store">Halal Store</span>
         </div>
 
         <div class="dock-sep"></div>

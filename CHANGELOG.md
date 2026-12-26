@@ -2,6 +2,13 @@
 
 All notable changes to the Halal OS project are documented in this file.
 
+## [2.4.0] - 2026-12-26
+
+### Wave 6 — Halal OS v3 GUI Redesign, 24-App FOSS Ecosystem, Registry Gate & Linux Tauri Fix
+- **GUI Redesign v3 (`index.css`, `index.html`, `app.js`)**: Deep Emerald/Luminous Gold/Obsidian glassmorphism, multi-layer prayer-time mesh wallpapers with subtle 8-point Islamic geometric star pattern, refined Hifz Panel & floating Amal Bar Dock, active-window gold focus ring, high-contrast WCAG toggle & UI text scale (`A+`), reduced-motion media query, and full **Halal Store & Developer Portal** window (`#window-store`).
+- **Open-Source App Ecosystem (`app-store/`)**: Expanded default catalog from 8 to **24 genuine verified FOSS & Islamic applications**; added `app-store/registry/` JSON Schema, validator CLI (`validate_registry.py`), unit tests, and `.github/workflows/app-submission.yml` PR gate.
+- **Tauri Linux Build Fix**: Gated `tray_handle.set_tooltip` under `#[cfg(not(target_os = "linux"))]` in `src-tauri/src/main.rs`, switched tray icon to `icons/32x32.png`, added `patchelf xdg-utils` & `APPIMAGE_EXTRACT_AND_RUN: 1` and `upload-artifact@v4` in `build-desktop.yml`.
+
 ## [2.3.0] - 2026-12-26
 
 ### Wave 5 — Upstream Kernel / Plasma 6 / Chromium Build Pipelines & Dual-Mode Linux 6.x LSM

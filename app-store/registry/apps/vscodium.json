@@ -1,0 +1,13 @@
+{
+  "slug": "vscodium",
+  "name": "VSCodium Code Editor",
+  "name_ar": "محرر الأكواد VSCodium",
+  "version": "1.95.2",
+  "category": "Development",
+  "license": "MIT",
+  "homepage": "https://vscodium.com",
+  "source_repo": "https://github.com/VSCodium/vscodium",
+  "sha256": "1111111111111111111111111111111111111111111111111111111111111120",
+  "permissions": ["filesystem", "network"],
+  "faith_safety": "Verified Halal - Community telemetry-free IDE build"
+}

@@ -1,0 +1,13 @@
+{
+  "slug": "quran-companion",
+  "name": "Quran Companion Offline",
+  "name_ar": "رفيق القرآن أوفلاين",
+  "version": "1.2.0",
+  "category": "Islamic Suite",
+  "license": "GPLv3",
+  "homepage": "https://halalos.org/apps/quran-companion",
+  "source_repo": "https://github.com/ahmedfawzyjr/halal-os",
+  "sha256": "a1b2c3d4e5f67890123456789abcdef0123456789abcdef0123456789abcdef0",
+  "permissions": ["local_storage", "audio"],
+  "faith_safety": "Verified Halal - Pure Quranic text and offline recitation playback"
+}

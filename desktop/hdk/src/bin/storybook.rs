@@ -1,133 +1,100 @@
-use gtk4::prelude::*;
-use gtk4::{
-    Application, ApplicationWindow, Box as GtkBox, Label, Orientation, 
-    Notebook, Frame, CenterBox
-};
-use libadwaita as adw;
-use adw::prelude::*;
+//! Halal Design Kit (HDK) Storybook Specimen Generator.
+//! Generates a standalone HTML/CSS specimen by default; launches GTK4/libadwaita window with `--features gtk-ui`.
 
 use halal_hdk::{
-    HalalButton, ButtonVariant, HalalCard, HalalInput, InputType, 
-    HalalSwitch, icons
+    icons, ButtonVariant, CalculationMethod, Direction, HalalButton, HalalCard, HalalInput,
+    HalalSwitch, HijriConverter, InputType, PrayerCalculator, ThemeTokens,
 };
+use std::env;
+use std::fs;
 
-fn build_ui(app: &adw::Application) {
-    let window = adw::ApplicationWindow::builder()
-        .application(app)
-        .title("☪ Halal Design Kit (HDK) - Interactive Storybook")
-        .default_width(800)
-        .default_height(600)
-        .build();
+pub fn generate_specimen_html(lang: &str) -> String {
+    let dir = Direction::for_locale(lang);
+    let theme = ThemeTokens::emerald_dark(dir);
+    let calc = PrayerCalculator::new(
+        30.0444,
+        31.2357,
+        2.0,
+        CalculationMethod::EgyptianGeneralAuthority,
+    );
+    let sched = calc.calculate_times(2026, 12, 26);
+    let hijri = HijriConverter::gregorian_to_hijri(2026, 12, 26);
 
-    let main_box = GtkBox::builder()
-        .orientation(Orientation::Vertical)
-        .spacing(12)
-        .margin_top(18)
-        .margin_bottom(18)
-        .margin_start(18)
-        .margin_end(18)
-        .build();
+    let btn_primary = HalalButton::new("Primary Action", ButtonVariant::Primary, false);
+    let btn_gold = HalalButton::new("Prayer-Aware Action", ButtonVariant::Gold, true);
+    let btn_danger = HalalButton::new("Revoke", ButtonVariant::Danger, false);
 
-    // Title Banner
-    let title = Label::builder()
-        .label("Halal Design Kit (HDK) Crate Specimen")
-        .css_classes(vec!["title-1".to_string()])
-        .build();
-    main_box.append(&title);
+    let mut input = HalalInput::new("Search Quran...", InputType::Search);
+    input.set_state("success");
+    let sw = HalalSwitch::new(true).with_label("Adhan Notifications");
 
-    let notebook = Notebook::new();
+    let mut card = HalalCard::new(2, true);
+    card.push_html(format!(
+        "<h2>Halal Design Kit (HDK) v2.0 Specimen</h2>\
+        <p>{} {} {} ({} {} {})</p>\
+        <p>Cairo Prayer Schedule — Fajr {:02}:{:02} | Dhuhr {:02}:{:02} | Maghrib {:02}:{:02}</p>\
+        <div class=\"row\">{}{}{}</div><div class=\"row\">{}{}</div>",
+        hijri.day,
+        hijri.month_name_ar,
+        hijri.year,
+        hijri.day,
+        hijri.month_name_en,
+        hijri.year,
+        sched.fajr.0,
+        sched.fajr.1,
+        sched.dhuhr.0,
+        sched.dhuhr.1,
+        sched.maghrib.0,
+        sched.maghrib.1,
+        btn_primary.render_html(),
+        btn_gold.render_html(),
+        btn_danger.render_html(),
+        input.render_html(),
+        sw.render_html()
+    ));
 
-    // --- TAB 1: BUTTONS ---
-    let btn_box = GtkBox::builder()
-        .orientation(Orientation::Vertical)
-        .spacing(16)
-        .margin_top(12)
-        .build();
+    let icon_html: String = icons::list_icons()
+        .iter()
+        .filter_map(|name| {
+            icons::get_icon_svg(name)
+                .map(|svg| format!("<div class=\"icon-item\">{svg}<span>{name}</span></div>"))
+        })
+        .collect();
 
-    let primary_btn = HalalButton::new("Primary Action", ButtonVariant::Primary, false);
-    let secondary_btn = HalalButton::new("Secondary Button", ButtonVariant::Secondary, false);
-    let ghost_btn = HalalButton::new("Ghost Text Link", ButtonVariant::Ghost, false);
-    let gold_btn = HalalButton::new("Gold Premium Action", ButtonVariant::Gold, false);
-    let danger_btn = HalalButton::new("Destructive Action", ButtonVariant::Danger, false);
-    let prayer_btn = HalalButton::new("Prayer-Aware Action Button", ButtonVariant::Primary, true);
-
-    btn_box.append(primary_btn.as_widget());
-    btn_box.append(secondary_btn.as_widget());
-    btn_box.append(ghost_btn.as_widget());
-    btn_box.append(gold_btn.as_widget());
-    btn_box.append(danger_btn.as_widget());
-    btn_box.append(prayer_btn.as_widget());
-
-    notebook.append_page(&btn_box, Some(&Label::new(Some("Buttons"))));
-
-    // --- TAB 2: CARDS & INPUTS ---
-    let form_box = GtkBox::builder()
-        .orientation(Orientation::Vertical)
-        .spacing(16)
-        .margin_top(12)
-        .build();
-
-    // Elevation Cards
-    let card_e1 = HalalCard::new(1, true);
-    card_e1.add(&Label::new(Some("Elevation 1 Glass Card (Standard surface)")));
-    form_box.append(card_e1.as_widget());
-
-    let card_e3 = HalalCard::new(3, true);
-    card_e3.add(&Label::new(Some("Elevation 3 Glass Elevated Card (Modal/dialog style)")));
-    form_box.append(card_e3.as_widget());
-
-    // Inputs
-    let text_input = HalalInput::new("Username or Email", InputType::Text);
-    text_input.set_state("success");
-    form_box.append(text_input.as_widget());
-
-    let password_input = HalalInput::new("Enter Vault Password", InputType::Password);
-    password_input.set_state("error");
-    form_box.append(password_input.as_widget());
-
-    let search_input = HalalInput::new("Search Quran verses...", InputType::Search);
-    form_box.append(search_input.as_widget());
-
-    // Switches
-    let switch_box = GtkBox::new(Orientation::Horizontal, 12);
-    switch_box.append(&Label::new(Some("Enable System Adhan Notifications:")));
-    let sound_switch = HalalSwitch::new(true);
-    switch_box.append(sound_switch.as_widget());
-    form_box.append(&switch_box);
-
-    notebook.append_page(&form_box, Some(&Label::new(Some("Cards & Inputs"))));
-
-    // --- TAB 3: ICONS ---
-    let icon_box = GtkBox::builder()
-        .orientation(Orientation::Vertical)
-        .spacing(16)
-        .margin_top(12)
-        .build();
-
-    let icon_labels = vec!["crescent", "kaaba", "compass", "shield", "quran"];
-    for name in icon_labels {
-        let row = GtkBox::new(Orientation::Horizontal, 20);
-        row.append(&Label::builder().label(&format!("Icon: {}", name)).width_request(120).build());
-        
-        if let Some(svg_str) = icons::get_icon_svg(name) {
-            let desc_lbl = Label::new(Some("SVG loaded successfully"));
-            desc_lbl.set_tooltip_text(Some(svg_str));
-            row.append(&desc_lbl);
-        }
-        icon_box.append(&row);
-    }
-    notebook.append_page(&icon_box, Some(&Label::new(Some("Icons Library"))));
-
-    main_box.append(&notebook);
-    window.set_content(Some(&main_box));
-    window.present();
+    format!(
+        "<!DOCTYPE html><html lang=\"{lang}\" dir=\"{}\"><head><meta charset=\"utf-8\"><title>Halal OS HDK Storybook</title><style>{}body{{background:var(--hdk-bg);color:var(--hdk-text);font-family:var(--hdk-font);padding:24px;}}.row{{display:flex;gap:12px;margin:12px 0;flex-wrap:wrap;}}.icon-grid{{display:flex;gap:16px;margin-top:16px;}}.icon-item{{display:flex;flex-direction:column;align-items:center;width:72px;}}</style></head><body>{}<div class=\"icon-grid\">{icon_html}</div></body></html>",
+        dir.as_html_attr(),
+        theme.to_css_variables(),
+        card.render_html()
+    )
 }
 
 fn main() {
-    let app = adw::Application::builder()
-        .application_id("org.halalos.hdk.storybook")
-        .build();
+    let args: Vec<String> = env::args().collect();
+    let lang = args
+        .windows(2)
+        .find(|w| w[0] == "--lang")
+        .map(|w| w[1].as_str())
+        .unwrap_or("ar");
+    let html = generate_specimen_html(lang);
+    if let Some(out) = args.windows(2).find(|w| w[0] == "--out").map(|w| &w[1]) {
+        fs::write(out, html).expect("write storybook html");
+        println!("Wrote HDK storybook specimen to {}", out);
+    } else {
+        println!("{}", html);
+    }
+}
 
-    app.connect_activate(build_ui);
-    app.run();
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn storybook_renders_valid_html_specimen() {
+        let html = generate_specimen_html("ar");
+        assert!(html.starts_with("<!DOCTYPE html>"));
+        assert!(html.contains("dir=\"rtl\""));
+        assert!(html.contains("Halal Design Kit (HDK) v2.0 Specimen"));
+        assert!(html.contains("<svg"));
+    }
 }

@@ -775,15 +775,26 @@ let appPermissions = {
   "window-islamic": { network: false, files: false, camera: false }
 };
 
-// System Simulated Prayer Times (Cairo standard calculations mock)
+// System Live Prayer Times (recalibrated dynamically via NOAA/PrayTimes solar engine)
 const prayerSchedule = {
-  Fajr: "04:12",
-  Shuruq: "05:43",
-  Dhuhr: "12:00",
-  Asr: "15:28",
-  Maghrib: "18:41",
-  Isha: "20:06"
+  Fajr: "05:16",
+  Shuruq: "06:49",
+  Dhuhr: "11:55",
+  Asr: "14:42",
+  Maghrib: "17:02",
+  Isha: "18:24"
 };
+function syncLivePrayerSchedule() {
+  try {
+    const lat = (typeof setupState !== "undefined" && setupState.latitude) || 30.0444;
+    const lng = (typeof setupState !== "undefined" && setupState.longitude) || 31.2357;
+    const method = (typeof setupState !== "undefined" && setupState.prayerMethod) || "egyptian";
+    const tzOffset = -(new Date().getTimezoneOffset() / 60);
+    if (typeof calculateAstronomicalPrayerTimes === "function") {
+      Object.assign(prayerSchedule, calculateAstronomicalPrayerTimes(lat, lng, tzOffset, new Date(), method));
+    }
+  } catch (e) { /* keep defaults before init */ }
+}
 
 // Graded authentic Hadith collections list
 const internalHadithDb = [
@@ -1017,7 +1028,7 @@ const halalSystemBridge = {
         const res = await fetch(`${this.endpoints.store}/api/v1/install`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: appId }),
+          body: JSON.stringify({ app_id: String(appId) }),
           signal: AbortSignal.timeout(4000)
         });
         if (res.ok) {
@@ -1042,13 +1053,20 @@ const halalSystemBridge = {
     return null;
   },
 
-  async syncCloudPush(key, payload) {
+  async syncCloudPush(key, payload, token = null) {
     if (this.services.cloud.status === "online") {
       try {
+        const headers = { "Content-Type": "application/json" };
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+        const body = {
+          device_id: "halal-web-shell",
+          data_type: String(key),
+          payload: typeof payload === "string" ? payload : JSON.stringify(payload)
+        };
         const res = await fetch(`${this.endpoints.cloud}/api/v1/sync/push`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ key, payload }),
+          headers,
+          body: JSON.stringify(body),
           signal: AbortSignal.timeout(4000)
         });
         if (res.ok) return await res.json();
@@ -1600,6 +1618,88 @@ function toggleReducedMotion(enabled) {
   }
 }
 
+function calculateAstronomicalPrayerTimes(lat, lon, tzOffset, date = new Date(), method = "egyptian", asrJuristic = "shafi") {
+  const methods = {
+    egyptian: { fajr: 19.5, isha: 17.5, ishaMin: null, maghrib: 0.8333 },
+    egypt: { fajr: 19.5, isha: 17.5, ishaMin: null, maghrib: 0.8333 },
+    mwl: { fajr: 18.0, isha: 17.0, ishaMin: null, maghrib: 0.8333 },
+    isna: { fajr: 15.0, isha: 15.0, ishaMin: null, maghrib: 0.8333 },
+    karachi: { fajr: 18.0, isha: 18.0, ishaMin: null, maghrib: 0.8333 },
+    makkah: { fajr: 18.5, isha: null, ishaMin: 90, maghrib: 0.8333 },
+    umm_al_qura: { fajr: 18.5, isha: null, ishaMin: 90, maghrib: 0.8333 },
+    tehran: { fajr: 17.7, isha: 14.0, ishaMin: null, maghrib: 4.5 },
+    jafari: { fajr: 16.0, isha: 14.0, ishaMin: null, maghrib: 4.0 },
+    gulf: { fajr: 19.5, isha: null, ishaMin: 90, maghrib: 0.8333 },
+    kuwait: { fajr: 18.0, isha: 17.5, ishaMin: null, maghrib: 0.8333 },
+    qatar: { fajr: 18.0, isha: null, ishaMin: 90, maghrib: 0.8333 },
+    singapore: { fajr: 20.0, isha: 18.0, ishaMin: null, maghrib: 0.8333 },
+    turkey: { fajr: 18.0, isha: 17.0, ishaMin: null, maghrib: 0.8333 }
+  };
+  const cfg = methods[method] || methods.egyptian;
+  const dtr = (d) => (d * Math.PI) / 180;
+  const rtd = (r) => (r * 180) / Math.PI;
+  const fixAngle = (a) => { const r = a - 360 * Math.floor(a / 360); return r < 0 ? r + 360 : r; };
+  const fixHour = (h) => { const r = h - 24 * Math.floor(h / 24); return r < 0 ? r + 24 : r; };
+  const fmt = (h) => { const mins = Math.round(fixHour(h) * 60) % 1440; return `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`; };
+
+  let y = date.getFullYear(), m = date.getMonth() + 1, day = date.getDate();
+  if (m <= 2) { y -= 1; m += 12; }
+  const A = Math.floor(y / 100);
+  const B = 2 - A + Math.floor(A / 4);
+  const jdBase = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + B - 1524.5 - lon / 360;
+
+  const sunPos = (jd) => {
+    const d = jd - 2451545.0;
+    const g = fixAngle(357.529 + 0.98560028 * d);
+    const q = fixAngle(280.459 + 0.98564736 * d);
+    const L = fixAngle(q + 1.915 * Math.sin(dtr(g)) + 0.020 * Math.sin(dtr(2 * g)));
+    const e = 23.439 - 0.00000036 * d;
+    const ra = fixHour(rtd(Math.atan2(Math.cos(dtr(e)) * Math.sin(dtr(L)), Math.cos(dtr(L)))) / 15);
+    const decl = rtd(Math.asin(Math.sin(dtr(e)) * Math.sin(dtr(L))));
+    let eqt = q / 15 - ra;
+    if (eqt > 12) eqt -= 24; else if (eqt < -12) eqt += 24;
+    return { decl, eqt };
+  };
+  const hourAngle = (alt, decl) => {
+    const den = Math.cos(dtr(lat)) * Math.cos(dtr(decl));
+    if (Math.abs(den) < 1e-12) return null;
+    const c = (Math.sin(dtr(alt)) - Math.sin(dtr(lat)) * Math.sin(dtr(decl))) / den;
+    if (c < -1 || c > 1) return null;
+    return rtd(Math.acos(c)) / 15;
+  };
+
+  const asrFactor = asrJuristic === "hanafi" ? 2 : 1;
+  let t = { f: 5/24, sr: 6/24, d: 12/24, a: 15/24, ss: 18/24, m: 18/24, i: 19.5/24 };
+  let out = {};
+  for (let iter = 0; iter < 2; iter++) {
+    const sd = sunPos(jdBase + t.d); const dhuhr = fixHour(12 - sd.eqt);
+    const ssr = sunPos(jdBase + t.sr); const haSr = hourAngle(-0.8333, ssr.decl); const sunrise = haSr !== null ? fixHour(12 - ssr.eqt) - haSr : dhuhr - 6;
+    const sss = sunPos(jdBase + t.ss); const haSs = hourAngle(-0.8333, sss.decl); const sunset = haSs !== null ? fixHour(12 - sss.eqt) + haSs : dhuhr + 6;
+    const night = fixHour(sunrise - sunset);
+    const sf = sunPos(jdBase + t.f); const haF = hourAngle(-cfg.fajr, sf.decl); let fajr = haF !== null ? fixHour(12 - sf.eqt) - haF : sunrise - night * Math.min(0.5, cfg.fajr / 60);
+    const sa = sunPos(jdBase + t.a); const asrAlt = rtd(Math.atan(1 / (asrFactor + Math.tan(Math.abs(dtr(lat - sa.decl)))))); const haA = hourAngle(asrAlt, sa.decl); const asr = haA !== null ? fixHour(12 - sa.eqt) + haA : dhuhr + 3;
+    let maghrib = sunset;
+    if (cfg.maghrib > 1) { const sm = sunPos(jdBase + t.m); const haM = hourAngle(-cfg.maghrib, sm.decl); maghrib = haM !== null ? fixHour(12 - sm.eqt) + haM : sunset + 0.25; }
+    let isha;
+    if (cfg.ishaMin !== null) { isha = maghrib + cfg.ishaMin / 60; }
+    else { const si = sunPos(jdBase + t.i); const haI = hourAngle(-cfg.isha, si.decl); isha = haI !== null ? fixHour(12 - si.eqt) + haI : sunset + night * Math.min(0.5, cfg.isha / 60); }
+    const maxDiff = night * 0.5;
+    if (fixHour(sunrise - fajr) > maxDiff) fajr = sunrise - night * (cfg.fajr / 60);
+    if (cfg.ishaMin === null && fixHour(isha - sunset) > maxDiff) isha = sunset + night * (cfg.isha / 60);
+    out = { f: fajr, sr: sunrise, d: dhuhr, a: asr, ss: sunset, m: maghrib, i: isha };
+    t = { f: fixHour(fajr)/24, sr: fixHour(sunrise)/24, d: fixHour(dhuhr)/24, a: fixHour(asr)/24, ss: fixHour(sunset)/24, m: fixHour(maghrib)/24, i: fixHour(isha)/24 };
+  }
+  const offset = tzOffset - lon / 15;
+  return {
+    Fajr: fmt(out.f + offset),
+    Shuruq: fmt(out.sr + offset),
+    Dhuhr: fmt(out.d + offset),
+    Asr: fmt(out.a + offset),
+    Maghrib: fmt(out.m + offset),
+    Isha: fmt(out.i + offset)
+  };
+}
+
 function changePrayerMethod(method) {
   setupState.prayerMethod = method;
   
@@ -1608,58 +1708,26 @@ function changePrayerMethod(method) {
   if (method === "mwl") label = "Muslim World League";
   if (method === "isna") label = "ISNA (North America)";
   if (method === "karachi") label = "Univ of Islamic Sciences, Karachi";
-  if (method === "makkah") label = "Umm al-Qura University, Makkah";
+  if (method === "makkah" || method === "umm_al_qura") label = "Umm al-Qura University, Makkah";
   if (method === "tehran") label = "Univ of Tehran Geophysics";
+  if (method === "jafari") label = "Shia Ithna-Ashari (Jafari)";
+  if (method === "gulf") label = "Gulf Region";
+  if (method === "kuwait") label = "Kuwait";
+  if (method === "qatar") label = "Qatar";
+  if (method === "singapore") label = "MUIS Singapore";
+  if (method === "turkey") label = "Diyanet, Turkey";
   
-  indicator.textContent = "Method: " + label;
-  
-  if (method === "mwl") {
-    prayerSchedule.Fajr = "04:18";
-    prayerSchedule.Shuruq = "05:43";
-    prayerSchedule.Dhuhr = "12:00";
-    prayerSchedule.Asr = "15:28";
-    prayerSchedule.Maghrib = "18:41";
-    prayerSchedule.Isha = "19:58";
-  } else if (method === "isna") {
-    prayerSchedule.Fajr = "04:22";
-    prayerSchedule.Shuruq = "05:43";
-    prayerSchedule.Dhuhr = "12:00";
-    prayerSchedule.Asr = "15:28";
-    prayerSchedule.Maghrib = "18:41";
-    prayerSchedule.Isha = "19:52";
-  } else if (method === "karachi") {
-    prayerSchedule.Fajr = "04:15";
-    prayerSchedule.Shuruq = "05:43";
-    prayerSchedule.Dhuhr = "12:00";
-    prayerSchedule.Asr = "15:32";
-    prayerSchedule.Maghrib = "18:41";
-    prayerSchedule.Isha = "20:02";
-  } else if (method === "makkah") {
-    prayerSchedule.Fajr = "04:08";
-    prayerSchedule.Shuruq = "05:43";
-    prayerSchedule.Dhuhr = "12:00";
-    prayerSchedule.Asr = "15:25";
-    prayerSchedule.Maghrib = "18:41";
-    prayerSchedule.Isha = "20:11";
-  } else if (method === "tehran") {
-    prayerSchedule.Fajr = "04:25";
-    prayerSchedule.Shuruq = "05:43";
-    prayerSchedule.Dhuhr = "12:00";
-    prayerSchedule.Asr = "15:30";
-    prayerSchedule.Maghrib = "18:41";
-    prayerSchedule.Isha = "19:48";
-  } else {
-    prayerSchedule.Fajr = "04:12";
-    prayerSchedule.Shuruq = "05:43";
-    prayerSchedule.Dhuhr = "12:00";
-    prayerSchedule.Asr = "15:28";
-    prayerSchedule.Maghrib = "18:41";
-    prayerSchedule.Isha = "20:06";
-  }
+  if (indicator) indicator.textContent = "Method: " + label;
+
+  const lat = setupState.latitude || 30.0444;
+  const lng = setupState.longitude || 31.2357;
+  const tzOffset = -(new Date().getTimezoneOffset() / 60);
+  const computed = calculateAstronomicalPrayerTimes(lat, lng, tzOffset, new Date(), method);
+  Object.assign(prayerSchedule, computed);
 
   updateTopClock();
   renderPrayersList();
-  showInshaNotification("Prayer Calculation Changed", `Calibrated to: ${label}`, "info");
+  showInshaNotification("Prayer Calculation Changed", `Astronomically calibrated to: ${label}`, "info");
 }
 
 function updateSystemCoordinates() {
@@ -1668,7 +1736,11 @@ function updateSystemCoordinates() {
   
   setupState.latitude = lat;
   setupState.longitude = lng;
-  
+
+  const tzOffset = -(new Date().getTimezoneOffset() / 60);
+  Object.assign(prayerSchedule, calculateAstronomicalPrayerTimes(lat, lng, tzOffset, new Date(), setupState.prayerMethod || "egyptian"));
+  updateTopClock();
+  renderPrayersList();
   recalculateQibla(lat, lng);
 }
 
@@ -2974,16 +3046,17 @@ Usage:
 `;
   }
   else if (baseCmd === "prayer" || baseCmd === "salah") {
-    const nextText = document.getElementById("top-prayer-text").textContent;
+    syncLivePrayerSchedule();
+    const nextText = (document.getElementById("top-prayer-text") || {}).textContent || "";
     responseBlock.innerHTML = `
-<span style="color: var(--color-gold-light); font-weight: 700;">  🕌 DAILY SALAH SCHEDULE (Cairo)</span>
+<span style="color: var(--color-gold-light); font-weight: 700;">  🕌 DAILY SALAH SCHEDULE (${(setupState.method || setupState.prayerMethod || "egyptian").toUpperCase()})</span>
   ------------------------------
-  Fajr    : 04:12 AM
-  Shuruq  : 05:43 AM
-  Dhuhr   : 12:00 PM
-  Asr     : 03:28 PM
-  Maghrib : 06:41 PM
-  Isha    : 08:06 PM
+  Fajr    : ${prayerSchedule.Fajr}
+  Shuruq  : ${prayerSchedule.Shuruq}
+  Dhuhr   : ${prayerSchedule.Dhuhr}
+  Asr     : ${prayerSchedule.Asr}
+  Maghrib : ${prayerSchedule.Maghrib}
+  Isha    : ${prayerSchedule.Isha}
   ------------------------------
   Countdown: <span style="color: var(--color-emerald-active); font-weight:700;">${nextText}</span>
 `;
@@ -3218,15 +3291,17 @@ async function processAminaQuery(q) {
       response = liveAiResponse;
       nextChips = ["What time is Fajr?", "Read Al-Ikhlas", "Check Privacy Score", "Open Files"];
     }
-    // 3. Graceful offline fallback rules
+    // 3. Real offline astronomical & local calculation fallbacks
     else if (queryLower.includes("prayer") || queryLower.includes("salah") || queryLower.includes("time") || queryLower.includes("fajr") || queryLower.includes("maghrib") || queryLower.includes("asr")) {
-      response = `⏰ **Simulated Prayer Times Today (Cairo)**:
-- Fajr: 04:12 AM
-- Dhuhr: 12:00 PM
-- Asr: 03:28 PM
-- Maghrib: 06:41 PM
-- Isha: 08:06 PM
-*Next prayer countdown: ${document.getElementById("top-prayer-text") ? document.getElementById("top-prayer-text").textContent : "02:14:10"}*`;
+      syncLivePrayerSchedule();
+      response = `⏰ **Astronomical Prayer Times Today**:
+- Fajr: ${prayerSchedule.Fajr}
+- Sunrise: ${prayerSchedule.Shuruq}
+- Dhuhr: ${prayerSchedule.Dhuhr}
+- Asr: ${prayerSchedule.Asr}
+- Maghrib: ${prayerSchedule.Maghrib}
+- Isha: ${prayerSchedule.Isha}
+*Next prayer countdown: ${document.getElementById("top-prayer-text") ? document.getElementById("top-prayer-text").textContent : ""}*`;
       nextChips = ["Read Al-Ikhlas", "Open Islamic Suite", "Check Privacy Score"];
     }
     else if (queryLower.includes("quran") || queryLower.includes("verse") || queryLower.includes("ikhlas")) {
@@ -3237,9 +3312,10 @@ async function processAminaQuery(q) {
       nextChips = ["What time is Maghrib?", "Open Quran Reader", "Switch to Arabic"];
     }
     else if (queryLower.includes("zakat") || queryLower.includes("charity") || queryLower.includes("nisab")) {
-      response = `🧮 **Zakat Obligation calculation (Simulated)**:
-Standard Nisab is calculated against 85g gold ($5,420 cash value). Your current assets exceed this limit.
-*Your calculated Zakat due: ${document.getElementById("zakat-due-value") ? document.getElementById("zakat-due-value").textContent : "$120.00"}*`;
+      const goldNisabUsd = (85 * 75.0).toFixed(2);
+      response = `🧮 **Zakat Obligation Calculation (2.5% above Nisab)**:
+Standard Gold Nisab is 85g (≈ $${goldNisabUsd}). Silver Nisab is 595g (≈ $565.25).
+*Your calculated Zakat due: ${document.getElementById("zakat-due-value") ? document.getElementById("zakat-due-value").textContent : "$0.00"}*`;
       nextChips = ["Open Zakat Calculator", "What time is Maghrib?", "Check Privacy Score"];
     }
     else if (queryLower.includes("score") || queryLower.includes("privacy") || queryLower.includes("security")) {
@@ -4063,14 +4139,20 @@ function toggleRamadanMode(enabled) {
 
 function startFastingTimer() {
   clearInterval(fastingInterval);
+  syncLivePrayerSchedule();
+
+  function parseHHMM(s) {
+    const parts = String(s || "05:00").split(":").map(Number);
+    return (parts[0] || 0) * 60 + (parts[1] || 0);
+  }
   
   function updateTimer() {
     const now = new Date();
     const currentMin = now.getHours() * 60 + now.getMinutes();
     
-    // Mock Fasting hours
-    const imsakMin = 3 * 60 + 42; // 03:42
-    const iftarMin = 18 * 60 + 48; // 18:48 (06:48 PM)
+    // Real astronomical Imsak (Fajr - 10 min) and Iftar (Maghrib)
+    const imsakMin = Math.max(0, parseHHMM(prayerSchedule.Fajr) - 10);
+    const iftarMin = parseHHMM(prayerSchedule.Maghrib);
     
     const fillBar = document.getElementById("ft-progress-fill");
     const countText = document.getElementById("ft-countdown-text");
@@ -6988,14 +7070,21 @@ function renderPrayerTimes() {
   const container = document.getElementById('prayer-list-rows');
   if (!container) return;
 
-  const prayers = [
-    { name_en: "Fajr", name_ar: "الفجر", time: "04:12 AM", icon: "ti-sun" },
-    { name_en: "Sunrise", name_ar: "الشروق", time: "05:38 AM", icon: "ti-sunrise" },
-    { name_en: "Dhuhr", name_ar: "الظهر", time: "12:54 PM", icon: "ti-sun-filled", active: true },
-    { name_en: "Asr", name_ar: "العصر", time: "04:28 PM", icon: "ti-cloud-sun" },
-    { name_en: "Maghrib", name_ar: "المغرب", time: "07:11 PM", icon: "ti-sunset-2" },
-    { name_en: "Isha", name_ar: "العشاء", time: "08:34 PM", icon: "ti-moon-stars" }
+  syncLivePrayerSchedule();
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  const toMin = (s) => { const [h, m] = String(s || "00:00").split(":").map(Number); return (h || 0) * 60 + (m || 0); };
+
+  const entries = [
+    { name_en: "Fajr", name_ar: "الفجر", time: prayerSchedule.Fajr, icon: "ti-sun" },
+    { name_en: "Sunrise", name_ar: "الشروق", time: prayerSchedule.Shuruq, icon: "ti-sunrise" },
+    { name_en: "Dhuhr", name_ar: "الظهر", time: prayerSchedule.Dhuhr, icon: "ti-sun-filled" },
+    { name_en: "Asr", name_ar: "العصر", time: prayerSchedule.Asr, icon: "ti-cloud-sun" },
+    { name_en: "Maghrib", name_ar: "المغرب", time: prayerSchedule.Maghrib, icon: "ti-sunset-2" },
+    { name_en: "Isha", name_ar: "العشاء", time: prayerSchedule.Isha, icon: "ti-moon-stars" }
   ];
+  let nextIdx = entries.findIndex((p) => toMin(p.time) > nowMin);
+  if (nextIdx === -1) nextIdx = 0;
+  const prayers = entries.map((p, idx) => ({ ...p, active: idx === nextIdx }));
 
   let html = '';
   prayers.forEach(p => {

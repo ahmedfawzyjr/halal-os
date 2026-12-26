@@ -1,0 +1,25 @@
+{
+  "edition": "enterprise",
+  "version": "2.0.0",
+  "description": "Halal OS Enterprise Edition MDM, RBAC, and Compliance Policy",
+  "security_baseline": {
+    "require_disk_encryption_luks": true,
+    "require_secure_boot": true,
+    "require_mfa": true,
+    "min_pbkdf2_iterations": 100000,
+    "telemetry_disabled_by_default": true,
+    "audit_retention_days": 365,
+    "allow_unsigned_packages": false
+  },
+  "directory_integration": {
+    "protocols": ["LDAPv3", "LDAPS", "OIDC", "SAML2"],
+    "active_directory_realm": "corp.example.halalos",
+    "kerberos_enforced": true
+  },
+  "rbac": {
+    "admin": ["policy:write", "package:install", "audit:read", "fleet:manage", "user:manage", "vault:access"],
+    "auditor": ["audit:read", "compliance:export"],
+    "employee": ["app:launch", "vault:access", "cloud:sync"],
+    "guest": ["browser:filtered"]
+  }
+}

@@ -3,11 +3,18 @@ name = "halalfs"
 version = "2.0.0"
 edition = "2021"
 authors = ["Halal OS contributors"]
-description = "FUSE interface skeleton representing the halalfs filesystem mapping virtual directory paths and encryption structures."
+description = "AmanahFS encrypted vault: AES-256-GCM & ChaCha20-Poly1305, 64KB content-addressed deduplication, SHA-256 Merkle tree, CoW snapshots, secure shredding delete, and auto-tagging."
+
+[features]
+default = []
+fuse = []
 
 [dependencies]
-fuser = "0.18"
-libc = "0.2"
+aes-gcm = "0.10"
+chacha20poly1305 = "0.10"
+flate2 = "1.0"
+sha2 = "0.10"
+hmac = "0.12"
+rand = "0.8"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-aes-gcm = "0.11"

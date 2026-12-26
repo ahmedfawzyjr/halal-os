@@ -1,0 +1,18 @@
+# Halal OS Hardened Chromium / ungoogled-chromium GN Build Arguments
+is_official_build = true
+is_debug = false
+symbol_level = 0
+enable_nacl = false
+enable_reporting = false
+enable_rlz = false
+enable_remoting = false
+enable_widevine = false
+safe_browsing_mode = 0
+use_official_google_api_keys = false
+google_api_key = ""
+google_default_client_id = ""
+google_default_client_secret = ""
+ozone_platform_wayland = true
+proprietary_codecs = false
+enable_hangout_services_extension = false
+use_sysroot = true

@@ -1,0 +1,12 @@
+[kdeglobals][General]
+ColorScheme=HalalEmerald
+
+[kdeglobals][Feedback]
+TelemetryLevel=0
+Enabled=false
+
+[kwinrc][Compositing]
+Enabled=true
+
+[plasmarc][Theme]
+name=breeze-dark

@@ -1,0 +1,18 @@
+[General]
+ColorScheme=HalalEmerald
+font=Noto Sans Arabic,10,-1,5,50,0,0,0,0,0
+fixed=JetBrains Mono,10,-1,5,50,0,0,0,0,0
+menuFont=Noto Sans Arabic,10,-1,5,50,0,0,0,0,0
+
+[KDE]
+LookAndFeelPackage=org.halalos.emerald.desktop
+SingleClick=false
+
+[Feedback]
+ApplicationVersion=2.0.0
+TelemetryLevel=0
+Enabled=false
+
+[KWin]
+WaylandSession=true
+AnimationDurationFactor=0.75

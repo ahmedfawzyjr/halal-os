@@ -1,0 +1,28 @@
+groups:
+  - name: halal_os_alerts
+    rules:
+      - alert: HalalServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Halal OS service {{ $labels.job }} is down"
+          description: "Target {{ $labels.instance }} failed health scraping for more than 1 minute."
+
+      - alert: HalalCloudAuthFailureSpike
+        expr: increase(halal_cloud_auth_failures_total[5m]) > 20
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Elevated authentication failures on Halal Cloud"
+          description: "More than 20 failed login attempts detected in the last 5 minutes."
+
+      - alert: HalalDaemonOffline
+        expr: halal_daemon_online == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Local daemon {{ $labels.daemon }} reported offline"

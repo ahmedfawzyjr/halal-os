@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0e2a1f">
+  <title>Halal OS Mobile Companion</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>☪ Halal OS Mobile</h1>
+    <div class="a11y-bar" role="toolbar" aria-label="أدوات إمكانية الوصول">
+      <button id="fontPlusBtn" type="button" aria-label="تكبير الخط">A+</button>
+      <button id="contrastBtn" type="button" aria-label="تباين عالي">تباين</button>
+      <button id="themeBtn" type="button" aria-label="تبديل المظهر">مظهر</button>
+      <button id="dirBtn" type="button" aria-label="تبديل الاتجاه">RTL/LTR</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="panel-prayer" class="panel active" role="tabpanel" aria-label="مواقيت الصلاة">
+      <h2>مواقيت الصلاة الفلكية (12 طريقة)</h2>
+      <div class="row">
+        <select id="citySel" aria-label="المدينة">
+          <option value="cairo">القاهرة</option>
+          <option value="makkah">مكة المكرمة</option>
+          <option value="london">لندن</option>
+          <option value="new_york">نيويورك</option>
+          <option value="istanbul">إسطنبول</option>
+          <option value="jakarta">جاكرتا</option>
+        </select>
+        <select id="methodSel" aria-label="طريقة الحساب">
+          <option value="egyptian">الهيئة المصرية</option>
+          <option value="mwl">رابطة العالم الإسلامي</option>
+          <option value="umm_al_qura">أم القرى</option>
+          <option value="isna">ISNA</option>
+          <option value="karachi">كراتشي</option>
+          <option value="diyanet">ديانت</option>
+          <option value="singapore">سنغافورة</option>
+        </select>
+      </div>
+      <div id="prayerList"></div>
+    </section>
+
+    <section id="panel-qibla" class="panel" role="tabpanel" aria-label="بوصلة القبلة">
+      <h2>بوصلة القبلة</h2>
+      <div class="compass" aria-label="اتجاه الكعبة المشرفة">
+        <div class="needle" id="qiblaNeedle"></div>
+        <span>🕋</span>
+      </div>
+      <div class="result-box" id="qiblaInfo" aria-live="polite"></div>
+    </section>
+
+    <section id="panel-zakat" class="panel" role="tabpanel" aria-label="حاسبة الزكاة">
+      <h2>حاسبة الزكاة الشرعية</h2>
+      <div class="row"><input id="zCash" type="number" value="10000" aria-label="النقد" placeholder="النقد (USD)"></div>
+      <div class="row"><input id="zGold" type="number" value="0" aria-label="الذهب بالجرام" placeholder="الذهب (جم)"></div>
+      <div class="row"><input id="zDebt" type="number" value="0" aria-label="الديون" placeholder="الديون قصيرة الأجل"></div>
+      <div class="row">
+        <select id="zStd" aria-label="معيار النصاب">
+          <option value="gold">نصاب الذهب (85 جم)</option>
+          <option value="silver">نصاب الفضة (595 جم)</option>
+        </select>
+        <button id="zakatCalcBtn" class="primary" type="button">احسب الزكاة</button>
+      </div>
+      <div class="result-box" id="zakatResult" aria-live="polite">أدخل القيم لحساب الزكاة.</div>
+    </section>
+
+    <section id="panel-qada" class="panel" role="tabpanel" aria-label="متابعة القضاء">
+      <h2>سجل قضاء الصلوات (محلي أوفلاين)</h2>
+      <div id="qadaList"></div>
+    </section>
+
+    <section id="panel-cloud" class="panel" role="tabpanel" aria-label="سحابة حلال">
+      <h2>ربط Halal Cloud</h2>
+      <div class="row">
+        <input id="cloudUrl" type="url" value="http://127.0.0.1:8082" aria-label="رابط سحابة حلال" style="flex:1">
+        <button id="cloudPingBtn" class="primary" type="button">فحص الاتصال</button>
+      </div>
+      <div class="result-box" id="cloudStatus" aria-live="polite">جاهز للفحص دون إرسال أي بيانات تتبع.</div>
+    </section>
+  </main>
+
+  <nav class="tabbar" role="tablist" aria-label="التنقل الرئيسي">
+    <button type="button" role="tab" data-tab="prayer" aria-selected="true">الصلاة</button>
+    <button type="button" role="tab" data-tab="qibla" aria-selected="false">القبلة</button>
+    <button type="button" role="tab" data-tab="zakat" aria-selected="false">الزكاة</button>
+    <button type="button" role="tab" data-tab="qada" aria-selected="false">القضاء</button>
+    <button type="button" role="tab" data-tab="cloud" aria-selected="false">السحابة</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>

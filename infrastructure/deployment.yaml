@@ -6,7 +6,7 @@ metadata:
   labels:
     app: cloud-orchestrator
 spec:
-  replicas: 3
+  replicas: 2
   selector:
     matchLabels:
       app: cloud-orchestrator
@@ -16,30 +16,42 @@ spec:
         app: cloud-orchestrator
     spec:
       containers:
-      - name: orchestrator
-        image: github.com/halalos/halal-cloud-orchestrator:latest
-        imagePullPolicy: IfNotPresent
-        ports:
-        - containerPort: 9000
-        env:
-        - name: DB_HOST
-          value: "database.halal-cloud.svc.cluster.local"
-        - name: KEYCLOAK_URL
-          value: "http://halal-cloud-auth.halal-cloud.svc.cluster.local:8080"
-        resources:
-          limits:
-            cpu: "500m"
-            memory: "512Mi"
-          requests:
-            cpu: "250m"
-            memory: "256Mi"
-        securityContext:
-          readOnlyRootFilesystem: true
-          runAsNonRoot: true
-          runAsUser: 10001
-          capabilities:
-            drop:
-            - ALL
+        - name: orchestrator
+          image: ghcr.io/ahmedfawzyjr/halal-cloud-orchestrator:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8082
+          env:
+            - name: PORT
+              value: "8082"
+            - name: HALAL_CLOUD_DATA_DIR
+              value: "/var/lib/halal-os/cloud"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8082
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8082
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+          securityContext:
+            readOnlyRootFilesystem: false
+            runAsNonRoot: true
+            runAsUser: 10001
+            capabilities:
+              drop:
+                - ALL
 ---
 apiVersion: v1
 kind: Service
@@ -50,7 +62,7 @@ spec:
   selector:
     app: cloud-orchestrator
   ports:
-  - protocol: TCP
-    port: 9000
-    targetPort: 9000
+    - protocol: TCP
+      port: 8082
+      targetPort: 8082
   type: ClusterIP

@@ -1,0 +1,14 @@
+{
+  "KPlugin": {
+    "Id": "org.halalos.prayer",
+    "Name": "Halal OS Prayer Times",
+    "Name[ar]": "مواقيت الصلاة — نظام حلال",
+    "Description": "Offline astronomical prayer times and next-Adhan countdown powered by local Amina AI.",
+    "Category": "Date and Time",
+    "Icon": "preferences-system-time",
+    "License": "MIT",
+    "Version": "2.0.0"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0",
+  "X-Plasma-MainScript": "ui/main.qml"
+}

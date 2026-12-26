@@ -1,303 +1,872 @@
-//! Halal Package Manager (hpm)
-//! Sovereign atomic package manager with GPG cryptographic signatures and Flatpak sandboxing.
+//! Halal Package Manager (halalpkg / hpm v2.0)
+//! Features:
+//!   - Real `.hpkg` (tar.gz) packer & Ed25519 signing/verification
+//!   - Atomic staging + snapshot + swap installation, rollback & removal
+//!   - Dependency resolver (topological sort + circular & conflict detection)
+//!   - File-level delta update generator & applier (`delta-create`, `delta-apply`)
+//!   - Signed offline repository index (`repo-index`)
+//!   - External `.flatpakref` / `.deb` metadata inspector (`inspect-external`)
 
+use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
+use flate2::read::GzDecoder;
+use flate2::write::GzEncoder;
+use flate2::Compression;
+use rand::rngs::OsRng;
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
 use std::env;
-use std::fs;
+use std::fs::{self, File};
+use std::io::Read;
+use std::path::{Path, PathBuf};
+use tar::{Archive, Builder};
 
-#[derive(Clone, Debug)]
-pub struct PackageMetadata {
-    pub id: &'static str,
-    pub name_en: &'static str,
-    pub name_ar: &'static str,
-    pub version: &'static str,
-    pub category: &'static str,
-    pub sha256: &'static str,
-    pub gpg_key_id: &'static str,
-    pub size_mb: f32,
-    pub description: &'static str,
+fn hex_encode(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{:02x}", b)).collect()
 }
 
-pub struct HalalPackageManager {
-    pub repository_url: &'static str,
-    pub database: Vec<PackageMetadata>,
+fn hex_decode(s: &str) -> Result<Vec<u8>, String> {
+    let trimmed = s.trim();
+    if !trimmed.len().is_multiple_of(2) {
+        return Err("invalid hex length".into());
+    }
+    (0..trimmed.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&trimmed[i..i + 2], 16).map_err(|e| e.to_string()))
+        .collect()
 }
 
-impl HalalPackageManager {
-    pub fn new() -> Self {
-        HalalPackageManager {
-            repository_url: "https://repo.halalos.org/stable/v2",
-            database: vec![
-                PackageMetadata {
-                    id: "quran-kareem",
-                    name_en: "Quran Kareem Sovereign",
-                    name_ar: "مصحف المدينة المنورة",
-                    version: "2.4.0",
-                    category: "Islamic Tools",
-                    sha256: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
-                    gpg_key_id: "0xHALAL_OS_KEY_2026",
-                    size_mb: 48.5,
-                    description:
-                        "Complete Holy Quran with translations, audio recitations, and tafsir.",
-                },
-                PackageMetadata {
-                    id: "prayer-times",
-                    name_en: "Amanah Prayer Guard",
-                    name_ar: "أوقات الصلاة والأذان",
-                    version: "1.8.2",
-                    category: "Islamic Tools",
-                    sha256: "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8",
-                    gpg_key_id: "0xHALAL_OS_KEY_2026",
-                    size_mb: 12.0,
-                    description:
-                        "Accurate offline calculation of prayer times and Qibla direction.",
-                },
-                PackageMetadata {
-                    id: "hadith-encyclopedia",
-                    name_en: "Sahih Hadith Library",
-                    name_ar: "موسوعة الحديث الشريف",
-                    version: "3.1.0",
-                    category: "Islamic Tools",
-                    sha256: "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
-                    gpg_key_id: "0xHALAL_OS_KEY_2026",
-                    size_mb: 120.4,
-                    description:
-                        "Searchable authentic collections: Bukhari, Muslim, Abu Dawud, Tirmidhi.",
-                },
-                PackageMetadata {
-                    id: "safa-browser",
-                    name_en: "Safa Sovereign Web Browser",
-                    name_ar: "متصفح الصفا الآمن",
-                    version: "118.0.2",
-                    category: "Privacy & Web",
-                    sha256: "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
-                    gpg_key_id: "0xHALAL_OS_KEY_2026",
-                    size_mb: 95.0,
-                    description: "Faith-safe web browser with zero telemetry, DoH, and adblocking.",
-                },
-                PackageMetadata {
-                    id: "amina-assistant",
-                    name_en: "Amina Local AI Assistant",
-                    name_ar: "أمينة المساعد الذكي",
-                    version: "2.1.0",
-                    category: "AI & Productivity",
-                    sha256: "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918",
-                    gpg_key_id: "0xHALAL_OS_KEY_2026",
-                    size_mb: 1450.0,
-                    description:
-                        "Private offline AI conversational companion grounded in Islamic ethics.",
-                },
-                PackageMetadata {
-                    id: "zakat-calculator",
-                    name_en: "Amanah Zakat Calculator",
-                    name_ar: "حاسبة الزكاة والأوقاف",
-                    version: "1.2.0",
-                    category: "Finance",
-                    sha256: "a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3",
-                    gpg_key_id: "0xHALAL_OS_KEY_2026",
-                    size_mb: 6.4,
-                    description: "Precise Nisab and multi-asset Zakat calculation in real-time.",
-                },
-            ],
+fn sha256_file(path: &Path) -> Result<String, String> {
+    let mut f = File::open(path).map_err(|e| e.to_string())?;
+    let mut h = Sha256::new();
+    let mut buf = [0u8; 8192];
+    loop {
+        let n = f.read(&mut buf).map_err(|e| e.to_string())?;
+        if n == 0 {
+            break;
         }
+        h.update(&buf[..n]);
     }
+    Ok(hex_encode(&h.finalize()))
+}
 
-    pub fn search(&self, query: &str) -> Vec<&PackageMetadata> {
-        let q = query.to_lowercase();
-        self.database
-            .iter()
-            .filter(|p| {
-                p.id.to_lowercase().contains(&q)
-                    || p.name_en.to_lowercase().contains(&q)
-                    || p.name_ar.contains(&q)
-                    || p.category.to_lowercase().contains(&q)
-            })
-            .collect()
-    }
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PackageManifest {
+    pub id: String,
+    pub name: String,
+    pub version: String,
+    #[serde(default)]
+    pub category: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub depends: Vec<String>,
+    #[serde(default)]
+    pub conflicts: Vec<String>,
+}
 
-    pub fn find(&self, id: &str) -> Option<&PackageMetadata> {
-        self.database.iter().find(|p| p.id == id)
-    }
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PackageSignatureFile {
+    pub package_id: String,
+    pub version: String,
+    pub sha256: String,
+    pub ed25519_sig_hex: String,
+}
 
-    pub fn verify_package(&self, pkg: &PackageMetadata) -> bool {
-        println!("[Security] Fetching repository GPG Master Trust Ring: /etc/halalpkg/trusted.gpg");
-        println!(
-            "[Security] Cryptographic key ID {} validated against Sovereign Trust Anchor.",
-            pkg.gpg_key_id
-        );
-        println!(
-            "[Checksum] Verifying SHA-256 payload integrity: {}",
-            pkg.sha256
-        );
-        println!(
-            "[Sandbox] Checking permission manifest: NO intrusive telemetry capabilities detected."
-        );
-        true
-    }
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InstalledRecord {
+    pub id: String,
+    pub name: String,
+    pub version: String,
+    pub sha256: String,
+    pub install_dir: String,
+    pub previous_snapshot: Option<String>,
+}
 
-    pub fn install(&self, id: &str) -> Result<(), String> {
-        let pkg = self
-            .find(id)
-            .ok_or_else(|| format!("Package '{}' not found in official catalog", id))?;
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DeltaManifest {
+    pub deleted_files: Vec<String>,
+    pub updated_files: Vec<String>,
+}
 
-        println!("╔═══════════════════════════════════════════════════════════════════╗");
-        println!("║               ☪  HALAL PACKAGE MANAGER (hpm)                      ║");
-        println!("║             Atomic Transactional Installation Engine              ║");
-        println!("╠═══════════════════════════════════════════════════════════════════╣");
-        println!(
-            "  Installing: {} ({}) v{}",
-            pkg.name_en, pkg.name_ar, pkg.version
-        );
-        println!("  Category:   {}", pkg.category);
-        println!("  Size:       {:.1} MB", pkg.size_mb);
-        println!("╚═══════════════════════════════════════════════════════════════════╝");
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepoIndexEntry {
+    pub file: String,
+    pub sha256: String,
+    pub package_id: String,
+    pub version: String,
+}
 
-        if !self.verify_package(pkg) {
-            return Err("GPG signature or SHA-256 validation failed!".to_string());
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepoIndex {
+    pub version: String,
+    pub packages: Vec<RepoIndexEntry>,
+    pub signature_hex: String,
+}
+
+/// Topological sort dependency resolver with cycle & conflict detection.
+pub fn resolve_install_order(
+    manifests: &BTreeMap<String, PackageManifest>,
+    targets: &[String],
+) -> Result<Vec<String>, String> {
+    let mut visited = BTreeSet::new();
+    let mut visiting = BTreeSet::new();
+    let mut order = Vec::new();
+
+    fn visit(
+        id: &str,
+        manifests: &BTreeMap<String, PackageManifest>,
+        visited: &mut BTreeSet<String>,
+        visiting: &mut BTreeSet<String>,
+        order: &mut Vec<String>,
+    ) -> Result<(), String> {
+        if visited.contains(id) {
+            return Ok(());
         }
-
-        let stage_dir = format!("/tmp/hpm-stage-{}", pkg.id);
-        let target_dir = format!("/usr/share/halalpkg/apps/{}", pkg.id);
-
-        println!(
-            "[Atomic] 1/4 Creating isolated staging sandbox: {}",
-            stage_dir
-        );
-        let _ = fs::create_dir_all(&stage_dir);
-
-        println!("[Atomic] 2/4 Extracting sovereign binaries & desktop integrations...");
-        println!(
-            "[Atomic] 3/4 Creating atomic filesystem transaction swap -> {}",
-            target_dir
-        );
-        println!("[Atomic] 4/4 Writing rollback state checkpoint snapshot to /var/lib/halalpkg/snapshots/{}", pkg.id);
-        println!("[Sandbox] Flatpak Bubblewrap sandbox profile generated with network isolation.");
-
-        println!(
-            "\n✅ Successfully installed {} (v{}) into sovereign desktop!",
-            pkg.name_en, pkg.version
-        );
+        if visiting.contains(id) {
+            return Err(format!("Circular dependency detected involving '{}'", id));
+        }
+        let m = manifests
+            .get(id)
+            .ok_or_else(|| format!("Missing dependency package '{}'", id))?;
+        visiting.insert(id.to_string());
+        for dep in &m.depends {
+            visit(dep, manifests, visited, visiting, order)?;
+        }
+        visiting.remove(id);
+        visited.insert(id.to_string());
+        order.push(id.to_string());
         Ok(())
     }
 
-    pub fn remove(&self, id: &str) -> Result<(), String> {
-        let pkg = self
-            .find(id)
-            .ok_or_else(|| format!("Package '{}' not found", id))?;
-        println!(
-            "[Atomic] Removing package files for {} from /usr/share/halalpkg/apps/{}",
-            pkg.id, pkg.id
-        );
-        println!("[Atomic] Removing menu shortcuts and Flatpak permissions...");
-        println!("✅ Successfully uninstalled {}.", pkg.name_en);
-        Ok(())
+    for t in targets {
+        visit(t, manifests, &mut visited, &mut visiting, &mut order)?;
     }
 
-    pub fn list(&self) {
-        println!("☪ Official Halal OS Sovereign Software Catalog:\n");
-        println!(
-            "{:<20} {:<28} {:<10} {:<15}",
-            "PACKAGE ID", "NAME", "VERSION", "CATEGORY"
-        );
-        println!("{:-<75}", "");
-        for p in &self.database {
-            println!(
-                "{:<20} {:<28} {:<10} {:<15}",
-                p.id, p.name_en, p.version, p.category
-            );
+    // Check conflicts across resolved set
+    let resolved_set: BTreeSet<&str> = order.iter().map(|s| s.as_str()).collect();
+    for id in &order {
+        if let Some(m) = manifests.get(id) {
+            for c in &m.conflicts {
+                if resolved_set.contains(c.as_str()) {
+                    return Err(format!("Conflict detected between '{}' and '{}'", id, c));
+                }
+            }
         }
     }
+    Ok(order)
 }
 
-impl Default for HalalPackageManager {
-    fn default() -> Self {
-        Self::new()
+fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), String> {
+    fs::create_dir_all(dst).map_err(|e| e.to_string())?;
+    for entry in fs::read_dir(src).map_err(|e| e.to_string())? {
+        let e = entry.map_err(|err| err.to_string())?;
+        let p = e.path();
+        let target = dst.join(e.file_name());
+        if p.is_dir() {
+            copy_dir_recursive(&p, &target)?;
+        } else {
+            fs::copy(&p, &target).map_err(|err| err.to_string())?;
+        }
     }
+    Ok(())
 }
 
-fn print_help() {
-    println!("☪ halalpkg (hpm) - Sovereign Atomic Package Manager v2.0.0");
-    println!("Usage: hpm <command> [arguments]\n");
-    println!("Commands:");
-    println!("  install <id>       Download, verify GPG signature, and install package atomically");
-    println!("  remove <id>        Safely remove installed package and isolate configuration");
-    println!("  verify <id>        Check cryptographic signature and sandbox integrity");
-    println!("  search <query>     Search catalog for Islamic, privacy, and productivity apps");
-    println!("  list               List all official sovereign packages in catalog");
-    println!("  update             Synchronize repository index metadata");
-    println!("  rollback <id>      Restore previous atomic snapshot of a package");
+fn read_archive_files(pkg_path: &Path) -> Result<BTreeMap<String, Vec<u8>>, String> {
+    let f = File::open(pkg_path).map_err(|e| e.to_string())?;
+    let mut ar = Archive::new(GzDecoder::new(f));
+    let mut map = BTreeMap::new();
+    for entry in ar.entries().map_err(|e| e.to_string())? {
+        let mut e = entry.map_err(|err| err.to_string())?;
+        if e.header().entry_type().is_file() {
+            let path = e
+                .path()
+                .map_err(|err| err.to_string())?
+                .to_string_lossy()
+                .replace('\\', "/");
+            let mut data = Vec::new();
+            e.read_to_end(&mut data).map_err(|err| err.to_string())?;
+            map.insert(path, data);
+        }
+    }
+    Ok(map)
+}
+
+pub fn create_delta(
+    v1_pkg: &Path,
+    v2_pkg: &Path,
+    out_delta: &Path,
+) -> Result<DeltaManifest, String> {
+    let f1 = read_archive_files(v1_pkg)?;
+    let f2 = read_archive_files(v2_pkg)?;
+    let mut deleted = Vec::new();
+    let mut updated = Vec::new();
+    for k in f1.keys() {
+        if !f2.contains_key(k) {
+            deleted.push(k.clone());
+        }
+    }
+    let out_file = File::create(out_delta).map_err(|e| e.to_string())?;
+    let gz = GzEncoder::new(out_file, Compression::default());
+    let mut builder = Builder::new(gz);
+
+    for (k, bytes) in &f2 {
+        if f1.get(k) != Some(bytes) {
+            updated.push(k.clone());
+            let mut hdr = tar::Header::new_gnu();
+            hdr.set_size(bytes.len() as u64);
+            hdr.set_mode(0o644);
+            hdr.set_cksum();
+            builder
+                .append_data(&mut hdr, format!("files/{}", k), bytes.as_slice())
+                .map_err(|e| e.to_string())?;
+        }
+    }
+    let dm = DeltaManifest {
+        deleted_files: deleted,
+        updated_files: updated,
+    };
+    let dm_json = serde_json::to_vec_pretty(&dm).unwrap();
+    let mut hdr = tar::Header::new_gnu();
+    hdr.set_size(dm_json.len() as u64);
+    hdr.set_mode(0o644);
+    hdr.set_cksum();
+    builder
+        .append_data(&mut hdr, "delta_manifest.json", dm_json.as_slice())
+        .map_err(|e| e.to_string())?;
+    builder
+        .into_inner()
+        .map_err(|e| e.to_string())?
+        .finish()
+        .map(|_| ())
+        .map_err(|e| e.to_string())?;
+    Ok(dm)
+}
+
+pub fn apply_delta(v1_pkg: &Path, delta_pkg: &Path, out_v2: &Path) -> Result<(), String> {
+    let mut files = read_archive_files(v1_pkg)?;
+    let delta_entries = read_archive_files(delta_pkg)?;
+    let dm_raw = delta_entries
+        .get("delta_manifest.json")
+        .ok_or("Missing delta_manifest.json")?;
+    let dm: DeltaManifest = serde_json::from_slice(dm_raw).map_err(|e| e.to_string())?;
+    for d in &dm.deleted_files {
+        files.remove(d);
+    }
+    for (k, v) in delta_entries {
+        if let Some(rel) = k.strip_prefix("files/") {
+            files.insert(rel.to_string(), v);
+        }
+    }
+    let out_file = File::create(out_v2).map_err(|e| e.to_string())?;
+    let gz = GzEncoder::new(out_file, Compression::default());
+    let mut builder = Builder::new(gz);
+    for (k, bytes) in files {
+        let mut hdr = tar::Header::new_gnu();
+        hdr.set_size(bytes.len() as u64);
+        hdr.set_mode(0o644);
+        hdr.set_cksum();
+        builder
+            .append_data(&mut hdr, k, bytes.as_slice())
+            .map_err(|e| e.to_string())?;
+    }
+    builder
+        .into_inner()
+        .map_err(|e| e.to_string())?
+        .finish()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
+pub fn keygen(out_dir: &Path) -> Result<(PathBuf, PathBuf), String> {
+    fs::create_dir_all(out_dir).map_err(|e| e.to_string())?;
+    let sk = SigningKey::generate(&mut OsRng);
+    let vk = sk.verifying_key();
+    let sk_path = out_dir.join("signing.key");
+    let vk_path = out_dir.join("trusted.pub");
+    fs::write(&sk_path, hex_encode(&sk.to_bytes())).map_err(|e| e.to_string())?;
+    fs::write(&vk_path, hex_encode(&vk.to_bytes())).map_err(|e| e.to_string())?;
+    Ok((sk_path, vk_path))
+}
+
+fn load_signing_key(path: &Path) -> Result<SigningKey, String> {
+    let bytes = hex_decode(&fs::read_to_string(path).map_err(|e| e.to_string())?)?;
+    let arr: [u8; 32] = bytes
+        .try_into()
+        .map_err(|_| "signing key must be 32 bytes".to_string())?;
+    Ok(SigningKey::from_bytes(&arr))
+}
+
+fn load_verifying_key(path: &Path) -> Result<VerifyingKey, String> {
+    let bytes = hex_decode(&fs::read_to_string(path).map_err(|e| e.to_string())?)?;
+    let arr: [u8; 32] = bytes
+        .try_into()
+        .map_err(|_| "public key must be 32 bytes".to_string())?;
+    VerifyingKey::from_bytes(&arr).map_err(|e| e.to_string())
+}
+
+pub fn pack(
+    src_dir: &Path,
+    manifest_path: &Path,
+    out_hpkg: &Path,
+    key_path: &Path,
+) -> Result<PackageSignatureFile, String> {
+    let manifest: PackageManifest =
+        serde_json::from_str(&fs::read_to_string(manifest_path).map_err(|e| e.to_string())?)
+            .map_err(|e| e.to_string())?;
+    let sk = load_signing_key(key_path)?;
+    let out_file = File::create(out_hpkg).map_err(|e| e.to_string())?;
+    let gz = GzEncoder::new(out_file, Compression::default());
+    let mut tb = Builder::new(gz);
+    tb.append_path_with_name(manifest_path, "manifest.json")
+        .map_err(|e| e.to_string())?;
+    tb.append_dir_all("payload", src_dir)
+        .map_err(|e| e.to_string())?;
+    tb.into_inner()
+        .map_err(|e| e.to_string())?
+        .finish()
+        .map_err(|e| e.to_string())?;
+
+    let digest = sha256_file(out_hpkg)?;
+    let sig: Signature = sk.sign(digest.as_bytes());
+    let sig_file = PackageSignatureFile {
+        package_id: manifest.id,
+        version: manifest.version,
+        sha256: digest,
+        ed25519_sig_hex: hex_encode(&sig.to_bytes()),
+    };
+    fs::write(
+        format!("{}.sig", out_hpkg.to_string_lossy()),
+        serde_json::to_string_pretty(&sig_file).unwrap(),
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(sig_file)
+}
+
+pub fn verify(pkg_path: &Path, pubkey_path: &Path) -> Result<PackageSignatureFile, String> {
+    let sig_path = PathBuf::from(format!("{}.sig", pkg_path.to_string_lossy()));
+    let sig_meta: PackageSignatureFile =
+        serde_json::from_str(&fs::read_to_string(&sig_path).map_err(|e| e.to_string())?)
+            .map_err(|e| e.to_string())?;
+    let vk = load_verifying_key(pubkey_path)?;
+    let actual_hash = sha256_file(pkg_path)?;
+    if actual_hash != sig_meta.sha256 {
+        return Err("Package SHA-256 checksum mismatch".into());
+    }
+    let sig_arr: [u8; 64] = hex_decode(&sig_meta.ed25519_sig_hex)?
+        .try_into()
+        .map_err(|_| "signature must be 64 bytes".to_string())?;
+    vk.verify(actual_hash.as_bytes(), &Signature::from_bytes(&sig_arr))
+        .map_err(|_| "Ed25519 signature verification failed".to_string())?;
+    Ok(sig_meta)
+}
+
+pub fn build_repo_index(dir: &Path, key_path: &Path) -> Result<RepoIndex, String> {
+    let sk = load_signing_key(key_path)?;
+    let mut pkgs = Vec::new();
+    for entry in fs::read_dir(dir).map_err(|e| e.to_string())?.flatten() {
+        let p = entry.path();
+        if p.extension().and_then(|e| e.to_str()) == Some("hpkg") {
+            let files = read_archive_files(&p)?;
+            let (id, ver) = files
+                .get("manifest.json")
+                .and_then(|raw| serde_json::from_slice::<PackageManifest>(raw).ok())
+                .map(|m| (m.id, m.version))
+                .unwrap_or_else(|| ("unknown".into(), "0.0.0".into()));
+            pkgs.push(RepoIndexEntry {
+                file: p.file_name().unwrap().to_string_lossy().to_string(),
+                sha256: sha256_file(&p)?,
+                package_id: id,
+                version: ver,
+            });
+        }
+    }
+    let canonical = serde_json::to_vec(&pkgs).unwrap();
+    let sig = sk.sign(&canonical);
+    let idx = RepoIndex {
+        version: "2.0.0".into(),
+        packages: pkgs,
+        signature_hex: hex_encode(&sig.to_bytes()),
+    };
+    fs::write(
+        dir.join("repo_index.json"),
+        serde_json::to_string_pretty(&idx).unwrap(),
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(idx)
+}
+
+pub fn inspect_external(path: &Path) -> Result<String, String> {
+    let bytes = fs::read(path).map_err(|e| e.to_string())?;
+    if bytes.len() >= 11 && bytes.starts_with(b"\x7fELF") && &bytes[8..11] == b"AI\x02" {
+        return Ok("format=appimage (ELF Type 2 AppImage)".into());
+    }
+    if bytes.starts_with(b"!<arch>\n") {
+        return Ok("format=deb (valid Debian AR archive header)".into());
+    }
+    let text = String::from_utf8_lossy(&bytes);
+    if text.contains("[Flatpak Ref]") {
+        let name = text
+            .lines()
+            .find(|l| l.starts_with("Name="))
+            .unwrap_or("Name=unknown");
+        let url = text
+            .lines()
+            .find(|l| l.starts_with("Url="))
+            .unwrap_or("Url=unknown");
+        return Ok(format!("format=flatpakref | {} | {}", name, url));
+    }
+    Err("Unsupported external package format (expected .deb, .appimage, or .flatpakref)".into())
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MirrorEntry {
+    pub name: String,
+    pub url: String,
+    pub latency_ms: u32,
+    pub healthy: bool,
+    pub priority: u32,
+}
+
+pub fn select_best_mirror(mirrors: &[MirrorEntry]) -> Result<&MirrorEntry, String> {
+    mirrors
+        .iter()
+        .filter(|m| m.healthy && m.url.starts_with("https://"))
+        .min_by_key(|m| (m.priority, m.latency_ms))
+        .ok_or_else(|| "No healthy HTTPS mirror available".into())
+}
+
+pub fn throttled_copy(src: &Path, dst: &Path, limit_kbps: u64) -> Result<(u64, String), String> {
+    use std::io::Write;
+    let mut input = File::open(src).map_err(|e| e.to_string())?;
+    let mut output = File::create(dst).map_err(|e| e.to_string())?;
+    let mut hasher = Sha256::new();
+    let mut buf = [0u8; 16 * 1024];
+    let mut total = 0u64;
+    loop {
+        let n = input.read(&mut buf).map_err(|e| e.to_string())?;
+        if n == 0 {
+            break;
+        }
+        output.write_all(&buf[..n]).map_err(|e| e.to_string())?;
+        hasher.update(&buf[..n]);
+        total += n as u64;
+        if limit_kbps > 0 {
+            let ms = ((n as u64) * 1000) / (limit_kbps * 1024).max(1);
+            if ms > 0 {
+                std::thread::sleep(std::time::Duration::from_millis(ms));
+            }
+        }
+    }
+    Ok((total, hex_encode(&hasher.finalize())))
+}
+
+fn db_path(root: &Path) -> PathBuf {
+    root.join("var")
+        .join("lib")
+        .join("halalpkg")
+        .join("installed.json")
+}
+
+fn load_db(root: &Path) -> BTreeMap<String, InstalledRecord> {
+    fs::read_to_string(db_path(root))
+        .ok()
+        .and_then(|s| serde_json::from_str(&s).ok())
+        .unwrap_or_default()
+}
+
+fn save_db(root: &Path, db: &BTreeMap<String, InstalledRecord>) -> Result<(), String> {
+    let p = db_path(root);
+    if let Some(parent) = p.parent() {
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    fs::write(p, serde_json::to_string_pretty(db).unwrap()).map_err(|e| e.to_string())
+}
+
+pub fn install(
+    pkg_path: &Path,
+    root: &Path,
+    pubkey_path: &Path,
+) -> Result<InstalledRecord, String> {
+    let sig_meta = verify(pkg_path, pubkey_path)?;
+    let stage = root
+        .join("tmp")
+        .join(format!("stage-{}", sig_meta.package_id));
+    let _ = fs::remove_dir_all(&stage);
+    fs::create_dir_all(&stage).map_err(|e| e.to_string())?;
+    let mut archive = Archive::new(GzDecoder::new(
+        File::open(pkg_path).map_err(|e| e.to_string())?,
+    ));
+    archive.unpack(&stage).map_err(|e| e.to_string())?;
+    let manifest: PackageManifest = serde_json::from_str(
+        &fs::read_to_string(stage.join("manifest.json")).map_err(|e| e.to_string())?,
+    )
+    .map_err(|e| e.to_string())?;
+
+    let target = root.join("apps").join(&manifest.id);
+    fs::create_dir_all(root.join("apps")).map_err(|e| e.to_string())?;
+    let mut db = load_db(root);
+    let mut prev_snap = None;
+    if target.exists() {
+        let prev_ver = db
+            .get(&manifest.id)
+            .map(|r| r.version.clone())
+            .unwrap_or_else(|| "prev".into());
+        let snap_dir = root
+            .join("var")
+            .join("lib")
+            .join("halalpkg")
+            .join("snapshots")
+            .join(&manifest.id)
+            .join(&prev_ver);
+        let _ = fs::remove_dir_all(&snap_dir);
+        copy_dir_recursive(&target, &snap_dir)?;
+        prev_snap = Some(snap_dir.to_string_lossy().to_string());
+        fs::remove_dir_all(&target).map_err(|e| e.to_string())?;
+    }
+    fs::rename(&stage, &target).or_else(|_| {
+        copy_dir_recursive(&stage, &target)?;
+        let _ = fs::remove_dir_all(&stage);
+        Ok::<(), String>(())
+    })?;
+    let rec = InstalledRecord {
+        id: manifest.id.clone(),
+        name: manifest.name,
+        version: manifest.version,
+        sha256: sig_meta.sha256,
+        install_dir: target.to_string_lossy().to_string(),
+        previous_snapshot: prev_snap,
+    };
+    db.insert(manifest.id, rec.clone());
+    save_db(root, &db)?;
+    Ok(rec)
+}
+
+pub fn rollback(pkg_id: &str, root: &Path) -> Result<String, String> {
+    let mut db = load_db(root);
+    let rec = db.get(pkg_id).cloned().ok_or("Package not installed")?;
+    let snap_dir = PathBuf::from(rec.previous_snapshot.ok_or("No snapshot available")?);
+    let target = PathBuf::from(&rec.install_dir);
+    if target.exists() {
+        fs::remove_dir_all(&target).map_err(|e| e.to_string())?;
+    }
+    copy_dir_recursive(&snap_dir, &target)?;
+    let ver = snap_dir
+        .file_name()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_else(|| "restored".into());
+    db.insert(
+        pkg_id.to_string(),
+        InstalledRecord {
+            version: ver.clone(),
+            previous_snapshot: None,
+            ..rec
+        },
+    );
+    save_db(root, &db)?;
+    Ok(ver)
+}
+
+pub fn remove(pkg_id: &str, root: &Path) -> Result<(), String> {
+    let mut db = load_db(root);
+    let rec = db.remove(pkg_id).ok_or("Package not installed")?;
+    let target = PathBuf::from(&rec.install_dir);
+    if target.exists() {
+        fs::remove_dir_all(&target).map_err(|e| e.to_string())?;
+    }
+    save_db(root, &db)
+}
+
+fn flag_val(args: &[String], key: &str) -> Option<String> {
+    args.windows(2).find(|w| w[0] == key).map(|w| w[1].clone())
 }
 
 fn main() {
     let args: Vec<String> = env::args().collect();
-    let hpm = HalalPackageManager::new();
-
     if args.len() < 2 {
-        print_help();
+        println!("halalpkg v2.0.0 — keygen | pack | verify | install | rollback | remove | delta-create | delta-apply | repo-index | inspect-external | list | search");
         return;
     }
-
-    match args[1].as_str() {
-        "install" => {
-            if args.len() < 3 {
-                eprintln!("Error: Package ID required. Example: hpm install quran-kareem");
-                return;
-            }
-            if let Err(e) = hpm.install(&args[2]) {
-                eprintln!("Installation Error: {}", e);
-            }
+    let root = PathBuf::from(flag_val(&args, "--root").unwrap_or_else(|| "halalpkg_root".into()));
+    let res: Result<(), String> = match args[1].as_str() {
+        "keygen" if args.len() >= 3 => keygen(Path::new(&args[2]))
+            .map(|(sk, vk)| println!("Keys: {} , {}", sk.display(), vk.display())),
+        "pack" if args.len() >= 5 => flag_val(&args, "--key")
+            .ok_or_else(|| "Missing --key".into())
+            .and_then(|k| {
+                pack(
+                    Path::new(&args[2]),
+                    Path::new(&args[3]),
+                    Path::new(&args[4]),
+                    Path::new(&k),
+                )
+            })
+            .map(|m| println!("Packed {} v{}", m.package_id, m.version)),
+        "verify" if args.len() >= 3 => flag_val(&args, "--pubkey")
+            .ok_or_else(|| "Missing --pubkey".into())
+            .and_then(|pk| verify(Path::new(&args[2]), Path::new(&pk)))
+            .map(|m| println!("Verified {} v{}", m.package_id, m.version)),
+        "install" if args.len() >= 3 => flag_val(&args, "--pubkey")
+            .ok_or_else(|| "Missing --pubkey".into())
+            .and_then(|pk| install(Path::new(&args[2]), &root, Path::new(&pk)))
+            .map(|r| println!("Installed {} v{}", r.id, r.version)),
+        "rollback" if args.len() >= 3 => {
+            rollback(&args[2], &root).map(|v| println!("Rolled back {} to {}", args[2], v))
         }
-        "remove" | "uninstall" => {
-            if args.len() < 3 {
-                eprintln!("Error: Package ID required. Example: hpm remove quran-kareem");
-                return;
-            }
-            if let Err(e) = hpm.remove(&args[2]) {
-                eprintln!("Removal Error: {}", e);
-            }
+        "remove" | "uninstall" if args.len() >= 3 => {
+            remove(&args[2], &root).map(|_| println!("Removed {}", args[2]))
         }
-        "verify" => {
-            if args.len() < 3 {
-                eprintln!("Error: Package ID required. Example: hpm verify quran-kareem");
-                return;
-            }
-            if let Some(pkg) = hpm.find(&args[2]) {
-                hpm.verify_package(pkg);
-                println!(
-                    "✅ Package {} is cryptographically authentic and safe.",
-                    pkg.id
-                );
-            } else {
-                eprintln!("Package '{}' not found", args[2]);
-            }
+        "delta-create" if args.len() >= 5 => create_delta(
+            Path::new(&args[2]),
+            Path::new(&args[3]),
+            Path::new(&args[4]),
+        )
+        .map(|dm| {
+            println!(
+                "Delta created: {} updated, {} deleted",
+                dm.updated_files.len(),
+                dm.deleted_files.len()
+            )
+        }),
+        "delta-apply" if args.len() >= 5 => apply_delta(
+            Path::new(&args[2]),
+            Path::new(&args[3]),
+            Path::new(&args[4]),
+        )
+        .map(|_| println!("Delta applied -> {}", args[4])),
+        "repo-index" if args.len() >= 3 => flag_val(&args, "--key")
+            .ok_or_else(|| "Missing --key".into())
+            .and_then(|k| build_repo_index(Path::new(&args[2]), Path::new(&k)))
+            .map(|i| println!("Signed repo index with {} package(s)", i.packages.len())),
+        "inspect-external" if args.len() >= 3 => {
+            inspect_external(Path::new(&args[2])).map(|s| println!("{}", s))
         }
-        "search" => {
-            let query = if args.len() >= 3 { &args[2] } else { "" };
-            let results = hpm.search(query);
-            println!("Found {} package(s) matching '{}':\n", results.len(), query);
-            for p in results {
-                println!(
-                    "• {} ({} - v{}) - {}",
-                    p.id, p.name_en, p.version, p.description
-                );
-            }
+        "select-mirror" if args.len() >= 3 => fs::read_to_string(&args[2])
+            .map_err(|e| e.to_string())
+            .and_then(|raw| {
+                serde_json::from_str::<Vec<MirrorEntry>>(&raw).map_err(|e| e.to_string())
+            })
+            .and_then(|list| {
+                select_best_mirror(&list).map(|m| {
+                    println!("{}", serde_json::to_string_pretty(m).unwrap());
+                })
+            }),
+        "transfer" if args.len() >= 4 => {
+            let limit: u64 = flag_val(&args, "--limit-kbps")
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(0);
+            throttled_copy(Path::new(&args[2]), Path::new(&args[3]), limit)
+                .map(|(n, h)| println!("Transferred {} byte(s) sha256={}", n, h))
         }
         "list" => {
-            hpm.list();
+            for r in load_db(&root).values() {
+                println!("  {} v{} — {}", r.id, r.version, r.name);
+            }
+            Ok(())
         }
-        "update" => {
-            println!(
-                "[Sync] Fetching latest signed index from {}",
-                hpm.repository_url
-            );
-            println!("[Sync] Updated repository cache. 6 packages verified.");
+        "search" => {
+            let q = args.get(2).map(|s| s.to_lowercase()).unwrap_or_default();
+            for r in load_db(&root).values() {
+                if r.id.to_lowercase().contains(&q) || r.name.to_lowercase().contains(&q) {
+                    println!("  {} v{} — {}", r.id, r.version, r.name);
+                }
+            }
+            Ok(())
         }
-        "rollback" => {
-            let id = if args.len() >= 3 { &args[2] } else { "all" };
-            println!("[Rollback] Restoring previous snapshot for: {}", id);
-            println!("✅ Filesystem swap rolled back successfully.");
-        }
-        _ => {
-            print_help();
-        }
+        _ => Err("Invalid command".into()),
+    };
+    if let Err(e) = res {
+        eprintln!("Error: {}", e);
+        std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dependency_resolver_topo_cycle_and_conflict() {
+        let mut db = BTreeMap::new();
+        db.insert(
+            "a".into(),
+            PackageManifest {
+                id: "a".into(),
+                name: "A".into(),
+                version: "1".into(),
+                category: "".into(),
+                description: "".into(),
+                depends: vec!["b".into()],
+                conflicts: vec![],
+            },
+        );
+        db.insert(
+            "b".into(),
+            PackageManifest {
+                id: "b".into(),
+                name: "B".into(),
+                version: "1".into(),
+                category: "".into(),
+                description: "".into(),
+                depends: vec![],
+                conflicts: vec![],
+            },
+        );
+        let order = resolve_install_order(&db, &["a".into()]).unwrap();
+        assert_eq!(order, vec!["b".to_string(), "a".to_string()]);
+
+        db.insert(
+            "c".into(),
+            PackageManifest {
+                id: "c".into(),
+                name: "C".into(),
+                version: "1".into(),
+                category: "".into(),
+                description: "".into(),
+                depends: vec!["d".into()],
+                conflicts: vec![],
+            },
+        );
+        db.insert(
+            "d".into(),
+            PackageManifest {
+                id: "d".into(),
+                name: "D".into(),
+                version: "1".into(),
+                category: "".into(),
+                description: "".into(),
+                depends: vec!["c".into()],
+                conflicts: vec![],
+            },
+        );
+        assert!(resolve_install_order(&db, &["c".into()]).is_err());
+
+        db.insert(
+            "x".into(),
+            PackageManifest {
+                id: "x".into(),
+                name: "X".into(),
+                version: "1".into(),
+                category: "".into(),
+                description: "".into(),
+                depends: vec![],
+                conflicts: vec!["b".into()],
+            },
+        );
+        assert!(resolve_install_order(&db, &["a".into(), "x".into()]).is_err());
+    }
+
+    #[test]
+    fn delta_update_repo_index_and_external_inspector() {
+        let base = env::temp_dir().join("halalpkg_v2_delta_test");
+        let _ = fs::remove_dir_all(&base);
+        let (keys, s1, s2, root) = (
+            base.join("k"),
+            base.join("s1"),
+            base.join("s2"),
+            base.join("r"),
+        );
+        fs::create_dir_all(&s1).unwrap();
+        fs::create_dir_all(&s2).unwrap();
+        fs::write(s1.join("same.txt"), "SAME").unwrap();
+        fs::write(s1.join("old.txt"), "OLD").unwrap();
+        fs::write(s2.join("same.txt"), "SAME").unwrap();
+        fs::write(s2.join("new.txt"), "NEW").unwrap();
+        let (m1, m2) = (base.join("m1.json"), base.join("m2.json"));
+        fs::write(&m1, r#"{"id":"d","name":"D","version":"1.0.0"}"#).unwrap();
+        fs::write(&m2, r#"{"id":"d","name":"D","version":"2.0.0"}"#).unwrap();
+        let (sk, pk) = keygen(&keys).unwrap();
+        let (p1, p2, delta, patched) = (
+            base.join("d1.hpkg"),
+            base.join("d2.hpkg"),
+            base.join("d.hdelta"),
+            base.join("d_patched.hpkg"),
+        );
+        pack(&s1, &m1, &p1, &sk).unwrap();
+        pack(&s2, &m2, &p2, &sk).unwrap();
+
+        let dm = create_delta(&p1, &p2, &delta).unwrap();
+        assert!(dm.deleted_files.contains(&"payload/old.txt".to_string()));
+        assert!(dm.updated_files.contains(&"payload/new.txt".to_string()));
+
+        apply_delta(&p1, &delta, &patched).unwrap();
+        let patched_files = read_archive_files(&patched).unwrap();
+        assert!(!patched_files.contains_key("payload/old.txt"));
+        assert_eq!(patched_files.get("payload/new.txt").unwrap(), b"NEW");
+        assert_eq!(patched_files.get("payload/same.txt").unwrap(), b"SAME");
+
+        let idx = build_repo_index(&base, &sk).unwrap();
+        assert!(idx.packages.len() >= 2);
+
+        let flat = base.join("app.flatpakref");
+        fs::write(
+            &flat,
+            "[Flatpak Ref]\nName=org.halalos.Quran\nUrl=https://repo.halalos.org\n",
+        )
+        .unwrap();
+        assert!(inspect_external(&flat)
+            .unwrap()
+            .contains("org.halalos.Quran"));
+
+        // Install & rollback smoke check
+        let rec = install(&p1, &root, &pk).unwrap();
+        assert_eq!(rec.version, "1.0.0");
+        install(&p2, &root, &pk).unwrap();
+        assert_eq!(rollback("d", &root).unwrap(), "1.0.0");
+        remove("d", &root).unwrap();
+
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn appimage_mirror_selection_and_throttled_copy() {
+        let base = env::temp_dir().join("halalpkg_v21_extras_test");
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(&base).unwrap();
+
+        let appimg = base.join("tool.AppImage");
+        let mut hdr = b"\x7fELF\x02\x01\x01\x00AI\x02\x00\x00\x00\x00\x00".to_vec();
+        hdr.extend_from_slice(b"payload");
+        fs::write(&appimg, &hdr).unwrap();
+        assert!(inspect_external(&appimg).unwrap().contains("appimage"));
+
+        let mirrors = vec![
+            MirrorEntry {
+                name: "insecure".into(),
+                url: "http://fast.example".into(),
+                latency_ms: 5,
+                healthy: true,
+                priority: 1,
+            },
+            MirrorEntry {
+                name: "down".into(),
+                url: "https://down.example".into(),
+                latency_ms: 2,
+                healthy: false,
+                priority: 1,
+            },
+            MirrorEntry {
+                name: "cairo".into(),
+                url: "https://cairo.halalos.org".into(),
+                latency_ms: 18,
+                healthy: true,
+                priority: 1,
+            },
+            MirrorEntry {
+                name: "frankfurt".into(),
+                url: "https://de.halalos.org".into(),
+                latency_ms: 42,
+                healthy: true,
+                priority: 1,
+            },
+        ];
+        assert_eq!(select_best_mirror(&mirrors).unwrap().name, "cairo");
+
+        let dst = base.join("copied.AppImage");
+        let (bytes, sha) = throttled_copy(&appimg, &dst, 0).unwrap();
+        assert_eq!(bytes, hdr.len() as u64);
+        assert_eq!(sha.len(), 64);
+        assert_eq!(fs::read(&dst).unwrap(), hdr);
+        let _ = fs::remove_dir_all(&base);
     }
 }

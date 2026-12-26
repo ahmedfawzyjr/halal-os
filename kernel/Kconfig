@@ -1,0 +1,8 @@
+config SECURITY_HALAL
+	bool "Halal OS Telemetry & Privacy Shield LSM"
+	depends on SECURITY
+	default n
+	help
+	  Enables the Halal OS Linux Security Module providing an
+	  RCU-protected IPv4/IPv6 outbound telemetry blocklist and
+	  securityfs runtime control under /sys/kernel/security/halal_lsm/.

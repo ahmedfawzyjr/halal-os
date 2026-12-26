@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        module: [security, browser, display-manager, package-manager, filesystems]
+        module: [security, browser, display-manager, package-manager, filesystems, desktop/hdk, runtime]
     steps:
       - uses: actions/checkout@v4
 
@@ -51,6 +51,20 @@ jobs:
         working-directory: app-store
         run: govulncheck ./... || true
 
+      - name: Scan microservices/
+        working-directory: microservices
+        run: govulncheck ./... || true
+
+  halal-self-audit:
+    name: Halal OS Automated Security Self-Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run halal-security --self-audit
+        working-directory: security
+        run: cargo run -- --self-audit ..
+
   python-safety:
     name: Python Safety Check
     runs-on: ubuntu-latest
@@ -58,9 +72,9 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Setup Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Install safety
         run: pip install safety

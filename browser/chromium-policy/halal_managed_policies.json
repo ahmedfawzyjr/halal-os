@@ -1,0 +1,30 @@
+{
+  "Description": "Halal OS Managed Chromium Privacy, DoH & Faith-Safety Policy (/etc/chromium/policies/managed/halal_os.json)",
+  "HttpsOnlyMode": "force_enabled",
+  "DnsOverHttpsMode": "secure",
+  "DnsOverHttpsTemplates": "https://family.cloudflare-dns.com/dns-query",
+  "MetricsReportingEnabled": false,
+  "SafeBrowsingExtendedReportingEnabled": false,
+  "SpellCheckServiceEnabled": false,
+  "UrlKeyedAnonymizedDataCollectionEnabled": false,
+  "SyncDisabled": true,
+  "BrowserSignin": 0,
+  "DefaultGeolocationSetting": 2,
+  "DefaultNotificationsSetting": 2,
+  "ProxyMode": "fixed_servers",
+  "ProxyServer": "http=127.0.0.1:8888;https=127.0.0.1:8888",
+  "ProxyBypassList": "localhost;127.0.0.1;<-loopback>",
+  "URLBlocklist": [
+    "*://*.doubleclick.net/*",
+    "*://*.google-analytics.com/*",
+    "*://*.telemetry.microsoft.com/*",
+    "*://*.popads.net/*",
+    "*://*.taboola.com/*",
+    "*://*.outbrain.com/*"
+  ],
+  "HomepageLocation": "https://quran.com",
+  "RestoreOnStartup": 4,
+  "RestoreOnStartupURLs": [
+    "https://quran.com"
+  ]
+}

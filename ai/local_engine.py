@@ -2,397 +2,1001 @@
 # -*- coding: utf-8 -*-
 """
 ☪ Halal OS - Amina AI Local Inference Engine & System Controller
-Autonomous Offline Islamic NLU, Local LLM Bridge (Ollama/ONNX), and Sovereign System Controller.
+Autonomous Offline Islamic NLU, SQLite FTS5 RAG Index, Real Astronomical
+Prayer/Qibla/Hijri/Zakat Services, Local Content Moderation, and Ollama Bridge.
 Guarantees 100% Zero Cloud Telemetry and Pure Local Execution.
 
 Server Port: 8088
 Endpoints:
-  GET  /health              -> Health check & system diagnostics
-  GET  /api/v1/status       -> Detailed AI status, model telemetry, Khushu mode state
-  POST /api/v1/chat         -> Interactive Arabic/English NLU with action triggers
-  POST /api/v1/actions      -> Execute system-level security/Islamic actions
-  POST /api/v1/proxy/ollama -> Transparent bridge to local Ollama instance (11434)
+  GET  /health                -> Health check & system diagnostics
+  GET  /api/health            -> Alias for /health
+  GET  /api/v1/status         -> Detailed AI status, model telemetry, Khushu mode state
+  POST /api/v1/chat           -> Interactive Arabic/English NLU with real Islamic math & RAG
+  POST /api/v1/actions        -> Execute system-level Khushu/security actions
+  POST /api/v1/proxy/ollama   -> Transparent bridge to local Ollama instance (11434)
+  GET  /api/v1/prayer         -> Real astronomical prayer schedule (12 methods, Shafi/Hanafi)
+  GET  /api/v1/qibla          -> Spherical Qibla bearing & distance to Kaaba
+  GET  /api/v1/hijri          -> Gregorian-to-Hijri date & Ramadan countdown
+  POST /api/v1/zakat          -> Shariah-compliant Zakat calculator
+  GET  /api/v1/quran/search   -> Offline diacritic-insensitive Quran search (114 Surahs)
+  GET  /api/v1/hadith/search  -> Offline Hadith FTS5/normalized search
+  POST /api/v1/moderate       -> Local faith-safety & privacy content moderation
 """
 
 import json
-import time
-import sys
 import os
+import re
 import sqlite3
-import urllib.request
+import sys
+import time
 import urllib.error
-from http.server import HTTPServer, BaseHTTPRequestHandler
+import urllib.parse
+import urllib.request
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from typing import Dict, List, Optional, Tuple
 
-# Ensure stdout and stderr use UTF-8 regardless of platform
-if hasattr(sys.stdout, 'reconfigure'):
+# Ensure stdout/stderr handle UTF-8 cleanly on Windows
+if hasattr(sys.stdout, "reconfigure"):
     try:
-        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-        sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
         pass
 
-# Default configuration
-DEFAULT_PORT = 8088
-DEFAULT_MODEL = "phi3-mini-4bit (Local Sovereign Engine + RAG)"
-OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
-DB_PATH = os.path.join(os.path.dirname(__file__), "amina_knowledge.db")
+# Add repo root so `islamic/` package is importable from any cwd
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ISLAMIC_DIR = os.path.join(REPO_ROOT, "islamic")
+if ISLAMIC_DIR not in sys.path:
+    sys.path.insert(0, ISLAMIC_DIR)
 
-def safe_print(text):
+from prayer_calc import (  # noqa: E402
+    CALCULATION_METHODS,
+    WORLD_CITIES,
+    PrayerCalculationEngine,
+    calculate_zakat,
+    days_until_ramadan,
+    get_islamic_events,
+    gregorian_to_hijri,
+    resolve_city,
+)
+from quran_hadith import (  # noqa: E402
+    HADITH_CORPUS,
+    QURAN_SURAHS,
+    normalize_arabic,
+    search_hadith,
+    search_quran,
+)
+from services import QURAN_AJZAA, QadaTracker, export_prayer_ics, find_nearest_mosques  # noqa: E402
+
+_AI_DIR = os.path.dirname(os.path.abspath(__file__))
+if _AI_DIR not in sys.path:
+    sys.path.insert(0, _AI_DIR)
+
+from federated import run_federated_demo  # noqa: E402
+from image_guard import inspect_image  # noqa: E402
+
+LOCAL_MODEL_CATALOG = [
+    {"id": "qwen2.5-7b", "family": "Qwen", "params_b": 7.0, "license": "Apache-2.0", "languages": ["ar", "en", "ur", "id", "fr"], "task": "general-chat"},
+    {"id": "gemma-2-9b", "family": "Gemma", "params_b": 9.0, "license": "Gemma-Terms", "languages": ["en", "ar", "fr"], "task": "reasoning"},
+    {"id": "llama-3.2-3b", "family": "Llama", "params_b": 3.0, "license": "Llama-3.2", "languages": ["en", "fr", "id"], "task": "edge-assistant"},
+    {"id": "mistral-7b", "family": "Mistral", "params_b": 7.0, "license": "Apache-2.0", "languages": ["en", "fr"], "task": "coding"},
+    {"id": "whisper-small", "family": "Whisper", "params_b": 0.24, "license": "MIT", "languages": ["ar", "en", "ur", "id", "fr"], "task": "speech-to-text"},
+    {"id": "piper-ar-kareem", "family": "Piper", "params_b": 0.06, "license": "MIT", "languages": ["ar"], "task": "text-to-speech"},
+]
+
+QUANT_BITS = {
+    "FP16": 16.0,
+    "Q8_0": 8.5,
+    "Q6_K": 6.6,
+    "Q5_K_M": 5.7,
+    "Q4_K_M": 4.85,
+    "Q3_K_S": 3.4,
+}
+
+
+def estimate_quantization(params_billions: float, quant: str = "Q4_K_M", context_length: int = 4096) -> Dict[str, object]:
+    q = (quant or "Q4_K_M").upper()
+    if q not in QUANT_BITS:
+        raise ValueError(f"Unsupported quant '{q}'. Choose from {sorted(QUANT_BITS.keys())}")
+    bits = QUANT_BITS[q]
+    weights_gb = (params_billions * 1e9 * bits / 8.0) / (1024 ** 3)
+    kv_cache_gb = (context_length * 0.00012 * max(1.0, params_billions / 7.0))
+    total_gb = weights_gb + kv_cache_gb + 0.35
+    fp16_gb = (params_billions * 1e9 * 16.0 / 8.0) / (1024 ** 3)
+    return {
+        "params_billions": params_billions,
+        "quant": q,
+        "bits_per_weight": bits,
+        "weights_gb": round(weights_gb, 2),
+        "kv_cache_gb": round(kv_cache_gb, 2),
+        "estimated_ram_gb": round(total_gb, 2),
+        "compression_ratio": round(fp16_gb / max(0.001, weights_gb), 2),
+    }
+
+
+def code_assist_analyze(code: str, language: str = "python") -> Dict[str, object]:
+    """Offline static security & Halal OS convention analyzer for Rust/Go/Python/JS."""
+    issues = []
+    checks = [
+        (r"(?i)(api[_-]?key|secret|password)\s*[:=]\s*['\"][^'\"]{6,}['\"]", "HIGH", "Possible hardcoded secret/credential — load from env or keystore."),
+        (r"http://(?!127\.0\.0\.1|localhost)", "MEDIUM", "Cleartext HTTP URL detected — prefer HTTPS."),
+        (r"\beval\s*\(", "HIGH", "Dynamic eval() poses code-injection risk."),
+        (r"telemetry\.|google-analytics\.com", "HIGH", "Telemetry/analytics endpoint violates Halal OS zero-telemetry policy."),
+        (r"\.unwrap\s*\(", "LOW", "Rust .unwrap() can panic in production — consider Result propagation."),
+        (r"(?i)select\s+.*\+\s*", "HIGH", "Possible SQL string concatenation — use parameterized queries."),
+    ]
+    for pat, sev, msg in checks:
+        if re.search(pat, code or ""):
+            issues.append({"severity": sev, "pattern": pat, "suggestion": msg})
+    score = max(0, 100 - sum(30 if i["severity"] == "HIGH" else (15 if i["severity"] == "MEDIUM" else 5) for i in issues))
+    return {
+        "language": language,
+        "security_score": score,
+        "issue_count": len(issues),
+        "issues": issues,
+        "engine": "local-static-code-assistant",
+    }
+
+
+def generate_email_replies(subject: str, body: str, tone: str = "formal", lang: str = "en") -> Dict[str, object]:
+    """Generate 3 ready-to-send offline smart replies respecting Arabic/English etiquette."""
+    t = (tone or "formal").lower()
+    is_ar = (lang or "").lower().startswith("ar") or bool(re.search(r"[\u0600-\u06FF]", f"{subject} {body}"))
+    if is_ar:
+        replies = [
+            f"وعليكم السلام ورحمة الله وبركاته، شكراً لتواصلك بخصوص «{subject or 'رسالتك'}». تم استلامها وسأوافيك بالرد الكامل قريباً بإذن الله.",
+            f"أهلاً بك، سأراجع تفاصيل «{subject or 'الموضوع'}» وأعود إليك بعد وقت الصلاة إن شاء الله.",
+            f"جزاك الله خيراً على إرسال «{subject or 'التفاصيل'}». أعتذر عن التأخير وسأؤكد الموعد في أقرب فرصة.",
+        ]
+    else:
+        prefix = "Assalamu Alaikum," if t in ("islamic", "polite", "formal") else "Hello,"
+        replies = [
+            f"{prefix} Thank you for reaching out regarding '{subject or 'your message'}'. I have received it and will follow up shortly.",
+            f"{prefix} I appreciate the update on '{subject or 'this matter'}'. I will review and respond right after prayer time, inshaAllah.",
+            f"{prefix} Thank you for sharing '{subject or 'this'}'. Let us schedule a brief call to finalize the next steps.",
+        ]
+    return {"language": "ar" if is_ar else "en", "tone": t, "suggestions": replies, "engine": "local-email-assistant"}
+
+
+def analyze_document(text: str) -> Dict[str, object]:
+    raw = (text or "").strip()
+    words = re.findall(r"[\w\u0600-\u06FF]+", raw)
+    ar_chars = len(re.findall(r"[\u0600-\u06FF]", raw))
+    en_chars = len(re.findall(r"[A-Za-z]", raw))
+    lang = "mixed" if (ar_chars > 0 and en_chars > 0) else ("ar" if ar_chars > 0 else "en")
+    stop = {"the", "and", "for", "with", "that", "this", "from", "are", "was", "في", "من", "على", "الى", "عن", "مع", "هذا"}
+    freq: Dict[str, int] = {}
+    for w in words:
+        lw = normalize_arabic(w) if ar_chars else w.lower()
+        if len(lw) > 2 and lw not in stop:
+            freq[lw] = freq.get(lw, 0) + 1
+    top_kw = [k for k, _ in sorted(freq.items(), key=lambda x: -x[1])[:8]]
+    return {
+        "language": lang,
+        "word_count": len(words),
+        "char_count": len(raw),
+        "paragraph_count": len([p for p in raw.splitlines() if p.strip()]),
+        "top_keywords": top_kw,
+        "summary": summarize_text(raw, max_sentences=2),
+        "moderation": moderate_content(raw),
+    }
+
+
+_FIQH_REFERENCES = [
+    (["travel", "qasr", "سفر", "قصر"], "Shortening Four-Rak'ah Prayers While Traveling", "Classical majority positions permit shortening Dhuhr, Asr, and Isha from 4 to 2 rak'ahs when traveling past the juristic distance threshold (~80-89 km in contemporary estimates).", "Sahih Muslim 686; Classical Fiqh Manuals"),
+    (["zakat", "nisab", "زكاة", "نصاب"], "Zakat Obligation & Nisab", "Zakat is 2.5% annually on zakatable wealth held for one lunar year (Hawl) above Nisab (85g gold or 595g silver depending on scholarly choice).", "Sahih al-Bukhari 1395; Al-Mughni"),
+    (["riba", "interest", "loan", "ربا", "فائدة"], "Prohibition of Riba (Usury)", "Interest-bearing loans and predatory usury are strictly prohibited in Islamic jurisprudence; Shariah-compliant alternatives include Murabaha, Mudarabah, and Qard Hasan.", "Surah Al-Baqarah 2:275-279; Sahih Muslim 1598"),
+    (["fast", "ramadan", "sawm", "صوم", "صيام", "رمضان"], "Fasting in Ramadan", "Healthy adult Muslims fast from Fajr to Maghrib; travelers and the ill are permitted to break their fast and make up missed days later.", "Surah Al-Baqarah 2:184-185"),
+    (["privacy", "amanah", "spy", "خصوصية", "أمانة", "تجسس"], "Privacy & Trust (Amanah)", "Respecting personal privacy, avoiding unwarranted spying (tajassus), and protecting entrusted data align with foundational Quranic ethics.", "Surah Al-Hujurat 49:12; Surah An-Nisa 4:58"),
+]
+
+
+def fiqh_guidance(topic: str) -> Dict[str, object]:
+    q = normalize_arabic(topic or "") + " " + (topic or "").lower()
+    for keys, title, summary, ref in _FIQH_REFERENCES:
+        if any(k in q for k in keys):
+            return {
+                "topic": topic,
+                "matched": True,
+                "title": title,
+                "summary": summary,
+                "sources": ref,
+                "disclaimer": "Educational reference only — NOT a binding Fatwa. Consult a qualified local Mufti or scholar for personal rulings.",
+            }
+    return {
+        "topic": topic,
+        "matched": False,
+        "title": "General Fiqh Reference",
+        "summary": "No direct built-in topic matched. Search Quran/Hadith endpoints or consult a qualified Islamic scholar.",
+        "sources": "Halal OS Offline Corpus",
+        "disclaimer": "Educational reference only — NOT a binding Fatwa. Consult a qualified local Mufti or scholar for personal rulings.",
+    }
+
+_GLOSSARY_PATH = os.path.join(ISLAMIC_DIR, "glossary.json")
+
+
+def _load_glossary_map() -> Dict[str, str]:
+    terms: Dict[str, str] = {
+        "prayer": "الصلاة",
+        "fajr": "الفجر",
+        "dhuhr": "الظهر",
+        "asr": "العصر",
+        "maghrib": "المغرب",
+        "isha": "العشاء",
+        "qibla": "القبلة",
+        "zakat": "الزكاة",
+        "charity": "الصدقة",
+        "fasting": "الصيام",
+        "ramadan": "رمضان",
+        "quran": "القرآن",
+        "hadith": "الحديث",
+        "privacy": "الخصوصية",
+        "security": "الأمان",
+        "peace": "السلام",
+        "salam": "السلام عليكم",
+        "trust": "الأمانة",
+        "excellence": "الإتقان",
+        "mercy": "الرحمة",
+        "knowledge": "العلم",
+        "mosque": "المسجد",
+    }
+    try:
+        if os.path.isfile(_GLOSSARY_PATH):
+            with open(_GLOSSARY_PATH, encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                for k, v in data.items():
+                    if isinstance(v, str):
+                        terms[k.lower()] = v
+                    elif isinstance(v, dict) and "ar" in v:
+                        terms[k.lower()] = str(v["ar"])
+    except Exception:
+        pass
+    return terms
+
+
+def summarize_text(text: str, max_sentences: int = 3) -> Dict[str, object]:
+    """Pure-Python extractive TF-based summarizer supporting Arabic & English."""
+    raw = (text or "").strip()
+    if not raw:
+        return {"summary": "", "sentence_count": 0, "selected_count": 0}
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?؟۔])\s+|\n+", raw) if len(s.strip()) > 3]
+    if len(sentences) <= max_sentences:
+        return {"summary": " ".join(sentences), "sentence_count": len(sentences), "selected_count": len(sentences)}
+    stop = {"the", "a", "an", "and", "or", "in", "on", "of", "to", "is", "are", "for", "with", "في", "من", "على", "الى", "و", "ان", "عن"}
+    freq: Dict[str, int] = {}
+    for s in sentences:
+        for tok in re.findall(r"[\w\u0600-\u06FF]+", normalize_arabic(s)):
+            if len(tok) > 2 and tok not in stop:
+                freq[tok] = freq.get(tok, 0) + 1
+    scored = []
+    for idx, s in enumerate(sentences):
+        toks = re.findall(r"[\w\u0600-\u06FF]+", normalize_arabic(s))
+        score = sum(freq.get(t, 0) for t in toks) / max(1, len(toks))
+        scored.append((score, idx, s))
+    top = sorted(scored, key=lambda x: -x[0])[:max_sentences]
+    top_ordered = [s for _, _, s in sorted(top, key=lambda x: x[1])]
+    return {
+        "summary": " ".join(top_ordered),
+        "sentence_count": len(sentences),
+        "selected_count": len(top_ordered),
+        "engine": "local-extractive-summarizer",
+    }
+
+
+def translate_text(text: str, target_lang: str = "ar") -> Dict[str, object]:
+    """Offline bilingual Arabic<->English Islamic & technical glossary translator."""
+    en_to_ar = _load_glossary_map()
+    ar_to_en = {normalize_arabic(v): k for k, v in en_to_ar.items()}
+    target = (target_lang or "ar").strip().lower()
+    words = (text or "").split()
+    translated = []
+    matched = 0
+    for w in words:
+        clean = re.sub(r"[^\w\u0600-\u06FF]", "", w)
+        low = clean.lower()
+        norm = normalize_arabic(clean)
+        if target == "ar" and low in en_to_ar:
+            translated.append(en_to_ar[low])
+            matched += 1
+        elif target == "en" and norm in ar_to_en:
+            translated.append(ar_to_en[norm])
+            matched += 1
+        else:
+            translated.append(w)
+    return {
+        "source": text,
+        "target_lang": target,
+        "translated": " ".join(translated),
+        "matched_terms": matched,
+        "engine": "offline-glossary-translator",
+    }
+
+DEFAULT_PORT = 8088
+DEFAULT_HOST = "127.0.0.1"
+DEFAULT_MODEL = "sovereign-nlu-fts5 + ollama-bridge"
+OLLAMA_URL = os.environ.get("HALAL_OLLAMA_URL", "http://127.0.0.1:11434/api/generate")
+DB_PATH = os.environ.get("HALAL_AI_DB_PATH", os.path.join(os.path.dirname(__file__), "amina_knowledge.db"))
+
+
+def safe_print(text: str) -> None:
     try:
         print(text)
     except Exception:
         try:
-            print(text.encode('ascii', 'replace').decode('ascii'))
+            print(text.encode("ascii", "replace").decode("ascii"))
         except Exception:
             pass
 
-class AminaKnowledgeBase:
-    """Offline Islamic & Halal OS Knowledge Base with SQLite RAG Index"""
-    
-    QURAN_SURAS = {
-        "الفاتحة": {"id": 1, "verses": 7, "type": "مكية", "name_en": "Al-Fatiha"},
-        "البقرة": {"id": 2, "verses": 286, "type": "مدنية", "name_en": "Al-Baqarah"},
-        "آل عمران": {"id": 3, "verses": 200, "type": "مدنية", "name_en": "Aal-Imran"},
-        "الكهف": {"id": 18, "verses": 110, "type": "مكية", "name_en": "Al-Kahf"},
-        "يس": {"id": 36, "verses": 83, "type": "مكية", "name_en": "Ya-Sin"},
-        "الرحمن": {"id": 55, "verses": 78, "type": "مدنية", "name_en": "Ar-Rahman"},
-        "الملك": {"id": 67, "verses": 30, "type": "مكية", "name_en": "Al-Mulk"},
-        "الإخلاص": {"id": 112, "verses": 4, "type": "مكية", "name_en": "Al-Ikhlas"},
-        "الفلق": {"id": 113, "verses": 5, "type": "مكية", "name_en": "Al-Falaq"},
-        "الناس": {"id": 114, "verses": 6, "type": "مكية", "name_en": "An-Nas"}
+
+_MODERATION_RULES = [
+    ("Gambling/Maysir", [r"\bcasino\b", r"\bpoker\b", r"\bbetting\b", r"\bslots\b", r"قمار", r"مراهن", r"كازينو"]),
+    ("Pornography/Fahisha", [r"\bporn\b", r"\bxxx\b", r"\bnude\b", r"\bnsfw\b", r"إباحي", r"اباحي"]),
+    ("Usury/Riba", [r"\bpayday[- ]loan\b", r"\bbinary[- ]options\b", r"ربا", r"فائدة ربوية"]),
+    ("Intoxicants/Khamr", [r"\bonline[- ]liquor\b", r"\bvodka\b", r"\bwhiskey\b", r"خمر", r"كحوليات"]),
+    ("Privacy/Telemetry", [r"google-analytics\.com", r"doubleclick\.net", r"telemetry\.microsoft\.com", r"keylogger"]),
+]
+
+
+def moderate_content(text: str) -> Dict[str, object]:
+    """Local rule-based faith-safety and privacy content classifier."""
+    lower = (text or "").lower()
+    norm = normalize_arabic(text or "")
+    flags: List[Dict[str, str]] = []
+    for category, patterns in _MODERATION_RULES:
+        for pat in patterns:
+            if re.search(pat, lower) or re.search(pat, norm):
+                flags.append({"category": category, "pattern": pat})
+                break
+    allowed = len(flags) == 0
+    return {
+        "allowed": allowed,
+        "verdict": "SAFE_HALAL" if allowed else "FLAGGED",
+        "risk_score": min(100, len(flags) * 40),
+        "flags": flags,
+        "engine": "local-sovereign-moderator",
     }
+
+
+def _detect_city_from_prompt(query: str) -> Tuple[str, Dict[str, object]]:
+    q_low = query.lower()
+    q_norm = normalize_arabic(query)
+    for key, info in WORLD_CITIES.items():
+        city_en = key.replace("_", " ")
+        city_ar = normalize_arabic(str(info["name_ar"]))
+        if city_en in q_low or city_ar in q_norm:
+            return key, info
+    return "cairo", WORLD_CITIES["cairo"]
+
+
+def _extract_first_number(text: str) -> Optional[float]:
+    cleaned = text.replace(",", "")
+    m = re.search(r"(\d+(?:\.\d+)?)", cleaned)
+    if m:
+        try:
+            return float(m.group(1))
+        except ValueError:
+            return None
+    return None
+
+
+class AminaKnowledgeBase:
+    """Offline Islamic & Halal OS Knowledge Base with SQLite FTS5 RAG Index."""
 
     ZAKAT_NISAB = {
         "gold_grams": 85.0,
         "silver_grams": 595.0,
-        "rate": 0.025, # 2.5%
-        "rules": "تجب الزكاة في المال إذا بلغ النصاب (قيمة 85 جرام ذهب عيار 21 أو 595 جرام فضة) وحال عليه الحول الهجري كاملاً، وخلا من الدين المتعلق بالحاجة الأصلية."
+        "rate": 0.025,
+        "gold_price_usd": 75.0,
+        "silver_price_usd": 0.95,
+        "rules": "تجب الزكاة في المال إذا بلغ النصاب (85 جرام ذهب أو 595 جرام فضة) وحال عليه الحول الهجري كاملاً.",
     }
 
-    def __init__(self, db_path=DB_PATH):
+    QURAN_SURAS = {
+        s["name_ar"]: {
+            "id": s["id"],
+            "verses": s["verses"],
+            "type": s["type_ar"],
+            "name_en": s["name_en"],
+        }
+        for s in QURAN_SURAHS
+    }
+
+    def __init__(self, db_path: str = DB_PATH):
         self.db_path = db_path
+        self.fts_enabled = False
         self._init_db()
 
-    def _init_db(self):
-        """Initialize SQLite RAG table with authentic Islamic texts"""
+    def _init_db(self) -> None:
+        conn = sqlite3.connect(self.db_path)
         try:
-            conn = sqlite3.connect(self.db_path)
-            cursor = conn.cursor()
-            cursor.execute('''
+            cur = conn.cursor()
+            cur.execute(
+                """
                 CREATE TABLE IF NOT EXISTS knowledge_items (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     category TEXT,
                     title TEXT,
                     content TEXT,
                     source TEXT,
-                    keywords TEXT
+                    keywords TEXT,
+                    normalized_text TEXT
                 )
-            ''')
-            
-            # Check if seeded
-            cursor.execute("SELECT COUNT(*) FROM knowledge_items")
-            if cursor.fetchone()[0] == 0:
-                initial_data = [
-                    ("hadith", "النية والإخلاص", "إنما الأعمال بالنيات وإنما لكل امرئ ما نوى", "صحيح البخاري", "نية اعمال اخلاص طهارة"),
-                    ("hadith", "الرحمة بالألقين", "الراحمون يرحمهم الرحمن، ارحموا من في الأرض يرحمكم من في السماء", "سنن الترمذي", "رحمة عطف إحسان"),
-                    ("fiqh", "أحكام الصلاة والطهارة", "لا تقبل صلاة بغير طهور، ولا صدقة من غلول", "صحيح مسلم", "صلاة طهارة وضوء طهور"),
-                    ("fiqh", "الأمانة في العمل والتقنية", "إن الله يحب إذا عمل أحدكم عملاً أن يتقنه", "شعب الإيمان للبيهقي", "أمانة إتقان عمل تقنية حلال"),
-                    ("tafseer", "تفسير آية الكرسي", "الله لا إله إلا هو الحي القيوم - أعظم آية في كتاب الله تحفظ العبد وتورث السكينة", "تفسير ابن كثير", "كرسي آية توحيد سكينة حماية")
-                ]
-                cursor.executemany('''
-                    INSERT INTO knowledge_items (category, title, content, source, keywords)
-                    VALUES (?, ?, ?, ?, ?)
-                ''', initial_data)
+                """
+            )
+            # Migrate older table schema missing normalized_text
+            cols = {row[1] for row in cur.execute("PRAGMA table_info(knowledge_items)").fetchall()}
+            if "normalized_text" not in cols:
+                cur.execute("ALTER TABLE knowledge_items ADD COLUMN normalized_text TEXT")
+
+            try:
+                cur.execute(
+                    """
+                    CREATE VIRTUAL TABLE IF NOT EXISTS knowledge_fts
+                    USING fts5(title, content, source, keywords, normalized_text, category, content='knowledge_items', content_rowid='id')
+                    """
+                )
+                self.fts_enabled = True
+            except sqlite3.OperationalError:
+                self.fts_enabled = False
+
+            count = cur.execute("SELECT COUNT(*) FROM knowledge_items").fetchone()[0]
+            if count < 35:
+                cur.execute("DELETE FROM knowledge_items")
+                rows = []
+                for h in HADITH_CORPUS:
+                    kw = " ".join(h["tags"])
+                    norm = normalize_arabic(f"{h['title']} {h['ar']} {h['book_ar']} {kw}") + f" {h['en'].lower()} {h['book'].lower()}"
+                    rows.append(("hadith", str(h["title"]), f"{h['ar']} — {h['en']}", f"{h['book_ar']} ({h['book']} {h['ref']})", kw, norm))
+
+                for s in QURAN_SURAHS:
+                    title = f"سورة {s['name_ar']} ({s['name_en']})"
+                    content = f"سورة رقم {s['id']}، {s['meaning_en']}، عدد آياتها {s['verses']} آية، {s['type_ar']} ({s['type']})."
+                    kw = f"quran سورة {s['name_ar']} {s['name_en']} {s['meaning_en']}"
+                    norm = normalize_arabic(f"{title} {content} {kw}")
+                    rows.append(("quran_surah", title, content, f"المصحف الشريف - سورة {s['id']}", kw, norm))
+
+                # Halal OS core docs items
+                rows.append((
+                    "system",
+                    "Halal OS Privacy & Zero Telemetry",
+                    "Halal OS blocks outbound telemetry using Amanah Security, Safa filtering proxy, and strictly local Amina AI inference.",
+                    "Halal OS Core Docs",
+                    "privacy telemetry security amanah خصوصية أمان",
+                    normalize_arabic("privacy telemetry security amanah خصوصية أمان حماية"),
+                ))
+
+                cur.executemany(
+                    """
+                    INSERT INTO knowledge_items (category, title, content, source, keywords, normalized_text)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    rows,
+                )
+                if self.fts_enabled:
+                    cur.execute("INSERT INTO knowledge_fts(knowledge_fts) VALUES('rebuild')")
                 conn.commit()
-            conn.close()
         except Exception as e:
             safe_print(f"⚠️ [Amina RAG DB Init Warning]: {e}")
-
-    def rag_search(self, query):
-        """Retrieve relevant Islamic knowledge items via RAG keyword & score match"""
-        results = []
-        try:
-            conn = sqlite3.connect(self.db_path)
-            cursor = conn.cursor()
-            words = [w.strip() for w in query.split() if len(w.strip()) > 2]
-            if not words:
-                words = [query]
-            
-            like_clauses = " OR ".join(["content LIKE ? OR keywords LIKE ? OR title LIKE ?" for _ in words])
-            params = []
-            for w in words:
-                pattern = f"%{w}%"
-                params.extend([pattern, pattern, pattern])
-
-            sql = f"SELECT category, title, content, source FROM knowledge_items WHERE {like_clauses} LIMIT 3"
-            cursor.execute(sql, params)
-            for row in cursor.fetchall():
-                results.append({
-                    "category": row[0],
-                    "title": row[1],
-                    "content": row[2],
-                    "source": row[3]
-                })
+        finally:
             conn.close()
+
+    def rag_search(self, query: str, limit: int = 3) -> List[Dict[str, str]]:
+        """Retrieve relevant Islamic knowledge via FTS5 + normalized Arabic matching."""
+        q_norm = normalize_arabic(query)
+        if not q_norm:
+            return []
+        tokens = [re.sub(r"[^\w\u0600-\u06FF]", "", t) for t in q_norm.split()]
+        tokens = [t for t in tokens if len(t) >= 2]
+        if not tokens:
+            return []
+
+        results: List[Dict[str, str]] = []
+        conn = sqlite3.connect(self.db_path)
+        try:
+            cur = conn.cursor()
+            if self.fts_enabled:
+                fts_query = " OR ".join(f'"{t}"*' for t in tokens[:6])
+                try:
+                    cur.execute(
+                        """
+                        SELECT category, title, content, source
+                        FROM knowledge_fts
+                        WHERE knowledge_fts MATCH ?
+                        ORDER BY rank
+                        LIMIT ?
+                        """,
+                        (fts_query, limit),
+                    )
+                    for row in cur.fetchall():
+                        results.append({"category": row[0], "title": row[1], "content": row[2], "source": row[3]})
+                except sqlite3.OperationalError:
+                    pass
+
+            if not results:
+                like_clauses = " OR ".join(["normalized_text LIKE ?" for _ in tokens[:6]])
+                params = [f"%{t}%" for t in tokens[:6]] + [limit]
+                cur.execute(
+                    f"SELECT category, title, content, source FROM knowledge_items WHERE {like_clauses} LIMIT ?",
+                    params,
+                )
+                for row in cur.fetchall():
+                    results.append({"category": row[0], "title": row[1], "content": row[2], "source": row[3]})
         except Exception as e:
             safe_print(f"⚠️ [Amina RAG Search Error]: {e}")
+        finally:
+            conn.close()
         return results
 
 
 class AminaLocalEngine:
-    def __init__(self, model_name=DEFAULT_MODEL):
+    def __init__(self, model_name: str = DEFAULT_MODEL, db_path: Optional[str] = None):
         self.model_name = model_name
         self.boot_time = time.time()
+        self.knowledge = AminaKnowledgeBase(db_path=db_path or DB_PATH)
         self.system_status = {
             "khushu_mode": False,
-            "privacy_score": 100,
-            "firewall_active": True,
-            "sandbox_isolated": True,
             "active_model": self.model_name,
-            "cloud_telemetry": "ZERO_LEAKAGE",
-            "memory_usage_mb": 42.5,
-            "total_queries_processed": 0
+            "ollama_url": OLLAMA_URL,
+            "fts5_enabled": self.knowledge.fts_enabled,
+            "total_surahs_indexed": len(QURAN_SURAHS),
+            "total_hadiths_indexed": len(HADITH_CORPUS),
+            "cloud_telemetry": "LOCAL_ONLY_NO_CLOUD",
+            "total_queries_processed": 0,
         }
-        self.knowledge = AminaKnowledgeBase()
-        safe_print(f"☪ [Amina AI Engine] Booting offline sovereign model: {self.model_name}")
-        safe_print("☪ [Amina AI Engine] Zero-Cloud Privacy Guarantee: ACTIVE (100% Offline)")
+        safe_print(f"☪ [Amina AI Engine] Booted offline engine: {self.model_name} (FTS5={self.knowledge.fts_enabled})")
 
-    def query_ollama(self, prompt, model="phi3"):
-        """Attempt to query local Ollama instance if active"""
+    def query_ollama(self, prompt: str, model: str = "phi3") -> Optional[str]:
+        """Attempt to query a local Ollama instance if running on loopback."""
         try:
             payload = json.dumps({
                 "model": model,
-                "prompt": f"System: You are Amina (أمينة), the sovereign Islamic AI assistant in Halal OS. You answer with wisdom, privacy respect, and Islamic ethics in Arabic and English.\nUser: {prompt}\nAmina:",
-                "stream": False
-            }).encode('utf-8')
-            req = urllib.request.Request(OLLAMA_URL, data=payload, headers={'Content-Type': 'application/json'})
+                "prompt": (
+                    "System: You are Amina (أمينة), the offline Islamic AI assistant in Halal OS. "
+                    "Answer concisely with respect, privacy awareness, and Islamic ethics.\n"
+                    f"User: {prompt}\nAmina:"
+                ),
+                "stream": False,
+            }).encode("utf-8")
+            req = urllib.request.Request(OLLAMA_URL, data=payload, headers={"Content-Type": "application/json"})
             with urllib.request.urlopen(req, timeout=3.0) as resp:
                 if resp.status == 200:
-                    data = json.loads(resp.read().decode('utf-8'))
-                    return data.get("response", "").strip()
+                    data = json.loads(resp.read().decode("utf-8"))
+                    return str(data.get("response", "")).strip() or None
         except Exception:
             return None
+        return None
 
-    def execute_command(self, query):
-        """Execute NLU & System-Level Command on Halal OS with prioritized intent parsing"""
+    def execute_command(self, query: str) -> Dict[str, object]:
+        """Execute NLU & real astronomical / Islamic corpus / Zakat / Khushu commands."""
         self.system_status["total_queries_processed"] += 1
-        query_strip = query.strip()
+        query_strip = (query or "").strip()
         query_lower = query_strip.lower()
+        query_norm = normalize_arabic(query_strip)
 
-        # 1. Specific Qibla queries
-        if any(k in query_lower for k in ["قبلة", "qibla", "اتجاه الكعبة", "اتجاه القبلة"]):
+        # 1. Qibla queries -> REAL spherical trigonometry calculation
+        if any(k in query_norm or k in query_lower for k in ["قبل", "qibla", "كعب"]):
+            city_key, city = _detect_city_from_prompt(query_strip)
+            calc = PrayerCalculationEngine(city["lat"], city["lon"], city["tz"], method=str(city["method"]), quiet=True)
+            bearing = round(calc.get_qibla_direction(), 2)
+            dist = round(calc.get_qibla_distance_km(), 1)
             return {
-                "response": "محدد القبلة الرقمي (Qibla Compass): تم حساب اتجاه القبلة بدقة هندسية باتجاه الكعبة المشرفة بمكة المكرمة (21.4225° N, 39.8262° E). جاري فتح بوصلة القبلة التفاعلية.",
+                "response": (
+                    f"اتجاه القبلة لمدينة {city['name_ar']} ({city['name']}): "
+                    f"{bearing}° من الشمال الحقيقي، والمسافة إلى الكعبة المشرفة {dist} كم."
+                ),
                 "action": "OPEN_QIBLA_COMPASS",
-                "confidence": 0.99
+                "data": {"city": city_key, "qibla_bearing_deg": bearing, "kaaba_distance_km": dist},
+                "confidence": 0.99,
             }
 
-        # 2. Prayer times inquiry (when not explicitly requesting Khushu mode toggle)
-        elif any(k in query_lower for k in ["مواقيت", "موعد الصلاة", "ميعاد الصلاة", "prayer times", "وقت الفجر", "وقت الظهر", "وقت العصر", "وقت المغرب", "وقت العشاء"]):
+        # 2. Prayer times -> REAL astronomical calculation + next prayer countdown
+        if any(k in query_lower or k in query_norm for k in [
+            "مواقيت", "موعد الصلا", "ميعاد الصلا", "prayer time", "اذان", "adhan",
+            "وقت الفجر", "وقت الظهر", "وقت العصر", "وقت المغرب", "وقت العشا",
+        ]):
+            city_key, city = _detect_city_from_prompt(query_strip)
+            calc = PrayerCalculationEngine(city["lat"], city["lon"], city["tz"], method=str(city["method"]), quiet=True)
+            now = datetime.now()
+            schedule = calc.get_prayer_times(now)
+            nxt = calc.get_next_prayer(now)
             return {
-                "response": "مواقيت الصلاة الدقيقة: يتم الحساب وفق المعايير الفلكية المعتمدة (أم القرى / الهيئة المصرية / رابطة العالم الإسلامي / ISNA / كراتشي). يمكنك استعراض مواقيت الصلوات الخمس والشروق في شريط النظام ونافذة الصلاة.",
+                "response": (
+                    f"مواقيت الصلاة لـ {city['name_ar']} ({now.strftime('%Y-%m-%d')} - {calc.method}):\n"
+                    f"• الفجر: {schedule['Fajr']} | الشروق: {schedule['Shuruq']} | الظهر: {schedule['Dhuhr']}\n"
+                    f"• العصر: {schedule['Asr']} | المغرب: {schedule['Maghrib']} | العشاء: {schedule['Isha']}\n"
+                    f"الصلاة القادمة: {nxt['name']} الساعة {nxt['time']} (متبقي {nxt['formatted_remaining']})."
+                ),
                 "action": "SHOW_PRAYER_TIMES",
-                "confidence": 0.98
+                "data": {"city": city_key, "method": calc.method, "prayers": schedule, "next_prayer": nxt},
+                "confidence": 0.98,
             }
 
-        # 3. Khushu / Prayer Focus Mode
-        elif any(k in query_lower for k in ["khushu", "خشوع", "وضع الخشوع", "focus mode", "تفعيل الصلاة", "بدء الصلاة"]):
-            if any(k in query_lower for k in ["إلغاء", "إيقاف", "تعطيل", "disable", "stop", "off"]):
+        # 3. Khushu / Focus Mode
+        if any(k in query_lower or k in query_norm for k in ["khushu", "خشوع", "focus mode", "تفعيل الصلا"]):
+            if any(k in query_lower or k in query_norm for k in ["الغاء", "ايقاف", "تعطيل", "disable", "stop", "off"]):
                 self.system_status["khushu_mode"] = False
                 return {
-                    "response": "تم إيقاف وضع الخشوع. عادت التطبيقات والإشعارات للعمل بالنمط الطبيعي.",
+                    "response": "تم إيقاف وضع الخشوع. عادت الإشعارات إلى وضعها الطبيعي.",
                     "action": "DISABLE_KHUSHU_MODE",
                     "status": self.system_status,
-                    "confidence": 0.99
+                    "confidence": 0.99,
                 }
-            else:
-                self.system_status["khushu_mode"] = True
-                return {
-                    "response": "تم تفعيل وضع الخشوع بنجاح (Khushu Mode). تم كتم جميع الإشعارات المشتتة، تعليق العمليات الخلفية غير الضرورية، وإبراز مواقيت الصلاة وأذكار ما بعد الصلاة.",
-                    "action": "ENABLE_KHUSHU_MODE",
-                    "status": self.system_status,
-                    "confidence": 0.99
-                }
-
-        # 4. Zakat Calculation & Wealth Purification
-        elif any(k in query_lower for k in ["zakat", "زكاة", "نصاب", "nisab", "حساب الزكاة"]):
+            self.system_status["khushu_mode"] = True
             return {
-                "response": f"حاسبة الزكاة الشرعية (Amanah Zakat):\n• نصاب الذهب: {self.knowledge.ZAKAT_NISAB['gold_grams']} جراماً عيار 21/24.\n• نصاب الفضة: {self.knowledge.ZAKAT_NISAB['silver_grams']} جراماً.\n• المقدار الواجب: 2.5% (ربع العشر) عن كل مال بلغ النصاب ومر عليه حول قمري كامل.\n\nيمكنك فتح تطبيق الزكاة لإجراء الحساب التلقائي لمدخراتك وأسهمك وتجارتك.",
+                "response": "تم تفعيل وضع الخشوع بنجاح (Khushu Mode). تم كتم الإشعارات المشتتة داخل الجلسة المحلية.",
+                "action": "ENABLE_KHUSHU_MODE",
+                "status": self.system_status,
+                "confidence": 0.99,
+            }
+
+        # 4. Zakat calculation -> REAL numeric computation when amount is provided
+        if any(k in query_lower or k in query_norm for k in ["zakat", "زكا", "نصاب", "nisab"]):
+            amount = _extract_first_number(query_strip)
+            if amount is not None and amount > 0:
+                calc_res = calculate_zakat(cash=amount, standard="silver" if ("فض" in query_norm or "silver" in query_lower) else "gold")
+                status_ar = f"واجبة بمقدار {calc_res['zakat_due']} {calc_res['currency']}" if calc_res["is_eligible"] else "غير واجبة (أقل من النصاب)"
+                return {
+                    "response": (
+                        f"حساب الزكاة لمبلغ {amount:.2f} {calc_res['currency']} (معيار {calc_res['standard']}):\n"
+                        f"• النصاب الحالي: {calc_res['nisab']} {calc_res['currency']}\n"
+                        f"• الحالة: {status_ar}"
+                    ),
+                    "action": "OPEN_ZAKAT_CALCULATOR",
+                    "data": calc_res,
+                    "confidence": 0.98,
+                }
+            return {
+                "response": (
+                    f"حاسبة الزكاة الشرعية:\n• نصاب الذهب: {self.knowledge.ZAKAT_NISAB['gold_grams']} جم "
+                    f"(≈ {85 * self.knowledge.ZAKAT_NISAB['gold_price_usd']:.2f} USD)\n"
+                    f"• نصاب الفضة: {self.knowledge.ZAKAT_NISAB['silver_grams']} جم "
+                    f"(≈ {595 * self.knowledge.ZAKAT_NISAB['silver_price_usd']:.2f} USD)\n"
+                    f"• النسبة: 2.5% عند بلوغ النصاب ومرور حول هجري كامل."
+                ),
                 "action": "OPEN_ZAKAT_CALCULATOR",
                 "data": self.knowledge.ZAKAT_NISAB,
-                "confidence": 0.98
+                "confidence": 0.97,
             }
 
-        # 5. Security, Firewall & Privacy Audit
-        elif any(k in query_lower for k in ["security", "أمان", "خصوصية", "فحص", "firewall", "حماية", "privacy", "amanah"]):
+        # 5. Security & diagnostics (honest reporting)
+        if any(k in query_lower or k in query_norm for k in ["security", "امان", "خصوصي", "firewall", "حماي", "privacy", "amanah"]):
             return {
-                "response": "تقرير أمانة للحماية (Amanah Security Diagnostics):\n🛡️ درجة الأمان: 100% (حصين)\n🔒 جدار حماية حلال (Halal Firewall): نشط ويعترض كافة نطاقات التتبع والمحتوى المحظور.\n⚙️ نواة LSM Halal: تعزل كافة التطبيقات في بيئات رملية صارمة (Strict Sandbox).\n🚫 تسريب البيانات السحابية: 0 بايت (Zero Cloud Leakage Guarantee).",
+                "response": (
+                    "تقرير خدمة أمينة المحلي:\n"
+                    "• معالجة الذكاء الاصطناعي: محلية (لا توجد مكالمات سحابية خارجية).\n"
+                    "• فهرس المعرفة SQLite FTS5: " + ("نشط" if self.knowledge.fts_enabled else "وضع التطابق البديل") + "\n"
+                    "• ملاحظة: لفحص الملفات أو قواعد الجدار الناري الفعلية استخدم halal-security أو security/yara_scanner.py."
+                ),
                 "action": "RUN_SECURITY_DIAGNOSTICS",
                 "status": self.system_status,
-                "confidence": 0.99
+                "confidence": 0.95,
             }
 
-        # 6. Quran Surah & Recitation
-        elif any(k in query_lower for k in ["quran", "قرآن", "سورة", "تلاوة", "مصحف", "surah", "recit"]):
-            found_surah = None
-            for sname, sdata in self.knowledge.QURAN_SURAS.items():
-                if sname in query_strip or sdata["name_en"].lower() in query_lower:
-                    found_surah = (sname, sdata)
-                    break
-            
-            if found_surah:
-                name, data = found_surah
+        # 6. Quran Surah lookup (all 114 surahs)
+        if any(k in query_lower or k in query_norm for k in ["quran", "قران", "سور", "تلاو", "مصحف", "surah"]):
+            cleaned = re.sub(r"(اقرا|اقرأ|سورة|سوره|قران|قرآن|مصحف|surah|quran|read)", " ", query_norm).strip()
+            hits = search_quran(cleaned, limit=3) if cleaned else []
+            if hits:
+                s = hits[0]
                 return {
-                    "response": f"سورة {name} ({data['name_en']}) - رقم السورة: {data['id']}، عدد آياتها: {data['verses']} آية، نزولها: {data['type']}. جاري فتح المصحف الشريف وتشغيل التلاوة العطرة...",
+                    "response": (
+                        f"سورة {s['name_ar']} ({s['name_en']} - {s['meaning_en']}) | رقم {s['id']} | "
+                        f"عدد الآيات: {s['verses']} | {s['type_ar']}."
+                    ),
                     "action": "RECITATION_START",
-                    "surah_id": data["id"],
-                    "surah_name": name,
-                    "confidence": 0.97
+                    "surah_id": s["id"],
+                    "surah_name": s["name_ar"],
+                    "data": s,
+                    "confidence": 0.97,
                 }
-            else:
-                return {
-                    "response": "المصحف الشريف مفتوح وجاهز. يمكنك تلاوة السور الكريمة، الاستماع لتلاوات أشهر القراء، والاطلاع على التفسير الميسر بدون إنترنت.",
-                    "action": "OPEN_QURAN_APP",
-                    "confidence": 0.95
-                }
-
-        # 7. Hijri Calendar
-        elif any(k in query_lower for k in ["hijri", "هجري", "تقويم", "calendar", "تاريخ"]):
             return {
-                "response": "التقويم الهجري السيادي: متزامن مع تقويم أم القرى والرؤية الشرعية للهلال، مع التنبيه للمناسبات والأيام البيض وصيام الإثنين والخميس والأشهر الحرم.",
+                "response": "المصحف الشريف مفهرس بالكامل (114 سورة). اذكر اسم السورة أو رقمها للبحث السريع.",
+                "action": "OPEN_QURAN_APP",
+                "confidence": 0.94,
+            }
+
+        # 7. Hijri Calendar -> REAL conversion & Ramadan countdown
+        if any(k in query_lower or k in query_norm for k in ["hijri", "هجري", "تقويم", "calendar", "تاريخ", "رمضان", "ramadan"]):
+            now = datetime.now()
+            hijri = gregorian_to_hijri(now.year, now.month, now.day)
+            ramadan = days_until_ramadan(now.date())
+            ram_msg = (
+                f"نحن الآن في اليوم {ramadan['ramadan_day']} من رمضان."
+                if ramadan["in_ramadan"]
+                else f"المتبقي على رمضان {ramadan['hijri_year']} هـ حوالي {ramadan['days_remaining']} يوماً."
+            )
+            return {
+                "response": f"التاريخ الهجري اليوم: {hijri['formatted_ar']} ({hijri['formatted_en']}). {ram_msg}",
                 "action": "OPEN_HIJRI_CALENDAR",
-                "confidence": 0.97
+                "data": {"hijri": hijri, "ramadan": ramadan},
+                "confidence": 0.98,
             }
 
-        # 8. System Cleanup & Optimization
-        elif any(k in query_lower for k in ["تنظيف", "تسريع", "ذاكرة", "clean", "memory", "ram", "optimize"]):
-            return {
-                "response": "تم تنظيف ذاكرة التخزين المؤقت وتحرير موارد المعالج بنجاح. النظام يعمل بكفاءة 100% مع الحفاظ على سرية الجلسة.",
-                "action": "SYSTEM_CLEANUP",
-                "status": self.system_status,
-                "confidence": 0.95
-            }
-
-        # 9. Offline SQLite RAG Knowledge Retrieval (Hadith, Fiqh, Tafseer)
-        rag_hits = self.knowledge.rag_search(query_strip)
+        # 8. Local FTS5 / RAG search
+        rag_hits = self.knowledge.rag_search(query_strip, limit=3)
         if rag_hits:
             hit = rag_hits[0]
             return {
-                "response": f"المعرفة الشرعية السيادية (المصدر: {hit['source']} - {hit['title']}):\n«{hit['content']}»\n\nنصيحة أمينة: تم جلب المعرفة أوفلاين 100% بدون أي تسريب للبيانات أو اتصال سحابي.",
+                "response": f"[{hit['source']} — {hit['title']}]\n{hit['content']}",
                 "action": "RAG_KNOWLEDGE_RETRIEVAL",
                 "source": hit["source"],
                 "title": hit["title"],
-                "confidence": 0.96
+                "results": rag_hits,
+                "confidence": 0.92,
             }
 
-        # 10. Try local Ollama if running, otherwise use intelligent conversational fallback
+        # 9. Optional local Ollama instance
         ollama_reply = self.query_ollama(query_strip)
         if ollama_reply:
             return {
                 "response": ollama_reply,
                 "action": "OLLAMA_LLM_GENERATION",
                 "model": "ollama/local",
-                "confidence": 0.92
+                "confidence": 0.90,
             }
 
-        # Default Sovereign NLU Response
         return {
-            "response": f"السلام عليكم ورحمة الله وبركاته! أنا مساعدك السيادي أمينة (Amina AI) في نظام Halal OS. كيف يمكنني مساعدتك اليوم في أداء واجباتك، مراجعة القرآن والأذكار، أو إدارة مهامك الرقمية بكل خصوصية وأمان؟",
+            "response": (
+                "وعليكم السلام ورحمة الله. أنا أمينة (محرك محلي أوفلاين). "
+                "يمكنني حساب مواقيت الصلاة الفلكية، اتجاه القبلة، التاريخ الهجري، الزكاة، "
+                "والبحث في فهرس القرآن (114 سورة) والأحاديث الصحيحة."
+            ),
             "action": "GENERAL_NLU_RESPONSE",
-            "confidence": 0.90
+            "confidence": 0.85,
         }
 
 
 class HalalAIHTTPRequestHandler(BaseHTTPRequestHandler):
-    engine = None
+    engine: Optional[AminaLocalEngine] = None
 
-    def _set_cors_headers(self, status=200):
+    def _set_cors_headers(self, status: int = 200) -> None:
         self.send_response(status)
-        self.send_header('Content-Type', 'application/json; charset=utf-8')
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
-        self.send_header('X-Halal-Engine', 'Amina-AI-v2.0')
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        self.send_header("X-Halal-Engine", "Amina-AI-v2.0")
         self.end_headers()
 
-    def do_OPTIONS(self):
+    def _send_json(self, payload: object, status: int = 200) -> None:
+        self._set_cors_headers(status)
+        self.wfile.write(json.dumps(payload, ensure_ascii=False).encode("utf-8"))
+
+    def do_OPTIONS(self) -> None:
         self._set_cors_headers(204)
 
-    def do_GET(self):
-        if self.path in ['/health', '/api/health']:
-            self._set_cors_headers(200)
-            data = {
+    def do_GET(self) -> None:
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+        qs = urllib.parse.parse_qs(parsed.query)
+
+        if path in ("/health", "/api/health"):
+            self._send_json({
                 "status": "healthy",
                 "service": "Amina AI Local Engine",
                 "version": "2.0.0",
-                "uptime": time.time() - self.engine.boot_time,
-                "telemetry": "ZERO_CLOUD_LEAKAGE"
-            }
-            self.wfile.write(json.dumps(data, ensure_ascii=False).encode('utf-8'))
-        elif self.path in ['/api/v1/status', '/status']:
-            self._set_cors_headers(200)
-            self.wfile.write(json.dumps(self.engine.system_status, ensure_ascii=False, indent=2).encode('utf-8'))
+                "uptime": round(time.time() - self.engine.boot_time, 2),
+                "fts5_enabled": self.engine.knowledge.fts_enabled,
+                "telemetry": "LOCAL_ONLY_NO_CLOUD",
+            })
+        elif path in ("/api/v1/status", "/status"):
+            self._send_json(self.engine.system_status)
+        elif path == "/api/v1/prayer":
+            try:
+                city_cfg = resolve_city(qs.get("city", [""])[0]) if "city" in qs else WORLD_CITIES["cairo"]
+                if city_cfg is None:
+                    self._send_json({"error": "Unknown city"}, 400)
+                    return
+                lat = float(qs["lat"][0]) if "lat" in qs else float(city_cfg["lat"])
+                lon = float(qs["lon"][0]) if "lon" in qs else float(city_cfg["lon"])
+                tz = float(qs["tz"][0]) if "tz" in qs else float(city_cfg["tz"])
+                method = qs["method"][0] if "method" in qs else str(city_cfg["method"])
+                asr = qs["asr"][0] if "asr" in qs else "shafi"
+                dt = datetime.strptime(qs["date"][0], "%Y-%m-%d") if "date" in qs else datetime.now()
+                calc = PrayerCalculationEngine(lat, lon, tz, method=method, asr_juristic=asr, quiet=True)
+                self._send_json({
+                    "date": dt.strftime("%Y-%m-%d"),
+                    "coordinates": {"lat": lat, "lon": lon, "tz": tz},
+                    "method": calc.method,
+                    "available_methods": sorted(CALCULATION_METHODS.keys()),
+                    "asr": calc.asr_juristic,
+                    "prayers": calc.get_prayer_times(dt),
+                    "next_prayer": calc.get_next_prayer(dt),
+                    "qibla_bearing_deg": round(calc.get_qibla_direction(), 2),
+                })
+            except Exception as e:
+                self._send_json({"error": str(e)}, 400)
+        elif path == "/api/v1/qibla":
+            try:
+                city_cfg = resolve_city(qs.get("city", [""])[0]) if "city" in qs else WORLD_CITIES["cairo"]
+                if city_cfg is None:
+                    self._send_json({"error": "Unknown city"}, 400)
+                    return
+                lat = float(qs["lat"][0]) if "lat" in qs else float(city_cfg["lat"])
+                lon = float(qs["lon"][0]) if "lon" in qs else float(city_cfg["lon"])
+                calc = PrayerCalculationEngine(lat, lon, 0.0, quiet=True)
+                self._send_json({
+                    "coordinates": {"lat": lat, "lon": lon},
+                    "qibla_bearing_deg": round(calc.get_qibla_direction(), 2),
+                    "kaaba_distance_km": round(calc.get_qibla_distance_km(), 1),
+                })
+            except Exception as e:
+                self._send_json({"error": str(e)}, 400)
+        elif path == "/api/v1/hijri":
+            try:
+                dt = datetime.strptime(qs["date"][0], "%Y-%m-%d").date() if "date" in qs else datetime.now().date()
+                hijri = gregorian_to_hijri(dt.year, dt.month, dt.day)
+                self._send_json({
+                    "gregorian": dt.isoformat(),
+                    "hijri": hijri,
+                    "ramadan": days_until_ramadan(dt),
+                    "events": get_islamic_events(hijri["year"]),
+                })
+            except Exception as e:
+                self._send_json({"error": str(e)}, 400)
+        elif path == "/api/v1/quran/search":
+            q = qs.get("q", [""])[0]
+            results = search_quran(q, limit=int(qs.get("limit", ["10"])[0]))
+            self._send_json({"query": q, "count": len(results), "results": results})
+        elif path == "/api/v1/quran/juz":
+            self._send_json({"count": len(QURAN_AJZAA), "ajzaa": QURAN_AJZAA})
+        elif path == "/api/v1/hadith/search":
+            q = qs.get("q", [""])[0]
+            results = search_hadith(q, limit=int(qs.get("limit", ["10"])[0]))
+            self._send_json({"query": q, "count": len(results), "results": results})
+        elif path == "/api/v1/mosques":
+            try:
+                lat = float(qs.get("lat", ["30.0444"])[0])
+                lon = float(qs.get("lon", ["31.2357"])[0])
+                limit = int(qs.get("limit", ["5"])[0])
+                self._send_json({"mosques": find_nearest_mosques(lat, lon, limit)})
+            except Exception as e:
+                self._send_json({"error": str(e)}, 400)
+        elif path == "/api/v1/qada":
+            qdb = os.path.join(os.path.dirname(self.engine.knowledge.db_path), "qada.db")
+            self._send_json({"summary": QadaTracker(qdb).get_summary()})
+        elif path == "/api/v1/models":
+            self._send_json({"count": len(LOCAL_MODEL_CATALOG), "models": LOCAL_MODEL_CATALOG, "quant_profiles": sorted(QUANT_BITS.keys())})
+        elif path == "/api/v1/federated/demo":
+            self._send_json(run_federated_demo())
+        elif path == "/api/v1/prayer/ics":
+            city = qs.get("city", ["cairo"])[0]
+            days = int(qs.get("days", ["7"])[0])
+            ics = export_prayer_ics(city=city, days=days)
+            self.send_response(200)
+            self.send_header("Content-Type", "text/calendar; charset=utf-8")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(ics.encode("utf-8"))
         else:
-            self._set_cors_headers(404)
-            self.wfile.write(json.dumps({"error": "Endpoint not found"}, ensure_ascii=False).encode('utf-8'))
+            self._send_json({"error": "Endpoint not found"}, 404)
 
-    def do_POST(self):
-        content_length = int(self.headers.get('Content-Length', 0))
-        body = self.rfile.read(content_length).decode('utf-8') if content_length > 0 else "{}"
-        
+    def do_POST(self) -> None:
+        content_length = int(self.headers.get("Content-Length", 0))
+        body = self.rfile.read(content_length).decode("utf-8") if content_length > 0 else "{}"
         try:
-            req_data = json.loads(body)
+            req_data = json.loads(body) if body.strip() else {}
         except Exception:
-            req_data = {}
+            self._send_json({"error": "Invalid JSON body"}, 400)
+            return
 
-        if self.path == '/api/v1/chat':
-            prompt = req_data.get('prompt', req_data.get('query', ''))
-            result = self.engine.execute_command(prompt)
-            self._set_cors_headers(200)
-            self.wfile.write(json.dumps(result, ensure_ascii=False).encode('utf-8'))
-
-        elif self.path == '/api/v1/actions':
-            action = req_data.get('action', '')
-            if action == 'ENABLE_KHUSHU':
-                self.engine.system_status['khushu_mode'] = True
-                res = {"status": "success", "message": "Khushu mode activated"}
-            elif action == 'DISABLE_KHUSHU':
-                self.engine.system_status['khushu_mode'] = False
-                res = {"status": "success", "message": "Khushu mode deactivated"}
-            elif action == 'SECURITY_SCAN':
-                res = {"status": "success", "diagnostics": self.engine.system_status}
+        if self.path == "/api/v1/chat":
+            prompt = str(req_data.get("prompt", req_data.get("query", "")))
+            self._send_json(self.engine.execute_command(prompt))
+        elif self.path == "/api/v1/actions":
+            action = str(req_data.get("action", ""))
+            if action == "ENABLE_KHUSHU":
+                self.engine.system_status["khushu_mode"] = True
+                self._send_json({"status": "success", "message": "Khushu mode activated", "khushu_mode": True})
+            elif action == "DISABLE_KHUSHU":
+                self.engine.system_status["khushu_mode"] = False
+                self._send_json({"status": "success", "message": "Khushu mode deactivated", "khushu_mode": False})
+            elif action == "SECURITY_SCAN":
+                self._send_json({"status": "success", "diagnostics": self.engine.system_status})
             else:
-                res = {"status": "error", "message": f"Unknown action: {action}"}
-            
-            self._set_cors_headers(200)
-            self.wfile.write(json.dumps(res, ensure_ascii=False).encode('utf-8'))
-
-        elif self.path == '/api/v1/proxy/ollama':
-            prompt = req_data.get('prompt', '')
-            model = req_data.get('model', 'phi3')
+                self._send_json({"status": "error", "message": f"Unknown action: {action}"}, 400)
+        elif self.path == "/api/v1/zakat":
+            try:
+                res = calculate_zakat(
+                    cash=float(req_data.get("cash", 0)),
+                    gold_grams=float(req_data.get("gold_grams", 0)),
+                    silver_grams=float(req_data.get("silver_grams", 0)),
+                    investments=float(req_data.get("investments", 0)),
+                    business_goods=float(req_data.get("business_goods", 0)),
+                    receivables=float(req_data.get("receivables", 0)),
+                    short_term_debts=float(req_data.get("short_term_debts", 0)),
+                    immediate_expenses=float(req_data.get("immediate_expenses", 0)),
+                    gold_price_per_gram=float(req_data.get("gold_price_per_gram", 75.0)),
+                    silver_price_per_gram=float(req_data.get("silver_price_per_gram", 0.95)),
+                    standard=str(req_data.get("standard", "gold")),
+                    currency=str(req_data.get("currency", "USD")),
+                )
+                self._send_json(res)
+            except Exception as e:
+                self._send_json({"error": str(e)}, 400)
+        elif self.path == "/api/v1/moderate":
+            text = str(req_data.get("text", ""))
+            self._send_json(moderate_content(text))
+        elif self.path == "/api/v1/summarize":
+            text = str(req_data.get("text", ""))
+            max_s = int(req_data.get("max_sentences", 3))
+            self._send_json(summarize_text(text, max_s))
+        elif self.path == "/api/v1/translate":
+            text = str(req_data.get("text", ""))
+            target = str(req_data.get("target_lang", "ar"))
+            self._send_json(translate_text(text, target))
+        elif self.path == "/api/v1/code/assist":
+            self._send_json(code_assist_analyze(str(req_data.get("code", "")), str(req_data.get("language", "python"))))
+        elif self.path == "/api/v1/email/reply":
+            self._send_json(generate_email_replies(
+                str(req_data.get("subject", "")),
+                str(req_data.get("body", "")),
+                str(req_data.get("tone", "formal")),
+                str(req_data.get("lang", "en")),
+            ))
+        elif self.path == "/api/v1/document/analyze":
+            self._send_json(analyze_document(str(req_data.get("text", ""))))
+        elif self.path == "/api/v1/fatwa/guidance":
+            self._send_json(fiqh_guidance(str(req_data.get("topic", ""))))
+        elif self.path == "/api/v1/models/quantize":
+            try:
+                res = estimate_quantization(
+                    float(req_data.get("params_billions", 7.0)),
+                    str(req_data.get("quant", "Q4_K_M")),
+                    int(req_data.get("context_length", 4096)),
+                )
+                self._send_json(res)
+            except Exception as e:
+                self._send_json({"error": str(e)}, 400)
+        elif self.path == "/api/v1/image/analyze":
+            try:
+                img_path = str(req_data.get("path", ""))
+                self._send_json(inspect_image(img_path))
+            except Exception as e:
+                self._send_json({"error": str(e)}, 400)
+        elif self.path == "/api/v1/qada":
+            try:
+                qdb = os.path.join(os.path.dirname(self.engine.knowledge.db_path), "qada.db")
+                tracker = QadaTracker(qdb)
+                prayer = str(req_data.get("prayer", ""))
+                count = int(req_data.get("count", 1))
+                op = str(req_data.get("op", "missed"))
+                summary = tracker.log_completed(prayer, count) if op == "completed" else tracker.log_missed(prayer, count)
+                self._send_json({"status": "success", "summary": summary})
+            except Exception as e:
+                self._send_json({"error": str(e)}, 400)
+        elif self.path == "/api/v1/proxy/ollama":
+            prompt = str(req_data.get("prompt", ""))
+            model = str(req_data.get("model", "phi3"))
             reply = self.engine.query_ollama(prompt, model)
-            self._set_cors_headers(200)
-            self.wfile.write(json.dumps({
-                "response": reply or "Local Ollama engine unreachable. Using sovereign NLU.",
-                "fallback": reply is None
-            }, ensure_ascii=False).encode('utf-8'))
-
+            self._send_json({
+                "response": reply or "Local Ollama engine unreachable. Using offline NLU.",
+                "fallback": reply is None,
+            })
         else:
-            self._set_cors_headers(404)
-            self.wfile.write(json.dumps({"error": "Unknown POST route"}, ensure_ascii=False).encode('utf-8'))
+            self._send_json({"error": "Unknown POST route"}, 404)
 
-    def log_message(self, format, *args):
-        # Clean custom logging without spamming
+    def log_message(self, format: str, *args: object) -> None:
         pass
 
 
-def run_server(port=DEFAULT_PORT):
-    engine = AminaLocalEngine()
-    HalalAIHTTPRequestHandler.engine = engine
-    server_address = ('127.0.0.1', port)
-    httpd = HTTPServer(server_address, HalalAIHTTPRequestHandler)
-    safe_print(f"☪ [Amina AI Server] Running on http://127.0.0.1:{port}")
-    safe_print(f"☪ [Amina AI Server] REST API endpoints ready: /api/v1/chat, /api/v1/status, /health")
+def create_server(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, db_path: Optional[str] = None) -> HTTPServer:
+    engine = AminaLocalEngine(db_path=db_path)
+    handler_cls = type(
+        "BoundHalalAIHandler",
+        (HalalAIHTTPRequestHandler,),
+        {"engine": engine},
+    )
+    return HTTPServer((host, port), handler_cls)
+
+
+def run_server(port: int = DEFAULT_PORT, host: str = DEFAULT_HOST) -> None:
+    httpd = create_server(host=host, port=port)
+    actual_port = httpd.server_address[1]
+    safe_print(f"☪ [Amina AI Server] Running on http://{host}:{actual_port}")
+    safe_print("☪ [Amina AI Server] Endpoints: /health /api/v1/status /api/v1/chat /api/v1/prayer /api/v1/qibla /api/v1/hijri /api/v1/zakat /api/v1/quran/search /api/v1/hadith/search /api/v1/moderate")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
@@ -401,28 +1005,35 @@ def run_server(port=DEFAULT_PORT):
 
 
 if __name__ == "__main__":
-    if "--serve" in sys.argv or "-s" in sys.argv:
+    # Auto-start server whenever --serve/-s, --port/-p, or --host is passed
+    should_serve = any(flag in sys.argv for flag in ("--serve", "-s", "--port", "-p", "--host"))
+    if should_serve:
         port = DEFAULT_PORT
+        host = DEFAULT_HOST
         for i, a in enumerate(sys.argv):
-            if a in ["--port", "-p"] and i + 1 < len(sys.argv):
+            if a in ("--port", "-p") and i + 1 < len(sys.argv):
                 port = int(sys.argv[i + 1])
-        run_server(port)
+            elif a.startswith("--port="):
+                port = int(a.split("=", 1)[1])
+            elif a == "--host" and i + 1 < len(sys.argv):
+                host = sys.argv[i + 1]
+            elif a.startswith("--host="):
+                host = a.split("=", 1)[1]
+        run_server(port=port, host=host)
     else:
-        # CLI diagnostic mode
         engine = AminaLocalEngine()
         test_queries = [
             "تفعيل وضع الخشوع للصلاة",
-            "احسب لي زكاة المال ونصاب الذهب",
-            "فحص أمان النظام وجدار الحماية",
-            "اقرأ سورة الفاتحة",
-            "أين اتجاه القبلة ومواقيت الصلاة؟",
-            "السلام عليكم كيف حالك يا أمينة؟"
+            "احسب زكاة مبلغ 10000",
+            "مواقيت الصلاة في القاهرة",
+            "اتجاه القبلة في لندن",
+            "ما هي سورة الإخلاص؟",
+            "الاعمال بالنيات",
+            "كم التاريخ الهجري اليوم؟",
         ]
         safe_print("\n--- [Amina AI Local NLU Diagnostic Suite] ---")
         for q in test_queries:
-            safe_print(f"\n[User Query]: {q}")
             res = engine.execute_command(q)
-            safe_print(f"[Amina Action]: {res.get('action')}")
-            safe_print(f"[Amina Reply]: {res.get('response')}")
+            safe_print(f"\n[Query]: {q}\n[Action]: {res.get('action')}\n[Reply]: {res.get('response')}")
         safe_print("\n--------------------------------------------")
-        safe_print("To start the live REST HTTP server, run: python ai/local_engine.py --serve")
+        safe_print("To start the REST server: python ai/local_engine.py --serve --port 8088")

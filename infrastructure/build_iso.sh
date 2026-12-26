@@ -61,31 +61,39 @@ apt-get install -y --no-install-recommends \
     network-manager \
     fuse3 \
     libfuse3-3 \
+    btrfs-progs \
+    cryptsetup \
     python3 \
     python3-pip \
     ca-certificates \
     curl
 
-# Create default halal sovereign user
+# Create default halal sovereign user and force password change on first login
 useradd -m -s /bin/bash -G sudo,audio,video,fuse halal
-echo "halal:bismillah" | chpasswd
+echo "halal:${HALAL_LIVE_PASS:-halal-live}" | chpasswd
+chage -d 0 halal
 EOF
 
-# 3. Compile Custom Kernel LSM Security Module (C)
-echo "[3/8] Compiling Custom Kernel LSM module (lsm_halal.c)..."
-gcc -O2 -Wall -shared -fPIC -o "$WORKDIR/scratch/lsm_halal.so" ../kernel/lsm_halal.c || true
-if [ -f "$WORKDIR/scratch/lsm_halal.so" ]; then
-    sudo mkdir -p "$WORKDIR/chroot/lib/security/"
-    sudo cp "$WORKDIR/scratch/lsm_halal.so" "$WORKDIR/chroot/lib/security/"
+# 3. Compile Custom Kernel LSM Security Module (only when Linux kernel headers exist)
+echo "[3/8] Checking Linux kernel headers for LSM module (lsm_halal.c)..."
+if [ -d "/lib/modules/$(uname -r)/build" ]; then
+    (cd ../kernel && make KDIR="/lib/modules/$(uname -r)/build")
+    if [ -f ../kernel/lsm_halal.ko ]; then
+        sudo mkdir -p "$WORKDIR/chroot/lib/modules/halal/"
+        sudo cp ../kernel/lsm_halal.ko "$WORKDIR/chroot/lib/modules/halal/"
+    fi
+else
+    echo "Notice: Kernel headers not present in builder; skipping out-of-tree LSM build."
 fi
 
-# 4. Build Rust-based System Daemons
-echo "[4/8] Compiling Rust Daemons (halaldm, halalpkg, halal-security, safa-browser, halalfs)..."
-(cd ../display-manager && cargo build --release || true)
-(cd ../package-manager && cargo build --release || true)
-(cd ../security && cargo build --release || true)
-(cd ../browser && cargo build --release || true)
-(cd ../filesystems && cargo build --release || true)
+# 4. Build Rust-based System Daemons (fail build if any daemon fails to compile)
+echo "[4/8] Compiling Rust Daemons (halaldm, halalpkg, halal-security, safa-browser, halalfs, halal-runtime)..."
+(cd ../display-manager && cargo build --release)
+(cd ../package-manager && cargo build --release)
+(cd ../security && cargo build --release)
+(cd ../browser && cargo build --release)
+(cd ../filesystems && cargo build --release)
+(cd ../runtime && cargo build --release)
 
 sudo mkdir -p "$WORKDIR/chroot/usr/local/bin"
 sudo mkdir -p "$WORKDIR/chroot/etc/halalguard"
@@ -96,24 +104,45 @@ sudo mkdir -p "$WORKDIR/chroot/var/lib/halal-os"
 [ -f ../security/target/release/halal-security ] && sudo cp ../security/target/release/halal-security "$WORKDIR/chroot/usr/local/bin/"
 [ -f ../browser/target/release/safa-browser ] && sudo cp ../browser/target/release/safa-browser "$WORKDIR/chroot/usr/local/bin/"
 [ -f ../filesystems/target/release/halalfs ] && sudo cp ../filesystems/target/release/halalfs "$WORKDIR/chroot/usr/local/bin/"
+[ -f ../runtime/target/release/halal-runtime ] && sudo cp ../runtime/target/release/halal-runtime "$WORKDIR/chroot/usr/local/bin/"
 [ -f ../security/rules.yara ] && sudo cp ../security/rules.yara "$WORKDIR/chroot/etc/halalguard/"
 
-# 5. Build Go Microservices
-echo "[5/8] Compiling Go microservices (cloud-orchestrator, app-store)..."
-(cd ../cloud && go build -o cloud-orchestrator main.go || true)
-(cd ../app-store && go build -o app-store main.go || true)
+# 5. Build Go Microservices (fail build if any service fails to compile)
+echo "[5/8] Compiling Go microservices (cloud-orchestrator, app-store, halal-microservices)..."
+(cd ../cloud && go build -o cloud-orchestrator .)
+(cd ../app-store && go build -o app-store .)
+(cd ../microservices && go build -o halal-microservices .)
 
 [ -f ../cloud/cloud-orchestrator ] && sudo cp ../cloud/cloud-orchestrator "$WORKDIR/chroot/usr/local/bin/"
 [ -f ../app-store/app-store ] && sudo cp ../app-store/app-store "$WORKDIR/chroot/usr/local/bin/"
+[ -f ../microservices/halal-microservices ] && sudo cp ../microservices/halal-microservices "$WORKDIR/chroot/usr/local/bin/"
 
-# 6. Deploy Python Local AI Engine & Web Workspace
-echo "[6/8] Deploying Amina AI engine & HDK Desktop UI..."
+# 6. Deploy Python Local AI Engine, Islamic Suite, Editions, SDK & OS Overlays
+echo "[6/8] Deploying Amina AI, Islamic Suite, Editions, Plasma/Chromium/Kernel Overlays & Web UI..."
 sudo mkdir -p "$WORKDIR/chroot/usr/share/halalos/ai"
+sudo mkdir -p "$WORKDIR/chroot/usr/share/halalos/islamic"
+sudo mkdir -p "$WORKDIR/chroot/usr/share/halalos/editions"
+sudo mkdir -p "$WORKDIR/chroot/usr/share/halalos/mobile"
+sudo mkdir -p "$WORKDIR/chroot/usr/share/halalos/player"
+sudo mkdir -p "$WORKDIR/chroot/usr/share/halalos/plasma"
+sudo mkdir -p "$WORKDIR/chroot/usr/share/halalos/sdk"
 sudo mkdir -p "$WORKDIR/chroot/usr/share/halalos/app-store"
 sudo mkdir -p "$WORKDIR/chroot/usr/share/halalos/cloud"
 sudo mkdir -p "$WORKDIR/chroot/usr/share/halalos/desktop"
+sudo mkdir -p "$WORKDIR/chroot/etc/sysctl.d"
+sudo mkdir -p "$WORKDIR/chroot/etc/chromium/policies/managed"
+sudo mkdir -p "$WORKDIR/chroot/etc/chromium/native-messaging-hosts"
 
 sudo cp -r ../ai/* "$WORKDIR/chroot/usr/share/halalos/ai/"
+sudo cp -r ../islamic/* "$WORKDIR/chroot/usr/share/halalos/islamic/"
+sudo cp -r ../editions/* "$WORKDIR/chroot/usr/share/halalos/editions/"
+sudo cp -r ../mobile/* "$WORKDIR/chroot/usr/share/halalos/mobile/"
+sudo cp -r ../player/* "$WORKDIR/chroot/usr/share/halalos/player/"
+sudo cp -r ../desktop/plasma/* "$WORKDIR/chroot/usr/share/halalos/plasma/"
+sudo cp -r ../sdk/* "$WORKDIR/chroot/usr/share/halalos/sdk/"
+[ -f ../kernel/99-halal-hardening.sysctl.conf ] && sudo cp ../kernel/99-halal-hardening.sysctl.conf "$WORKDIR/chroot/etc/sysctl.d/"
+[ -f ../browser/chromium-policy/halal_managed_policies.json ] && sudo cp ../browser/chromium-policy/halal_managed_policies.json "$WORKDIR/chroot/etc/chromium/policies/managed/halal_os.json"
+[ -f ../browser/chromium-policy/org.halalos.safa.json ] && sudo cp ../browser/chromium-policy/org.halalos.safa.json "$WORKDIR/chroot/etc/chromium/native-messaging-hosts/org.halalos.safa.json"
 sudo cp -r ../index.html ../index.css ../app.js ../desktop-shell.js ../sw.js ../manifest.json ../favicon.svg ../locales ../assets "$WORKDIR/chroot/usr/share/halalos/desktop/"
 
 # 7. Install Systemd Services
@@ -126,6 +155,7 @@ systemctl enable halal-ai.service || true
 systemctl enable halal-firewall.service || true
 systemctl enable halal-store.service || true
 systemctl enable halal-cloud.service || true
+systemctl enable halal-microservices.service || true
 systemctl enable halal-display.service || true
 EOF
 

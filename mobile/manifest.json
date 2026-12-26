@@ -1,0 +1,20 @@
+{
+  "name": "Halal OS Mobile Companion",
+  "short_name": "HalalOS",
+  "description": "Offline-first Islamic services, Qibla compass, Zakat calculator, Qada tracker, and Halal Cloud sync companion.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#071912",
+  "theme_color": "#0e2a1f",
+  "icons": [
+    {
+      "src": "../favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

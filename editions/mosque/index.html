@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Halal OS — Mosque Edition Masjid Kiosk</title>
+  <style>
+    :root {
+      --bg: #071912; --card: #0e2a1f; --gold: #d4a017; --text: #f3f7f4; --muted: #a4bfb3;
+    }
+    body.high-contrast { --bg: #000000; --card: #111111; --gold: #ffea00; --text: #ffffff; --muted: #dddddd; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; padding: 20px; gap: 16px; }
+    header { display: flex; justify-content: space-between; align-items: center; background: var(--card); border: 1px solid rgba(212,160,23,.35); border-radius: 16px; padding: 16px 24px; flex-wrap: wrap; gap: 12px; }
+    .clock { font-size: 3rem; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+    select, button { background: #14392b; color: var(--text); border: 1px solid var(--gold); border-radius: 8px; padding: 8px 12px; cursor: pointer; font-size: 0.95rem; }
+    .countdown-banner { background: linear-gradient(135deg, #103727, #1c4e38); border: 2px solid var(--gold); border-radius: 18px; padding: 24px; text-align: center; }
+    .countdown-banner h2 { font-size: 1.6rem; color: var(--muted); }
+    .countdown-value { font-size: 4rem; font-weight: 900; color: var(--gold); margin: 8px 0; font-variant-numeric: tabular-nums; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+    .prayer-card { background: var(--card); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 18px; text-align: center; }
+    .prayer-card.active { border: 2px solid var(--gold); background: #164030; }
+    .prayer-name { font-size: 1.3rem; font-weight: 700; margin-bottom: 6px; }
+    .prayer-adhan { font-size: 2rem; font-weight: 800; color: var(--gold); }
+    .prayer-iqama { font-size: 1rem; color: var(--muted); margin-top: 6px; }
+    .ticker { background: var(--card); border-right: 4px solid var(--gold); border-radius: 10px; padding: 14px 18px; font-size: 1.15rem; }
+    footer { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="mosqueTitle">☪ مسجد الأمانة — Halal OS Mosque Edition</h1>
+      <div id="dateLine" aria-live="polite"></div>
+    </div>
+    <div class="clock" id="liveClock" aria-label="الساعة الحالية">--:--:--</div>
+    <div class="controls">
+      <select id="citySelect" aria-label="اختر المدينة">
+        <option value="cairo">القاهرة (مصر)</option>
+        <option value="makkah">مكة المكرمة</option>
+        <option value="madinah">المدينة المنورة</option>
+        <option value="istanbul">إسطنبول</option>
+        <option value="london">لندن</option>
+        <option value="jakarta">جاكرتا</option>
+      </select>
+      <button id="contrastBtn" type="button">تباين عالي</button>
+      <button id="fsBtn" type="button">ملء الشاشة</button>
+    </div>
+  </header>
+
+  <section class="countdown-banner" aria-live="polite">
+    <h2 id="nextLabel">الصلاة القادمة</h2>
+    <div class="countdown-value" id="countdownTimer">--:--:--</div>
+    <div id="jumuahNote"></div>
+  </section>
+
+  <main class="grid" id="prayerGrid"></main>
+
+  <section class="ticker" id="hadithTicker" aria-live="polite"></section>
+
+  <footer>Halal OS Mosque Edition v2.0 — 100% Offline Astronomical Prayer &amp; Iqama Kiosk</footer>
+  <script src="mosque.js"></script>
+</body>
+</html>

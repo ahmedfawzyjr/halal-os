@@ -83,17 +83,38 @@ fn get_system_status() -> SystemStatus {
     }
 }
 
-// 2. Native Rust astronomical solar prayer calculation
+// 2. Native Rust astronomical solar prayer calculation (uses current local date unless overridden)
 #[tauri::command]
-fn calculate_prayer_times(lat: f64, lon: f64, tz: f64, method: Option<String>) -> PrayerTimesResult {
+fn calculate_prayer_times(
+    lat: f64,
+    lon: f64,
+    tz: f64,
+    method: Option<String>,
+    year: Option<i32>,
+    month: Option<u32>,
+    day: Option<u32>,
+) -> PrayerTimesResult {
     let calc_method = match method.as_deref() {
-        Some("egypt") => prayer::CalculationMethod::Egyptian,
+        Some("egypt") | Some("egyptian") => prayer::CalculationMethod::Egyptian,
         Some("makkah") | Some("umm_al_qura") => prayer::CalculationMethod::UmmAlQura,
         Some("karachi") => prayer::CalculationMethod::Karachi,
+        Some("isna") => prayer::CalculationMethod::Isna,
+        Some("tehran") => prayer::CalculationMethod::Tehran,
+        Some("jafari") => prayer::CalculationMethod::Jafari,
+        Some("gulf") => prayer::CalculationMethod::Gulf,
+        Some("kuwait") => prayer::CalculationMethod::Kuwait,
+        Some("qatar") => prayer::CalculationMethod::Qatar,
+        Some("singapore") => prayer::CalculationMethod::Singapore,
+        Some("turkey") | Some("diyanet") => prayer::CalculationMethod::Turkey,
         _ => prayer::CalculationMethod::MuslimWorldLeague,
     };
 
-    let schedule = prayer::calculate_prayer_times(lat, lon, tz, 2026, 9, 4, calc_method);
+    let now = chrono::Local::now();
+    let y = year.unwrap_or_else(|| now.format("%Y").to_string().parse().unwrap_or(2026));
+    let m = month.unwrap_or_else(|| now.format("%m").to_string().parse().unwrap_or(1));
+    let d = day.unwrap_or_else(|| now.format("%d").to_string().parse().unwrap_or(1));
+
+    let schedule = prayer::calculate_prayer_times(lat, lon, tz, y, m, d, calc_method);
     let qibla = prayer::calculate_qibla(lat, lon);
 
     PrayerTimesResult {
@@ -124,13 +145,18 @@ fn get_hijri_date(year: i32, month: u32, day: u32) -> HijriDateResult {
     }
 }
 
-// 4. Native app signature and integrity verification
+// 4. Native app signature and SHA-256 format verification
 #[tauri::command]
-fn verify_app_signature(app_id: String, hash: String) -> Result<bool, String> {
-    if hash.len() != 64 {
-        return Err("Invalid SHA-256 hash length".to_string());
+fn verify_app_signature(app_id: String, hash: String, expected_hash: Option<String>) -> Result<bool, String> {
+    if hash.len() != 64 || !hash.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err("Invalid SHA-256 hex digest (expected 64 hexadecimal chars)".to_string());
     }
-    println!("[Tauri Native] App signature verified for: {}", app_id);
+    if let Some(exp) = expected_hash {
+        if !hash.eq_ignore_ascii_case(&exp) {
+            return Err(format!("SHA-256 digest mismatch for '{}'", app_id));
+        }
+    }
+    println!("[Tauri Native] Digest validated for: {}", app_id);
     Ok(true)
 }
 

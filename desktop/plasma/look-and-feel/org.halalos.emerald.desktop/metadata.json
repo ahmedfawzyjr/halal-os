@@ -1,0 +1,11 @@
+{
+  "KPlugin": {
+    "Id": "org.halalos.emerald.desktop",
+    "Name": "Halal OS Emerald",
+    "Name[ar]": "واجهة نظام حلال الزمردية",
+    "Description": "Privacy-first emerald & gold KDE Plasma 6 global theme for Halal OS.",
+    "License": "MIT",
+    "Version": "2.0.0"
+  },
+  "KPackageStructure": "Plasma/LookAndFeel"
+}

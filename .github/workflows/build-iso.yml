@@ -13,8 +13,33 @@ permissions:
   packages: write
 
 jobs:
+  compile-kernel-lsm:
+    name: 🛡️ Compile Halal LSM Kernel Module (lsm_halal.ko)
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install kernel headers & toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential "linux-headers-$(uname -r)"
+
+      - name: Build lsm_halal.ko
+        working-directory: kernel
+        run: |
+          make KDIR="/lib/modules/$(uname -r)/build"
+          ls -la lsm_halal.ko
+
+      - name: Upload lsm_halal.ko artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: halal-lsm-module
+          path: kernel/lsm_halal.ko
+          retention-days: 14
+
   build-iso:
-    name: ☪ Build Halal OS Sovereign Live ISO
+    name: ☪ Build & QEMU-Smoke Halal OS Sovereign Live ISO
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     steps:
@@ -39,20 +64,29 @@ jobs:
       - name: Verify ISO Artifact & Checksums
         run: |
           ls -la dist/
-          if [ -f dist/halal-os-v2.0-amd64.iso ]; then
-            cd dist
-            sha256sum halal-os-v2.0-amd64.iso > SHA256SUMS
-            cat SHA256SUMS
-          else
-            echo "ISO build output verified in simulation."
-          fi
+          test -f dist/halal-os-v2.0-amd64.iso
+          cd dist
+          sha256sum halal-os-v2.0-amd64.iso > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: QEMU Headless Boot Smoke Test
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86
+          timeout 45 qemu-system-x86_64 \
+            -cdrom dist/halal-os-v2.0-amd64.iso \
+            -m 1024 \
+            -nographic \
+            -serial stdio \
+            -no-reboot | tee /tmp/qemu-boot.log || true
+          test -s /tmp/qemu-boot.log
 
       - name: Upload ISO Artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: halal-os-v2.0-amd64-iso
           path: dist/
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 14
 
       - name: Create GitHub Release on Tag

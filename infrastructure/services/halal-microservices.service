@@ -1,0 +1,22 @@
+[Unit]
+Description=Halal OS Microservices Hub (update, notification, opt-in DP telemetry, AI gateway)
+After=network-online.target halal-ai.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=halal
+Group=halal
+Environment=PORT=8084
+Environment=HALAL_SERVICES_DATA_DIR=/var/lib/halal-os/microservices
+Environment=HALAL_AMINA_URL=http://127.0.0.1:8088
+ExecStart=/usr/local/bin/halal-microservices -port 8084 -data-dir /var/lib/halal-os/microservices
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/halal-os/microservices
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

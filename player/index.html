@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Halal Media &amp; Quran Recitation Player</title>
+  <style>
+    :root { --bg: #071912; --card: #0f2c20; --gold: #d4a017; --text: #f3f7f4; --muted: #9eb9ad; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--text); max-width: 820px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--card); border: 1px solid rgba(212,160,23,.3); border-radius: 14px; padding: 18px; }
+    h1 { color: var(--gold); font-size: 1.4rem; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    button, select, input[type="file"] { background: #164030; color: var(--text); border: 1px solid var(--gold); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+    audio { width: 100%; margin-top: 12px; }
+    .tajweed { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-top: 10px; }
+    .badge { padding: 6px 10px; border-radius: 8px; font-size: 0.9rem; background: #164030; }
+    .playlist-item { display: flex; justify-content: space-between; padding: 8px 10px; background: #164030; border-radius: 8px; margin-top: 6px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header class="card">
+    <h1>☪ Halal Media &amp; Quran Recitation Player</h1>
+    <p style="color:var(--muted); margin-top:6px;">مشغل صوتيات وتلاوات قرآنية بدون أي تتبع — يدعم تكرار الحفظ (A-B) والتحكم بالسرعة واختصارات لوحة المفاتيح.</p>
+  </header>
+
+  <section class="card" aria-label="أدوات التشغيل">
+    <div id="nowPlaying" aria-live="polite">اختر ملفاً صوتياً محلياً من جهازك لبدء التلاوة</div>
+    <audio id="audioEl" controls aria-label="مشغل الصوت"></audio>
+    <div class="row" role="toolbar" aria-label="عناصر التحكم في الحفظ">
+      <input id="fileInput" type="file" accept="audio/*" multiple aria-label="إضافة ملفات صوتية">
+      <label for="speedSel">السرعة:</label>
+      <select id="speedSel" aria-label="سرعة التشغيل">
+        <option value="0.5">0.5x</option>
+        <option value="0.75">0.75x</option>
+        <option value="1" selected>1.0x</option>
+        <option value="1.25">1.25x</option>
+        <option value="1.5">1.5x</option>
+        <option value="2">2.0x</option>
+      </select>
+      <button id="markABtn" type="button" aria-label="تحديد نقطة البداية A">تعيين A</button>
+      <button id="markBBtn" type="button" aria-label="تحديد نقطة النهاية B">تعيين B</button>
+      <button id="clearABBtn" type="button" aria-label="إلغاء التكرار">إلغاء A-B</button>
+    </div>
+    <div id="loopStatus" aria-live="polite" style="color:var(--gold); margin-top:8px;">التكرار (A-B): غير مفعل</div>
+  </section>
+
+  <section class="card" aria-label="قائمة التشغيل المحلية">
+    <h2>قائمة التشغيل</h2>
+    <div id="playlist"></div>
+  </section>
+
+  <section class="card" aria-label="دليل أحكام التجويد">
+    <h2>دليل ألوان التجويد</h2>
+    <div class="tajweed">
+      <div class="badge" style="border-right:4px solid #2ecc71;">الإخفاء والغنة</div>
+      <div class="badge" style="border-right:4px solid #e74c3c;">المد اللازم والمتصل</div>
+      <div class="badge" style="border-right:4px solid #3498db;">القلقلة</div>
+      <div class="badge" style="border-right:4px solid #9b59b6;">الإدغام</div>
+    </div>
+    <p style="color:var(--muted); margin-top:10px; font-size:0.9rem;">الاختصارات: Space (تشغيل/إيقاف)، ←/→ (±5 ثوانٍ)، L (إلغاء/تفعيل تكرار A-B).</p>
+  </section>
+
+  <script src="player.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "title": "Halal OS Sovereign Services Overview",
+  "uid": "halal-os-v2-overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    { "id": 1, "title": "Cloud Requests Total", "type": "stat", "targets": [{ "expr": "halal_cloud_requests_total" }], "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 } },
+    { "id": 2, "title": "Cloud Auth Failures", "type": "stat", "targets": [{ "expr": "halal_cloud_auth_failures_total" }], "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 } },
+    { "id": 3, "title": "Synced E2EE Blocks", "type": "stat", "targets": [{ "expr": "halal_cloud_blocks_total" }], "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 } },
+    { "id": 4, "title": "Registered Users", "type": "stat", "targets": [{ "expr": "halal_cloud_users_total" }], "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 } },
+    { "id": 5, "title": "App Store Catalog Size", "type": "stat", "targets": [{ "expr": "halal_store_apps_total" }], "gridPos": { "h": 4, "w": 6, "x": 0, "y": 4 } },
+    { "id": 6, "title": "Installed Apps", "type": "stat", "targets": [{ "expr": "halal_store_apps_installed" }], "gridPos": { "h": 4, "w": 6, "x": 6, "y": 4 } },
+    { "id": 7, "title": "E2E Messages", "type": "stat", "targets": [{ "expr": "halal_cloud_messages_total" }], "gridPos": { "h": 4, "w": 6, "x": 12, "y": 4 } },
+    { "id": 8, "title": "Community Channels", "type": "stat", "targets": [{ "expr": "halal_cloud_channels_total" }], "gridPos": { "h": 4, "w": 6, "x": 18, "y": 4 } },
+    { "id": 9, "title": "Daemon Health", "type": "timeseries", "targets": [{ "expr": "halal_daemon_online" }], "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 } }
+  ]
+}

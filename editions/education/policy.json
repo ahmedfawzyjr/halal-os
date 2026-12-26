@@ -1,0 +1,30 @@
+{
+  "edition": "education",
+  "version": "2.0.0",
+  "description": "Halal OS Education Edition Classroom, Content Filter, and Exam Lock Policy",
+  "security_baseline": {
+    "require_disk_encryption_luks": true,
+    "require_secure_boot": true,
+    "require_mfa": false,
+    "min_pbkdf2_iterations": 100000,
+    "telemetry_disabled_by_default": true,
+    "audit_retention_days": 180,
+    "allow_unsigned_packages": false
+  },
+  "classroom_controls": {
+    "safa_filter_level": "strict",
+    "daily_screen_time_limit_minutes": 180,
+    "quiet_hours_utc": [21, 5],
+    "islamic_curriculum_modules": ["quran-hifz", "seerah-history", "arabic-grammar", "islamic-ethics"]
+  },
+  "exam_lock": {
+    "enabled": true,
+    "block_usb_storage": true,
+    "block_clipboard_sharing": true,
+    "allowed_domains": ["lms.school.halalos", "exam.school.halalos", "quran.com"]
+  },
+  "rbac": {
+    "teacher": ["classroom:manage", "exam:toggle", "audit:read", "app:launch"],
+    "student": ["app:launch", "curriculum:study"]
+  }
+}

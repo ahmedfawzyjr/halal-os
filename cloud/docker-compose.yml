@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   database:
     image: postgres:15-alpine
@@ -7,29 +5,35 @@ services:
     environment:
       POSTGRES_DB: halal_cloud
       POSTGRES_USER: halalos_admin
-      POSTGRES_PASSWORD: bismillah_db_password
+      POSTGRES_PASSWORD: ${HALAL_DB_PASSWORD:-change-me-in-env}
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U halalos_admin -d halal_cloud"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - halal_net
 
   keycloak:
-    image: quay.io/keycloak/keycloak:22.0
+    image: quay.io/keycloak/keycloak:24.0
     container_name: halal_cloud_auth
     command: start-dev
     environment:
       KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: bismillah_admin_password
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-change-me-in-env}
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://database:5432/halal_cloud
       KC_DB_USERNAME: halalos_admin
-      KC_DB_PASSWORD: bismillah_db_password
+      KC_DB_PASSWORD: ${HALAL_DB_PASSWORD:-change-me-in-env}
     ports:
-      - "8080:8080"
+      - "8081:8080"
     depends_on:
-      - database
+      database:
+        condition: service_healthy
     networks:
       - halal_net
 
@@ -38,16 +42,65 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: halal_cloud_orchestrator
+    environment:
+      PORT: "8082"
+      HALAL_CLOUD_DATA_DIR: /var/lib/halal-os/cloud
+      HALAL_CLOUD_SECRET: ${HALAL_CLOUD_SECRET:-}
     ports:
-      - "9000:9000"
-    depends_on:
-      - database
-      - keycloak
+      - "8082:8082"
+    volumes:
+      - clouddata:/var/lib/halal-os/cloud
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8082/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    networks:
+      - halal_net
+
+  app-store:
+    build:
+      context: ../app-store
+      dockerfile: Dockerfile
+    container_name: halal_app_store
+    ports:
+      - "8080:8080"
+    volumes:
+      - storedata:/var/lib/halal-os/store
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    networks:
+      - halal_net
+
+  halal-microservices:
+    build:
+      context: ../microservices
+      dockerfile: Dockerfile
+    container_name: halal_microservices
+    environment:
+      PORT: "8084"
+      HALAL_SERVICES_DATA_DIR: /var/lib/halal-microservices
+      HALAL_AMINA_URL: http://host.docker.internal:8088
+    ports:
+      - "8084:8084"
+    volumes:
+      - svcdata:/var/lib/halal-microservices
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8084/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
     networks:
       - halal_net
 
 volumes:
   pgdata:
+  clouddata:
+  storedata:
+  svcdata:
 
 networks:
   halal_net:

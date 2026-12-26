@@ -63,3 +63,16 @@ pub fn gregorian_to_hijri(year: i32, month: u32, day: u32) -> HijriDate {
         month_name_en: HIJRI_MONTHS_EN[idx],
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tauri_hijri_conversion_valid_range() {
+        let h = gregorian_to_hijri(2026, 12, 26);
+        assert_eq!(h.year, 1448);
+        assert!((1..=12).contains(&h.month));
+        assert!((1..=30).contains(&h.day));
+    }
+}

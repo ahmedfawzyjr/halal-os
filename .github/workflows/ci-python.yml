@@ -6,57 +6,37 @@ on:
     paths:
       - 'ai/**'
       - 'islamic/**'
+      - 'security/**'
+      - 'editions/**'
+      - 'sdk/**'
   pull_request:
     branches: [main]
     paths:
       - 'ai/**'
       - 'islamic/**'
+      - 'security/**'
+      - 'editions/**'
+      - 'sdk/**'
 
 jobs:
-  ai-module:
-    name: Lint & Test — ai/
+  python-tests:
+    name: Syntax & Unit Tests — islamic/, ai/, security/
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v7
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-
-      - name: Install dependencies
-        run: |
-          pip install black flake8 mypy
-          if [ -f ai/requirements.txt ]; then pip install -r ai/requirements.txt; fi
-
-      - name: Black formatting check
-        working-directory: ai
-        run: black --check . || true
-
-      - name: Flake8 lint
-        working-directory: ai
-        run: flake8 . --max-line-length=100 --ignore=E501 || true
-
+          python-version: '3.12'
       - name: Syntax check
-        working-directory: ai
-        run: python -m py_compile voice_assistant.py && echo "Syntax OK"
-
-  islamic-module:
-    name: Lint & Test — islamic/
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.11'
-
-      - name: Install dependencies
         run: |
-          pip install black flake8
-          if [ -f islamic/requirements.txt ]; then pip install -r islamic/requirements.txt; fi
-
-      - name: Syntax check all Python files
-        working-directory: islamic
-        run: find . -name "*.py" -exec python -m py_compile {} \; && echo "All Python files OK"
+          python -m py_compile islamic/prayer_calc.py islamic/quran_hadith.py islamic/services.py ai/local_engine.py ai/voice_assistant.py ai/federated.py ai/image_guard.py security/yara_scanner.py editions/policy_engine.py sdk/halal_sdk.py
+      - name: Run Islamic Services unit tests
+        run: python -m unittest discover -s islamic -v
+      - name: Run Amina AI unit tests
+        run: python -m unittest discover -s ai -v
+      - name: Run Security scanner unit tests
+        run: python -m unittest discover -s security -v
+      - name: Run Editions policy unit tests
+        run: python -m unittest discover -s editions -v
+      - name: Run Developer SDK unit tests
+        run: python -m unittest discover -s sdk -v

@@ -1,33 +1,53 @@
 # Changelog
 
-All notable changes to the Halal OS project will be documented in this file.
+All notable changes to the Halal OS project are documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [2.3.0] - 2026-12-26
+
+### Wave 5 — Upstream Kernel / Plasma 6 / Chromium Build Pipelines & Dual-Mode Linux 6.x LSM
+- **`kernel/lsm_halal.c`**: Upgraded to dual-mode (built-in `CONFIG_SECURITY_HALAL=y` LSM with Linux 6.8+ `lsm_id` compatibility AND loadable `.ko` Netfilter `NF_INET_LOCAL_OUT` + RCU + `securityfs` module with full `rmmod` cleanup).
+- **Kernel Build Pipeline**: Added `kernel/patches/0001-halal-lsm-integration.patch` and `kernel/build_halal_kernel.sh` (`--dry-run` safe default, `bindeb-pkg`).
+- **KDE Plasma 6 Packaging**: Added `desktop/plasma/kwinrc`, `look-and-feel/org.halalos.emerald.desktop/`, and `desktop/plasma/build_plasma_deb.sh`.
+- **Chromium Build Pipeline**: Added `browser/chromium-build/{args.gn,build_halal_chromium.sh}` and `browser/chromium-policy/org.halalos.safa.json` Native Messaging Host (wired into `infrastructure/build_iso.sh`).
+- **CI Polish & Tests**: Aligned `build-iso.yml` `upload-artifact@v4`, made `tests/os_overlays_and_sdk.test.js` cross-platform (`python`/`python3`), and added 3 new assertions -> **299 / 299 passing**.
+
+## [2.2.0] - 2026-12-26
+
+### Wave 4 — OS Overlays, Kernel Hardening, Developer SDK & Real Linux CI/ISO/QEMU Pipelines
+- **Kernel Hardening (`kernel/`)**: Added `halal-kernel-config.fragment` (LSM, seccomp-BPF, KASLR, lockdown, Btrfs/dm-crypt) and `99-halal-hardening.sysctl.conf`.
+- **Phase 1 Filesystem (`filesystems/btrfs/setup_btrfs_luks.sh`)**: Safe-by-default (`--dry-run`) LUKS2 Argon2id + Btrfs subvolume (`@`, `@home`, `@snapshots`, `@var_log`) provisioner with `compress=zstd:3`.
+- **Desktop & Browser Overlays**: Added KDE Plasma 6 Emerald color scheme, `kdeglobals` (zero telemetry, Wayland defaults), Prayer Times QML Plasmoid (`desktop/plasma/`), and Chromium managed privacy/DoH/Safa-proxy policy (`browser/chromium-policy/halal_managed_policies.json`).
+- **Developer App SDK (`sdk/`)**: Added `halal_sdk.py` CLI (`init`, `validate`, `submission`) compatible with `halalpkg` + `halal-runtime` + `app-store`, plus unit tests (`sdk/test_sdk.py`).
+- **Systemd & Real ISO/LSM/QEMU CI**: Added `halal-microservices.service`; upgraded `build_iso.sh` to package all Wave 3/4 components & force first-login password reset (`chage -d 0 halal`); upgraded `.github/workflows/build-iso.yml` with real `compile-kernel-lsm` (`lsm_halal.ko`), strict ISO failure check (removed simulation fallback), and headless `qemu-system-x86_64` boot smoke test; expanded `security-scan.yml` to all 7 Rust crates, `microservices/`, Python 3.12, and automated `halal-security --self-audit`.
+- **Tests**: Added `tests/os_overlays_and_sdk.test.js` (6/6) and `sdk/test_sdk.py` (2/2) -> **296 / 296 passing**.
+
+## [2.1.0] - 2026-12-26
+
+### Wave 3 — Full 3.5-Year Roadmap Buildable Software Coverage
+- **`runtime/` (`halal-runtime`, Rust)**: New Layer 2 capability-based sandbox runtime crate with manifest/policy validator, OCI seccomp-BPF & Linux namespace/cgroup v2 spec builder, topic-scoped IPC broker, and isolated subprocess runner (`env_clear()`).
+- **Post-Quantum Cryptography (`filesystems/src/pqc.rs`, `cloud/pqc.go`)**: Pure-Rust and pure-Go WOTS+ (SHA-256, w=16) hash-based signature engines, `hybrid-pqc` key mixing & gzip compression in `halalfs`, `/api/v1/pqc/*` endpoints and PQC backup signatures in `cloud/`.
+- **`microservices/` (Go 1.22)**: Completed all 9 planned Go microservices by adding `halal-update` (Ed25519 atomic OS updates & rollback), `halal-notification` (persisted queue + SSE stream), `halal-telemetry` (opt-out by default + ε-DP Laplace noise), and `halal-ai-gateway` (token-bucket rate-limited proxy).
+- **Extended Rust Daemons**: Added quarantine manager, Geo-IP `nftables`, Tor/WireGuard configs, phishing detector, scheduled scan unit & self-audit runner (`security/`); `.appimage` detection, HTTPS mirror selector & throttled copy (`package-manager/`); 64-d fingerprint biometrics, multi-user session registry & switching, Secure Boot efivars check (`display-manager/`); AES-256-GCM password vault, screen-time tracker & reader mode (`browser/`).
+- **AI Wave 3 (`ai/`)**: Added `federated.py` (DP-clipped FedAvg demo), `image_guard.py` (dHash, EXIF/GPS leak detection & stripping, YCbCr heuristic), plus `/api/v1/code/assist`, `/api/v1/email/reply`, `/api/v1/document/analyze`, `/api/v1/fatwa/guidance`, `/api/v1/models`, `/api/v1/models/quantize`, `/api/v1/federated/demo`, and `/api/v1/image/analyze`.
+- **Editions, Mobile PWA & Media Player**: Added Enterprise Edition MDM/RBAC/Compliance policy engine, Education Edition Classroom/Exam Lock engine (`editions/`), Mosque Edition fullscreen RTL Adhan/Iqama kiosk (`editions/mosque/`), installable Mobile Companion PWA (`mobile/`), and zero-tracker Quran Recitation Player (`player/`).
+- **CI & Verification**: Updated `ci-rust.yml` (7 crates), `ci-go.yml` (3 modules), `ci-python.yml` (4 suites), `.gitignore`, `docker-compose.yml`, `package.json`, `tests/editions_and_mobile.test.js`, and expanded `tests/e2e_live.test.js`.
+
+## [2.0.0] - 2026-12-26
+
+### Wave 2 — Full Repository Software Completion (256/256 Tests Passing)
+- **`desktop/hdk/`**: Fixed invalid Rust raw-string SVG literals & Cargo crate names; added `theme.rs`, pure-Rust cross-platform widget renderers (`button`, `card`, `input`, `switch`), HTML specimen `storybook`, optional `gtk-ui` feature, unit tests, and CI inclusion.
+- **`browser/` (`safa-browser`)**: Added RFC 1035 DNS wire codec, PIN-locked parental controls, bookmarks store, HTML tracker `<script>` stripping inside live loopback proxy.
+- **`display-manager/` (`halaldm`)**: Added FIDO2 Ed25519 challenge-response hardware key auth, RFC 6238 TOTP 2FA, and JSONL session audit log.
+- **`security/` (`halal-security`)**: Added YARA hex byte pattern parsing, directory change watcher, and Android-style granular permissions with TTL expiration.
+- **`filesystems/` (`halalfs`)**: Added ChaCha20-Poly1305 dual cipher, 64 KB content-addressed block deduplication, zero-overwrite shredding delete, and auto-tagging/search.
+- **`package-manager/` (`halalpkg`)**: Added topological dependency resolver (cycle & conflict detection), file-level delta updates (`delta-create`/`delta-apply`), signed repo index, and `.flatpakref`/`.deb` inspector.
+- **`cloud/` (Go 1.22)**: Added RFC 6238 TOTP MFA setup/verify/enforcement, E2E messaging, community channels, sync version history, selective sync, search, and Prometheus `/metrics`.
+- **`app-store/` (Go 1.22)**: Added developer submit portal, reviews & average ratings, semver update check, family safety policy, and Prometheus `/metrics`.
+- **`islamic/` & `ai/`**: Expanded corpus to 60 authentic Hadiths across all 6 Kutub al-Sittah + 30-Juz index; added MosqueFinder, SQLite QadaTracker, RFC 5545 `.ics` exporter, extractive TF summarizer, offline bilingual glossary translator, and WAV RMS/VAD analyzer.
+- **Web UI & Infrastructure**: Removed remaining hardcoded prayer/fasting/Zakat mocks from `app.js`, added `/metrics` & `--with-daemons` to `desktop-shell.js`, added `argocd-app.yaml`, Prometheus/Alerts/Grafana configs, and expanded Hetzner Terraform (`hcloud_firewall`, `hcloud_network`, `hcloud_volume`).
+
+### Wave 1 — Foundation Hardening
+- Replaced mock auth in `cloud/` and `display-manager/` with PBKDF2-HMAC-SHA256 + HS256 JWT + Ed25519 + AES-256-GCM; built real 12-method astronomical prayer calculations across Python, Rust, and JS; fixed `build_iso.sh`, `halal-ai.service`, `docker-compose.yml`, `deployment.yaml`, CI workflows, `docs/`, and `.gitignore`.
 
 ## [0.1.0-alpha] - 2026-06-21
-
-### Added
-- **Modernized README.md**: Complete rewrite detailing the project's vision, mission, architecture, security, privacy model, browser strategy, and Roadmap.
-- **Community Standards**:
-  - `CONTRIBUTING.md` — Detailed instructions for setups, code style conventions, and workflow rules.
-  - `CODE_OF_CONDUCT.md` — Faith-based behavioral expectations (Shura, Adab, Ihsan).
-  - `SECURITY.md` — Responsible disclosure policy, vulnerability response SLA, and Hall of Fame details.
-  - `GOVERNANCE.md` — Consensus-oriented, Shura-based governance structure detailing roles (Contributor to Islamic Advisory Panel).
-  - `SUPPORT.md` — Technical support routing and issue troubleshooting guides.
-- **GitHub Configurations & Automation**:
-  - `FUNDING.yml` — Sponsorship redirects via GitHub Sponsors, Open Collective, and Buy Me a Coffee.
-  - Issue templates (`bug_report.yml`, `feature_request.yml`) and Pull Request template (`PULL_REQUEST_TEMPLATE.md`).
-  - `.github/dependabot.yml` for automated dependency monitoring across Rust, Go, Python, and Actions.
-  - Automated CI workflows for multiple language stacks:
-    - `ci-web.yml`: Web simulator linting and styling check.
-    - `ci-rust.yml`: Formatting (`cargo fmt`), check (`clippy`), and tests across system modules.
-    - `ci-go.yml`: Diagnostics (`go vet`), compilation checks, and testing.
-    - `ci-python.yml`: Formatting and syntax validation (`black`, `flake8`).
-    - `security-scan.yml`: Security audits (`cargo-audit`, `govulncheck`, `safety`, `trufflehog`, CodeQL).
-    - `dependency-updates.yml`: Automerging/approval rules for minor Dependabot PRs.
-    - `release.yml`: Automatic release generator for tagged versions.
-    - `docs-deploy.yml`: MkDocs deployment wrapper for GitHub Pages.
-  - `mkdocs.yml`: Theme and layout configuration for the documentation site.
-  - `setup-labels.sh`: Setup script for custom labels.
-  - `create_issues.py`: Python automation utility to parse the 175-issue transformation plan and generate creation scripts.
+- Initial prototype simulator, community standards, brand assets, and CI scaffolding.

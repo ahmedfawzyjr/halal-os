@@ -8,7 +8,10 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { exec } = require('child_process');
+const { exec, spawn } = require('child_process');
+let requestsTotal = 0;
+let withDaemons = false;
+const spawnedDaemons = [];
 
 // Parse command-line arguments & environment variables
 const args = process.argv.slice(2);
@@ -30,6 +33,8 @@ for (let i = 0; i < args.length; i++) {
     i++;
   } else if (arg === '--open' || arg === '-o') {
     shouldOpen = true;
+  } else if (arg === '--with-daemons') {
+    withDaemons = true;
   }
 }
 
@@ -91,6 +96,32 @@ const server = http.createServer(async (req, res) => {
   const parsedUrl = new URL(req.url, `http://${host}:${port}`);
   const pathname = decodeURIComponent(parsedUrl.pathname);
 
+  // Prometheus metrics endpoint
+  if (pathname === '/metrics') {
+    requestsTotal++;
+    const [aiLive, storeLive, cloudLive] = await Promise.all([
+      checkDaemonStatus(DAEMON_PORTS.ai),
+      checkDaemonStatus(DAEMON_PORTS.store),
+      checkDaemonStatus(DAEMON_PORTS.cloud)
+    ]);
+    res.writeHead(200, { 'Content-Type': 'text/plain; version=0.0.4' });
+    res.end(
+      `# HELP halal_shell_requests_total Total HTTP requests\n` +
+      `# TYPE halal_shell_requests_total counter\n` +
+      `halal_shell_requests_total ${requestsTotal}\n` +
+      `# HELP halal_shell_uptime_seconds Server uptime in seconds\n` +
+      `# TYPE halal_shell_uptime_seconds gauge\n` +
+      `halal_shell_uptime_seconds ${Math.floor(process.uptime())}\n` +
+      `# HELP halal_daemon_online Daemon health status\n` +
+      `# TYPE halal_daemon_online gauge\n` +
+      `halal_daemon_online{daemon="amina_ai"} ${aiLive ? 1 : 0}\n` +
+      `halal_daemon_online{daemon="halal_store"} ${storeLive ? 1 : 0}\n` +
+      `halal_daemon_online{daemon="amanah_cloud"} ${cloudLive ? 1 : 0}\n`
+    );
+    return;
+  }
+
+  requestsTotal++;
   // Health and Diagnostic endpoint
   if (pathname === '/health' || pathname === '/api/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -191,6 +222,22 @@ server.listen(port, host, () => {
   console.log(`  🔌 System Bridge: \x1b[33m${url}/api/system-bridge\x1b[0m`);
   console.log('------------------------------------------------------------');
   console.log('  Press Ctrl+C to shutdown server.\n');
+
+  if (withDaemons) {
+    const aiProc = spawn('python', ['ai/local_engine.py', '--serve', '--port', String(DAEMON_PORTS.ai)], {
+      cwd: __dirname,
+      stdio: 'inherit'
+    });
+    spawnedDaemons.push(aiProc);
+    const cleanup = () => {
+      for (const p of spawnedDaemons) {
+        try { p.kill('SIGTERM'); } catch { /* ignore */ }
+      }
+      process.exit(0);
+    };
+    process.on('SIGINT', cleanup);
+    process.on('SIGTERM', cleanup);
+  }
 
   if (shouldOpen) {
     const startCmd = process.platform === 'win32' ? `start ${url}` :

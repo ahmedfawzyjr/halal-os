@@ -3,12 +3,13 @@ name = "halalpkg"
 version = "2.0.0"
 edition = "2021"
 authors = ["Halal OS contributors"]
-description = "Rust-based atomic package installer verifying GPG metadata signatures and handling flatpak sandboxing hooks."
+description = "Halal Package Manager (hpm): Real .hpkg gzipped-tar packaging, Ed25519 signing/verification, atomic staging swap installation, and snapshot rollback."
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-sha2 = "0.11"
+sha2 = "0.10"
 tar = "0.4"
 flate2 = "1.0"
-sqlite = "0.37"
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+rand = "0.8"

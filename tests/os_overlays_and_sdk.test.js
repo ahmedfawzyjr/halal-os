@@ -1,0 +1,123 @@
+/**
+ * ☪ Halal OS — Wave 4 OS Overlays, Kernel Hardening, CI & Developer SDK Test Suite
+ */
+
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { execFileSync } = require('child_process');
+
+const ROOT = path.resolve(__dirname, '..');
+let passed = 0;
+
+function check(name, fn) {
+  fn();
+  passed++;
+  console.log(`  \x1b[32m✔\x1b[0m ${name}`);
+}
+
+console.log('\n===============================================================');
+console.log('☪ HALAL OS — OS OVERLAYS, KERNEL, CI & SDK TEST SUITE');
+console.log('===============================================================\n');
+
+check('Kernel Kconfig fragment & sysctl hardening rules exist and are complete', () => {
+  const kfrag = fs.readFileSync(path.join(ROOT, 'kernel/halal-kernel-config.fragment'), 'utf8');
+  assert(kfrag.includes('CONFIG_SECURITY_HALAL=y'));
+  assert(kfrag.includes('CONFIG_SECCOMP_FILTER=y'));
+  assert(kfrag.includes('CONFIG_HARDENED_USERCOPY=y'));
+  assert(kfrag.includes('CONFIG_BTRFS_FS=y'));
+
+  const sysctl = fs.readFileSync(path.join(ROOT, 'kernel/99-halal-hardening.sysctl.conf'), 'utf8');
+  assert(sysctl.includes('kernel.kptr_restrict = 2'));
+  assert(sysctl.includes('kernel.yama.ptrace_scope = 2'));
+  assert(sysctl.includes('kernel.unprivileged_bpf_disabled = 1'));
+  assert(sysctl.includes('net.ipv4.tcp_syncookies = 1'));
+});
+
+check('Btrfs + LUKS2 Argon2id provisioner enforces safe --dry-run default', () => {
+  const sh = fs.readFileSync(path.join(ROOT, 'filesystems/btrfs/setup_btrfs_luks.sh'), 'utf8');
+  assert(sh.includes('MODE="dry-run"'));
+  assert(sh.includes('luks2') && sh.includes('argon2id'));
+  assert(sh.includes('compress=zstd:3'));
+  assert(sh.includes('@snapshots'));
+});
+
+check('KDE Plasma 6 Emerald theme, kdeglobals & Prayer Plasmoid are valid', () => {
+  const colors = fs.readFileSync(path.join(ROOT, 'desktop/plasma/halal-emerald.colors'), 'utf8');
+  assert(colors.includes('ColorScheme=HalalEmerald'));
+  const kdeglobals = fs.readFileSync(path.join(ROOT, 'desktop/plasma/kdeglobals'), 'utf8');
+  assert(kdeglobals.includes('TelemetryLevel=0') && kdeglobals.includes('WaylandSession=true'));
+  const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'desktop/plasma/halal-prayer-plasmoid/metadata.json'), 'utf8'));
+  assert.strictEqual(meta['X-Plasma-API-Minimum-Version'], '6.0');
+  const qml = fs.readFileSync(path.join(ROOT, 'desktop/plasma/halal-prayer-plasmoid/contents/ui/main.qml'), 'utf8');
+  assert(qml.includes('127.0.0.1:8088/api/v1/prayer'));
+});
+
+check('Chromium managed policy enforces DoH, HTTPS-Only, Safa proxy & zero telemetry', () => {
+  const pol = JSON.parse(fs.readFileSync(path.join(ROOT, 'browser/chromium-policy/halal_managed_policies.json'), 'utf8'));
+  assert.strictEqual(pol.HttpsOnlyMode, 'force_enabled');
+  assert.strictEqual(pol.MetricsReportingEnabled, false);
+  assert.strictEqual(pol.SyncDisabled, true);
+  assert(pol.ProxyServer.includes('127.0.0.1:8888'));
+  assert(Array.isArray(pol.URLBlocklist) && pol.URLBlocklist.length >= 4);
+});
+
+check('halal-microservices.service & upgraded build_iso.sh + build-iso.yml have zero fake fallbacks', () => {
+  const svc = fs.readFileSync(path.join(ROOT, 'infrastructure/services/halal-microservices.service'), 'utf8');
+  assert(svc.includes('[Unit]') && svc.includes('[Service]') && svc.includes('NoNewPrivileges=true'));
+
+  const isoSh = fs.readFileSync(path.join(ROOT, 'infrastructure/build_iso.sh'), 'utf8');
+  assert(isoSh.includes('halal-runtime') && isoSh.includes('halal-microservices') && isoSh.includes('chage -d 0 halal'));
+
+  const wf = fs.readFileSync(path.join(ROOT, '.github/workflows/build-iso.yml'), 'utf8');
+  assert(wf.includes('compile-kernel-lsm') && wf.includes('qemu-system-x86_64'));
+  assert(!wf.includes('verified in simulation'));
+});
+
+check('Halal Developer SDK CLI init -> validate -> submission works end-to-end', () => {
+  const py = process.platform === 'win32' ? 'python' : 'python3';
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'halal-sdk-test-'));
+  try {
+    const appDir = path.join(tmp, 'my-halal-app');
+    const sdkPy = path.join(ROOT, 'sdk/halal_sdk.py');
+    execFileSync(py, [sdkPy, 'init', appDir, '--id', 'org.halalos.demo', '--name', 'Demo App'], { stdio: 'pipe' });
+    const val = JSON.parse(execFileSync(py, [sdkPy, 'validate', appDir], { encoding: 'utf8' }));
+    assert.strictEqual(val.valid, true);
+    const sub = JSON.parse(execFileSync(py, [sdkPy, 'submission', appDir], { encoding: 'utf8' }));
+    assert.strictEqual(sub.slug, 'org-halalos-demo');
+    assert.strictEqual(sub.hash.length, 64);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+check('Kernel dual-mode LSM, patch & build_halal_kernel.sh are valid', () => {
+  const lsm = fs.readFileSync(path.join(ROOT, 'kernel/lsm_halal.c'), 'utf8');
+  assert(lsm.includes('#ifdef MODULE') && lsm.includes('MODULE_LICENSE("GPL")') && lsm.includes('nf_register_net_hooks'));
+  const patch = fs.readFileSync(path.join(ROOT, 'kernel/patches/0001-halal-lsm-integration.patch'), 'utf8');
+  assert(patch.includes('CONFIG_SECURITY_HALAL') && patch.includes('security/halal/Kconfig'));
+  const kbuild = fs.readFileSync(path.join(ROOT, 'kernel/build_halal_kernel.sh'), 'utf8');
+  assert(kbuild.includes('MODE="dry-run"') && kbuild.includes('bindeb-pkg'));
+});
+
+check('KDE Plasma 6 kwinrc, Look-and-Feel theme & .deb packager are valid', () => {
+  const kwinrc = fs.readFileSync(path.join(ROOT, 'desktop/plasma/kwinrc'), 'utf8');
+  assert(kwinrc.includes('[Wayland]') && kwinrc.includes('OpenGL'));
+  const lnf = JSON.parse(fs.readFileSync(path.join(ROOT, 'desktop/plasma/look-and-feel/org.halalos.emerald.desktop/metadata.json'), 'utf8'));
+  assert.strictEqual(lnf.KPackageStructure, 'Plasma/LookAndFeel');
+  const debSh = fs.readFileSync(path.join(ROOT, 'desktop/plasma/build_plasma_deb.sh'), 'utf8');
+  assert(debSh.includes('dpkg-deb --build') && debSh.includes('halal-desktop-plasma'));
+});
+
+check('Chromium GN args, builder script & Safa native messaging manifest are valid', () => {
+  const gn = fs.readFileSync(path.join(ROOT, 'browser/chromium-build/args.gn'), 'utf8');
+  assert(gn.includes('enable_reporting = false') && gn.includes('enable_rlz = false') && gn.includes('ozone_platform_wayland = true'));
+  const cbuild = fs.readFileSync(path.join(ROOT, 'browser/chromium-build/build_halal_chromium.sh'), 'utf8');
+  assert(cbuild.includes('MODE="dry-run"') && cbuild.includes('gn gen out/Halal'));
+  const nm = JSON.parse(fs.readFileSync(path.join(ROOT, 'browser/chromium-policy/org.halalos.safa.json'), 'utf8'));
+  assert.strictEqual(nm.path, '/usr/local/bin/safa-browser');
+  assert.strictEqual(nm.type, 'stdio');
+});
+
+console.log(`\nSummary: ${passed} passed, 0 failed.\n`);

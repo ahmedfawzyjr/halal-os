@@ -3,10 +3,13 @@ name = "halaldm"
 version = "2.0.0"
 edition = "2021"
 authors = ["Halal OS contributors"]
-description = "Rust-based secure display manager featuring PAM authentication, FIDO2 hooks, and prayer schedule screensavers."
+description = "Halal OS display manager with PBKDF2-HMAC-SHA256 auth, lockout protection, biometric cosine matching, and astronomical prayer scheduling."
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-chrono = "0.4"
-tokio = { version = "1.0", features = ["full"] }
+sha2 = "0.10"
+sha1 = "0.10"
+hmac = "0.12"
+rand = "0.8"
+ed25519-dalek = { version = "2", features = ["rand_core"] }

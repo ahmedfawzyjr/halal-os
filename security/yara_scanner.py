@@ -118,24 +118,36 @@ def main():
             for file in files:
                 files_to_scan.append(os.path.join(root, file))
 
-    print(f"===============================================================")
-    print(f"🛡️  Halal OS Sovereign YARA & Telemetry Scanner")
-    print(f"Target: {target} ({len(files_to_scan)} files)")
-    print(f"Engine: Offline Air-Gapped Heuristics + YARA Compiler")
-    print(f"===============================================================\n")
-
     for fpath in files_to_scan:
         total_scanned += 1
         matches = scan_file(fpath)
         if matches:
             total_threats += len(matches)
             all_results[fpath] = matches
-            print(f"⚠️  [FLAGGED] {fpath}")
-            for m in matches:
-                print(f"    - Rule: {m.get('rule')} [{m.get('severity')}]")
-                print(f"      Desc: {m.get('description')}")
-        else:
-            print(f"✔  [SAFE] {fpath}")
+
+    if args.json:
+        import json as _json
+        payload = {
+            "target": target,
+            "total_scanned": total_scanned,
+            "total_threats": total_threats,
+            "clean": total_threats == 0,
+            "findings": all_results,
+        }
+        print(_json.dumps(payload, ensure_ascii=False, indent=2))
+        sys.exit(0 if total_threats == 0 else 2)
+
+    print(f"===============================================================")
+    print(f"🛡️  Halal OS Sovereign YARA & Telemetry Scanner")
+    print(f"Target: {target} ({len(files_to_scan)} files)")
+    print(f"Engine: Offline Air-Gapped Heuristics + YARA Compiler")
+    print(f"===============================================================\n")
+
+    for fpath, matches in all_results.items():
+        print(f"⚠️  [FLAGGED] {fpath}")
+        for m in matches:
+            print(f"    - Rule: {m.get('rule')} [{m.get('severity')}]")
+            print(f"      Desc: {m.get('description')}")
 
     print("\n---------------------------------------------------------------")
     print(f"Scan Finished: {total_scanned} files inspected | {total_threats} violations detected.")

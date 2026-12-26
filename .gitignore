@@ -8,6 +8,30 @@ node_modules/
 dist/
 target/
 src-tauri/target/
+browser/target/
+display-manager/target/
+security/target/
+filesystems/target/
+package-manager/target/
+runtime/target/
+
+# Python caches & generated runtime databases
+__pycache__/
+*.pyc
+*.pyo
+ai/amina_knowledge.db
+ai/qada.db
+
+# Go runtime state & local secret files
+cloud/cloud_ledger.json
+cloud/users.json
+cloud/revoked_jtis.json
+cloud/jwt.secret
+cloud/data/
+app-store/store_catalog.json
+app-store/ed25519_root.key
+app-store/data/
+microservices/data/
 
 # Local/temp files
 *.log
@@ -17,6 +41,10 @@ temp/
 *.msi
 *.exe
 *.iso
+*.sig
+*.hpkg
+halaldm_users.json
+halaldm_sessions.json
 
 # Exclude antigravity workspace metadata and project plan documents
 antigravity/

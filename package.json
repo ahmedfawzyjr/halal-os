@@ -1,27 +1,34 @@
 {
   "name": "halal-os",
   "version": "2.0.0",
-  "description": "Halal OS (نظام حلال) - World's First Sovereign Islamic Operating System Simulator, HDK & Microservices Suite",
+  "description": "Halal OS (نظام حلال) - Open-Source Privacy-First Islamic Operating System Stack, HDK & Microservices Suite",
   "main": "desktop-shell.js",
   "scripts": {
     "start": "node desktop-shell.js --open",
     "serve": "node desktop-shell.js --port 3000",
     "dev": "node desktop-shell.js --port 3000 --open",
-    "ai": "python ai/local_engine.py --serve",
-    "ai:test": "python ai/local_engine.py",
-    "store": "go run app-store/main.go",
-    "cloud": "go run cloud/main.go",
+    "ai": "python ai/local_engine.py --serve --port 8088",
+    "ai:test": "python -m unittest discover -s ai -v",
+    "store": "go run ./app-store",
+    "cloud": "go run ./cloud",
     "build:iso": "bash infrastructure/build_iso.sh",
     "build:iso:docker": "node -e \"process.platform === 'win32' ? require('child_process').execSync('powershell infrastructure/build_iso_docker.ps1', {stdio:'inherit'}) : require('child_process').execSync('bash infrastructure/build_iso_docker.sh', {stdio:'inherit'})\"",
     "qemu": "node -e \"process.platform === 'win32' ? require('child_process').execSync('powershell infrastructure/run_qemu.ps1', {stdio:'inherit'}) : require('child_process').execSync('bash infrastructure/run_qemu.sh', {stdio:'inherit'})\"",
     "test:iso": "node tests/iso_pipeline.test.js",
     "test:ui": "node tests/tauri_and_ui.test.js",
     "test:tauri": "node tests/tauri_and_ui.test.js",
+    "test:python": "python -m unittest discover -s islamic -v && python -m unittest discover -s ai -v && python -m unittest discover -s security -v && python -m unittest discover -s editions -v && python -m unittest discover -s sdk -v",
+    "test:go": "cd cloud && go test -v ./... && cd ../app-store && go test -v ./... && cd ../microservices && go test -v ./...",
+    "test:rust": "cd browser && cargo test && cd ../display-manager && cargo test && cd ../security && cargo test && cd ../filesystems && cargo test && cd ../package-manager && cargo test && cd ../runtime && cargo test && cd ../desktop/hdk && cargo test",
+    "test:editions": "node tests/editions_and_mobile.test.js",
+    "test:overlays": "node tests/os_overlays_and_sdk.test.js",
+    "test:e2e": "node tests/e2e_live.test.js",
     "tauri": "tauri",
     "tauri:dev": "node build-dist.js && tauri dev",
     "tauri:build": "node build-dist.js && tauri build",
     "build:dist": "node build-dist.js",
-    "test": "node tests/integration.test.js && node tests/iso_pipeline.test.js && node tests/tauri_and_ui.test.js"
+    "test": "node tests/integration.test.js && node tests/iso_pipeline.test.js && node tests/tauri_and_ui.test.js && node tests/editions_and_mobile.test.js && node tests/os_overlays_and_sdk.test.js",
+    "test:all": "npm test && npm run test:python && npm run test:go && npm run test:rust && npm run test:e2e"
   },
   "keywords": [
     "halal-os",
@@ -36,7 +43,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/halalos/halal-os"
+    "url": "https://github.com/ahmedfawzyjr/halal-os"
   },
   "engines": {
     "node": ">=18.0.0"

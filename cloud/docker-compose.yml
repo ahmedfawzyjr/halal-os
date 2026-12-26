@@ -47,7 +47,7 @@ services:
       HALAL_CLOUD_DATA_DIR: /var/lib/halal-os/cloud
       HALAL_CLOUD_SECRET: ${HALAL_CLOUD_SECRET:-}
     ports:
-      - "8082:8082"
+      - "127.0.0.1:8082:8082"
     volumes:
       - clouddata:/var/lib/halal-os/cloud
     healthcheck:
@@ -64,7 +64,7 @@ services:
       dockerfile: Dockerfile
     container_name: halal_app_store
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     volumes:
       - storedata:/var/lib/halal-os/store
     healthcheck:
@@ -84,8 +84,9 @@ services:
       PORT: "8084"
       HALAL_SERVICES_DATA_DIR: /var/lib/halal-microservices
       HALAL_AMINA_URL: http://host.docker.internal:8088
+      HALAL_UPDATE_ADMIN_TOKEN: ${HALAL_UPDATE_ADMIN_TOKEN:-}
     ports:
-      - "8084:8084"
+      - "127.0.0.1:8084:8084"
     volumes:
       - svcdata:/var/lib/halal-microservices
     healthcheck:

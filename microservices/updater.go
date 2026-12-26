@@ -4,6 +4,7 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -40,6 +41,8 @@ type UpdaterService struct {
 	privKey ed25519.PrivateKey
 	pubKey  ed25519.PublicKey
 	state   UpdateState
+
+	adminToken string // required to publish, apply or roll back
 }
 
 func NewUpdaterService(dataDir string) (*UpdaterService, error) {
@@ -62,6 +65,10 @@ func NewUpdaterService(dataDir string) (*UpdaterService, error) {
 			return nil, err
 		}
 	}
+	adminToken, err := loadAdminToken(dataDir)
+	if err != nil {
+		return nil, err
+	}
 	svc := &UpdaterService{
 		dataDir: dataDir,
 		privKey: priv,
@@ -72,6 +79,7 @@ func NewUpdaterService(dataDir string) (*UpdaterService, error) {
 			Releases:       make([]OSRelease, 0),
 			History:        make([]string, 0),
 		},
+		adminToken: adminToken,
 	}
 	svc.load()
 	if len(svc.state.Releases) == 0 {
@@ -81,6 +89,48 @@ func NewUpdaterService(dataDir string) (*UpdaterService, error) {
 		svc.save()
 	}
 	return svc, nil
+}
+
+// loadAdminToken takes HALAL_UPDATE_ADMIN_TOKEN, else the token stored in the data
+// directory, creating it on first start so the service is never open by default.
+func loadAdminToken(dataDir string) (string, error) {
+	const minLen = 32
+	if token := os.Getenv("HALAL_UPDATE_ADMIN_TOKEN"); token != "" {
+		if len(token) < minLen {
+			return "", fmt.Errorf("HALAL_UPDATE_ADMIN_TOKEN must have at least %d characters", minLen)
+		}
+		return token, nil
+	}
+	path := filepath.Join(dataDir, "admin.token")
+	raw, err := os.ReadFile(path)
+	if err == nil {
+		token := strings.TrimSpace(string(raw))
+		if len(token) < minLen {
+			return "", fmt.Errorf("%s is damaged: delete it to generate a new token", path)
+		}
+		return token, nil
+	}
+	if !os.IsNotExist(err) {
+		return "", err
+	}
+	buf := make([]byte, 32)
+	if _, err := rand.Read(buf); err != nil {
+		return "", err
+	}
+	token := hex.EncodeToString(buf)
+	return token, os.WriteFile(path, []byte(token+"\n"), 0600)
+}
+
+func (u *UpdaterService) requireAdmin(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !ok || subtle.ConstantTimeCompare([]byte(token), []byte(u.adminToken)) != 1 {
+			w.Header().Set("WWW-Authenticate", "Bearer")
+			writeJSON(w, http.StatusUnauthorized, map[string]interface{}{"status": "error", "message": "Update admin token required"})
+			return
+		}
+		next(w, r)
+	}
 }
 
 func (u *UpdaterService) statePath() string { return filepath.Join(u.dataDir, "update_state.json") }

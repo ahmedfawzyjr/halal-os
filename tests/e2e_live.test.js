@@ -194,11 +194,14 @@ async function main() {
 
     // Go Microservices Hub (halal-update, halal-notification, halal-telemetry, halal-ai-gateway)
     const relHash = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
-    const pub = await reqJson('POST', 'http://127.0.0.1:8184/api/v1/updates/publish', { version: '2.1.0', channel: 'stable', sha256: relHash, notes: 'E2E' });
+    const relBody = { version: '2.1.0', channel: 'stable', sha256: relHash, notes: 'E2E' };
+    assert.strictEqual((await reqJson('POST', 'http://127.0.0.1:8184/api/v1/updates/publish', relBody)).status, 401);
+    const updToken = fs.readFileSync(path.join(tmpDir, 'svc_data', 'updater', 'admin.token'), 'utf8').trim();
+    const pub = await reqJson('POST', 'http://127.0.0.1:8184/api/v1/updates/publish', relBody, updToken);
     assert.strictEqual(pub.status, 201);
-    const appRes = await reqJson('POST', 'http://127.0.0.1:8184/api/v1/updates/apply', pub.json.release);
+    const appRes = await reqJson('POST', 'http://127.0.0.1:8184/api/v1/updates/apply', pub.json.release, updToken);
     assert.strictEqual(appRes.json.current_version, '2.1.0');
-    const rbRes = await reqJson('POST', 'http://127.0.0.1:8184/api/v1/updates/rollback', {});
+    const rbRes = await reqJson('POST', 'http://127.0.0.1:8184/api/v1/updates/rollback', {}, updToken);
     assert.strictEqual(rbRes.json.current_version, '2.0.0');
     const notif = await reqJson('POST', 'http://127.0.0.1:8184/api/v1/notifications/send', { recipient: 'e2e', category: 'adhan', title: 'Dhuhr' });
     assert.strictEqual(notif.status, 201);

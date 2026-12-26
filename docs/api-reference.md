@@ -50,6 +50,11 @@
 ## Halal Microservices Hub (`http://127.0.0.1:8084`)
 - `GET /health`, `GET /metrics` (Prometheus)
 - **`halal-update`**: `GET /api/v1/updates/manifest?channel=stable`, `POST /api/v1/updates/publish`, `POST /api/v1/updates/apply` (Ed25519 verified), `POST /api/v1/updates/rollback`, `GET /api/v1/updates/status`
+  - `publish`, `apply` and `rollback` need `Authorization: Bearer <token>` (401 otherwise). The token is `HALAL_UPDATE_ADMIN_TOKEN` (at least 32 characters) or, when unset, the one generated in `<data-dir>/updater/admin.token` on first start (mode 0600).
 - **`halal-notification`**: `POST /api/v1/notifications/send`, `GET /api/v1/notifications/list?user=...`, `POST /api/v1/notifications/ack`, `GET /api/v1/notifications/stream?user=...` (SSE; `?once=1` snapshot)
 - **`halal-telemetry`**: `POST /api/v1/telemetry/consent`, `POST /api/v1/telemetry/event` (403 unless opted in; PII discarded), `GET /api/v1/telemetry/aggregate?epsilon=1.0` (Laplace ε-DP)
 - **`halal-ai-gateway`**: `GET /api/v1/ai/models`, `POST /api/v1/ai/route` (token-bucket rate-limited proxy to Amina / Ollama)
+
+## Network exposure of the Go services (store, cloud, microservices)
+- They listen on `127.0.0.1` only. Set `HALAL_BIND_ADDR` (for example `0.0.0.0`) to accept other machines; the Docker images set it, and `cloud/docker-compose.yml` publishes the ports on the host's loopback.
+- Browser requests are accepted only from pages on `localhost`/`127.0.0.1` and the Tauri shell; any other `Origin` gets 403. Add origins, comma separated, with `HALAL_ALLOWED_ORIGINS=https://shell.example.org`.

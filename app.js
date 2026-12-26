@@ -7242,12 +7242,41 @@ function testAdhanAudio() {
    5. SOVEREIGN DESKTOP WIDGETS RUNTIME
    ================================================================ */
 
+const HIJRI_MONTH_NAMES = {
+  1: "Muharram", 2: "Safar", 3: "Rabi al-Awwal", 4: "Rabi al-Thani", 5: "Jumada al-Ula", 6: "Jumada al-Akhirah",
+  7: "Rajab", 8: "Shaban", 9: "Ramadan", 10: "Shawwal", 11: "Dhul-Qadah", 12: "Dhul-Hijjah"
+};
+
+/** Tabular Gregorian-to-Hijri conversion; same algorithm as islamic/prayer_calc.py and hdk/src/hijri.rs. */
+function gregorianToHijri(date) {
+  const div = (a, b) => Math.trunc(a / b);
+  const jd = Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000) + 2440588;
+  let l = jd - 1948440 + 10632;
+  const n = div(l - 1, 10631);
+  l = l - 10631 * n + 354;
+  const j = div(10985 - l, 5316) * div(50 * l, 17719) + div(l, 5670) * div(43 * l, 15238);
+  l = l - div(30 - j, 15) * div(17719 * j, 50) - div(j, 16) * div(15238 * j, 43) + 29;
+  const month = div(24 * l, 709);
+  return { year: 30 * n + j - 30, month, day: l - div(709 * month, 24) };
+}
+
+function formatHijriDate(date) {
+  const h = gregorianToHijri(date);
+  return `${h.day} ${HIJRI_MONTH_NAMES[h.month]} ${h.year}`;
+}
+
+function formatTime12h(hhmm) {
+  const [h, m] = hhmm.split(":").map(Number);
+  return `${String(h % 12 || 12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
+}
+
 function updateDesktopWidgets() {
   try {
     const now = new Date();
     const currTotalMin = now.getHours() * 60 + now.getMinutes();
     
-    // 1. Prayer Times Calculation & Synchronization
+    // 1. Prayer Times Calculation & Synchronization (recomputed so the times roll over with the date)
+    syncLivePrayerSchedule();
     if (typeof prayerSchedule !== 'undefined') {
       const parsedPrayers = {};
       for (let p in prayerSchedule) {
@@ -7295,26 +7324,25 @@ function updateDesktopWidgets() {
       const countEl = document.getElementById("widget-next-prayer-countdown");
       if (countEl) countEl.textContent = countdownText;
 
-      const gridEl = document.getElementById("widget-prayers-grid");
-      if (gridEl) {
-        gridEl.innerHTML = Object.entries(prayerSchedule).map(([pName, pTime]) => `
-          <div class="widget-prayer-item ${pName === nextP ? 'active' : ''}">
-            <span class="widget-p-name">${pName}</span>
-            <span class="widget-p-time">${pTime}</span>
-          </div>
-        `).join("");
-      }
+      const widgetKeys = { fajr: "Fajr", sunrise: "Shuruq", dhuhr: "Dhuhr", asr: "Asr", maghrib: "Maghrib", isha: "Isha" };
+      document.querySelectorAll("#widget-prayer-list .widget-prayer-item").forEach((item) => {
+        const key = item.dataset.prayer;
+        const timeEl = document.getElementById(`w-${key}-time`);
+        if (timeEl) timeEl.textContent = formatTime12h(prayerSchedule[widgetKeys[key]]);
+        item.classList.toggle("active", widgetKeys[key] === nextP);
+      });
     }
 
     // 2. Hijri & Gregorian Calendar Widget
-    const hijriBadge = document.getElementById("widget-hijri-date-badge");
-    const gregBadge = document.getElementById("widget-gregorian-date");
-    const topHijriEl = document.getElementById("top-hijri-date");
-    if (hijriBadge && topHijriEl) {
-      hijriBadge.textContent = topHijriEl.textContent || "15 Dhul-Hijjah 1447 AH";
-    }
-    if (gregBadge) {
-      gregBadge.textContent = now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    const hijriText = formatHijriDate(now);
+    ["top-hijri-date", "widget-hijri-date-display"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = hijriText;
+    });
+    const gregEl = document.getElementById("widget-gregorian-date-display");
+    if (gregEl) {
+      const part = (options) => now.toLocaleDateString("en-GB", options);
+      gregEl.textContent = `${part({ weekday: "long" })}, ${part({ day: "numeric", month: "long", year: "numeric" })}`;
     }
 
     // 3. Daily Hadith Quote Widget
@@ -7368,7 +7396,7 @@ function initTauriBridge() {
       try {
         let nextPrayer = "Fajr";
         let timeRemaining = "1h 30m";
-        let hijriDate = "15 Dhul-Hijjah 1447";
+        const hijriDate = formatHijriDate(new Date());
 
         const topPrayerEl = document.getElementById("top-prayer-text");
         if (topPrayerEl && topPrayerEl.textContent) {
@@ -7377,11 +7405,6 @@ function initTauriBridge() {
             nextPrayer = parts[0];
             timeRemaining = parts[1];
           }
-        }
-
-        const hijriEl = document.getElementById("top-hijri-date") || document.getElementById("lbl-cal-hijri-month");
-        if (hijriEl && hijriEl.textContent) {
-          hijriDate = hijriEl.textContent.trim();
         }
 
         invoke('update_tray_prayer_status', {

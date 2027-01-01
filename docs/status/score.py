@@ -10,7 +10,7 @@ PARTIAL = {
     "kernel": ["Hardware compatibility", "Driver support", "Kernel telemetry blocking"],
     "desktop": ["Quran reader widget", "Halal app indicators", "Multi-monitor", "Touchscreen"],
     "login": ["Face login", "FIDO2", "YubiKey", "Fingerprint", "Session management", "Quick user switching", "Remote desktop"],
-    "security": ["USB scanning", "VPN", "Container integration"],
+    "security": ["USB scanning", "Scheduled scans", "VPN", "Container integration"],
     "packages": [],
     "store": ["Family sharing"],
     "browser": ["Full browser build", "VPN"],
@@ -34,7 +34,20 @@ ABSENT = {
     "store": ["In-app purchases", "Gift cards", "Subscriptions"],
     "ai": ["NPU support"],
 }
+# Written, but the check that proves it in the built system has not passed yet.
+# Take a line out once the ISO test has shown it.
+PENDING = {
+    "kernel": ["Hardened kernel config"],
+    "login": ["Secure boot", "Lock screen with prayer times"],
+    "packages": ["Update scheduling"],
+    "store": ["Beta programme"],
+    "ai": ["Speech to text", "Offline voice", "Multi-language voice"],
+    "storage": ["Btrfs copy-on-write", "Btrfs snapshots", "Btrfs compression", "Btrfs subvolumes", "RAID", "Self-healing"],
+    "access": ["Voice control"],
+}
 MILESTONES = {
+    "Installs to disk": 0,
+
     "halaldm is the login screen": 0, "ISO in a public release": 0,
     "Tested on real hardware": 0, "Independent security audit": 0,
 }
@@ -45,7 +58,7 @@ def main():
     data = json.loads(path.read_text(encoding="utf-8"))
     for area in data["areas"]:
         names = {f["name"] for f in area["features"]}
-        half, none = PARTIAL[area["name"]], ABSENT.get(area["name"], [])
+        half, none = PARTIAL[area["name"]] + PENDING.get(area["name"], []), ABSENT.get(area["name"], [])
         unknown = set(half + none) - names
         if unknown:
             raise SystemExit(f"{area['name']}: unknown features {sorted(unknown)}")

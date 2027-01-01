@@ -34,7 +34,7 @@
     {
      "name": "Kernel sandboxing",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Kernel telemetry blocking",
@@ -44,12 +44,12 @@
     {
      "name": "Custom security module",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Privacy networking stack",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     }
    ]
   },
@@ -71,17 +71,17 @@
     {
      "name": "Privacy settings",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "AI widgets",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Prayer notifications",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Quran reader widget",
@@ -96,7 +96,7 @@
     {
      "name": "Window management",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Dark and light themes",
@@ -106,7 +106,7 @@
     {
      "name": "Multi-monitor",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "Touchscreen",
@@ -116,7 +116,7 @@
     {
      "name": "Accessibility",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     }
    ]
   },
@@ -133,7 +133,7 @@
     {
      "name": "Password login",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "FIDO2",
@@ -143,7 +143,7 @@
     {
      "name": "YubiKey",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "Fingerprint",
@@ -158,7 +158,7 @@
     {
      "name": "Multi-user",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Session management",
@@ -173,7 +173,7 @@
     {
      "name": "Islamic greetings",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Quick user switching",
@@ -183,7 +183,7 @@
     {
      "name": "Remote desktop",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     }
    ]
   },
@@ -195,12 +195,12 @@
     {
      "name": "Application firewall",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Traffic monitoring",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Outbound blocking",
@@ -210,7 +210,7 @@
     {
      "name": "Geo-blocking",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "AI threat detection",
@@ -230,17 +230,17 @@
     {
      "name": "Tor",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Real-time scanning",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Behavioural analysis",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Malware detection",
@@ -255,7 +255,7 @@
     {
      "name": "USB scanning",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "Scheduled scans",
@@ -275,22 +275,22 @@
     {
      "name": "App isolation",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Filesystem sandbox",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Network sandbox",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Permission-based access",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Container integration",
@@ -305,47 +305,47 @@
     {
      "name": "Flatpak compatibility",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Granular permissions",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Permission review",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Privacy dashboard",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Permission auditing",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Temporary permissions",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Location control",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Camera and mic blocking",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Clipboard control",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     }
    ]
   },
@@ -357,17 +357,17 @@
     {
      "name": ".deb",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": ".flatpak",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": ".appimage",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": ".hpkg",
@@ -412,27 +412,27 @@
     {
      "name": "Repository management",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Mirror selection",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Bandwidth limiting",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Parallel downloads",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Update scheduling",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     }
    ]
   },
@@ -444,7 +444,7 @@
     {
      "name": "Real app installation",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Curated apps",
@@ -469,7 +469,7 @@
     {
      "name": "App verification",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Content filtering",
@@ -494,12 +494,12 @@
     {
      "name": "Beta programme",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "Private analytics",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Open source highlighting",
@@ -516,12 +516,12 @@
     {
      "name": "Full browser build",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "Privacy browsing",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Ad blocking",
@@ -541,37 +541,37 @@
     {
      "name": "Prayer reminders",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Quran search",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Hadith search",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "News aggregator",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "DoH and DoT",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Tor",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "VPN",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "Password manager",
@@ -581,22 +581,22 @@
     {
      "name": "Bookmark sync",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Reader mode",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "PDF viewer",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Filtered extensions",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Parental controls",
@@ -606,7 +606,7 @@
     {
      "name": "Screen time",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     }
    ]
   },
@@ -643,7 +643,7 @@
     {
      "name": "Quran search",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Hadith search",
@@ -668,7 +668,7 @@
     {
      "name": "Text to speech",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Speech to text",
@@ -698,12 +698,12 @@
     {
      "name": "Model management",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Custom training",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "Developer API",
@@ -713,7 +713,7 @@
     {
      "name": "Model marketplace",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Private inference",
@@ -733,7 +733,7 @@
     {
      "name": "GPU acceleration",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "NPU support",
@@ -773,17 +773,17 @@
     {
      "name": "Weather",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "News summaries",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Smart home",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Multi-language voice",
@@ -798,7 +798,7 @@
     {
      "name": "Voice customization",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     }
    ]
   },
@@ -825,7 +825,7 @@
     {
      "name": "Adhan notifications",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Iqama timer",
@@ -835,7 +835,7 @@
     {
      "name": "Prayer tracking",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Missed prayer log",
@@ -850,17 +850,17 @@
     {
      "name": "Full Quran text",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Quran translations",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Tafsir",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Recitation audio",
@@ -875,32 +875,32 @@
     {
      "name": "Quran search",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Word-by-word",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "Tajweed rules",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Memorization tools",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Reading plans",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Hadith collections",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Hadith search and filter",
@@ -915,17 +915,17 @@
     {
      "name": "Hadith translation",
      "baseline": 1.0,
-     "now": 1.0
+     "now": 0.5
     },
     {
      "name": "Hadith bookmarks",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Daily hadith",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Qibla direction",
@@ -940,7 +940,7 @@
     {
      "name": "AR Qibla",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "Location-based Qibla",
@@ -950,7 +950,7 @@
     {
      "name": "Zakat assets",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Nisab",
@@ -965,27 +965,27 @@
     {
      "name": "Multiple currencies",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Gold and silver prices",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Zakat history",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Charity finder",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "Hijri calendar",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Date conversion",
@@ -1010,7 +1010,7 @@
     {
      "name": "Eid notifications",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     }
    ]
   },
@@ -1022,7 +1022,7 @@
     {
      "name": "File sync",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Settings sync",
@@ -1032,12 +1032,12 @@
     {
      "name": "Bookmark sync",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Password sync",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "App data sync",
@@ -1062,47 +1062,47 @@
     {
      "name": "Automatic backup",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Incremental backup",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Full system backup",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "File-level backup",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Cloud storage integration",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Local backup",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Backup scheduling",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Recovery tools",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Single sign-on",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "MFA",
@@ -1112,62 +1112,62 @@
     {
      "name": "Passwordless",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Identity verification",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "Account recovery",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Family accounts",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Organization accounts",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Cloud storage",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "File sharing",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Collaboration",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Document editing",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Media streaming",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Storage quotas",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Storage deduplication",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Instant messaging",
@@ -1177,32 +1177,32 @@
     {
      "name": "Video calls",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "Voice calls",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "Group chats",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "E2E messaging",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Message file sharing",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Screen sharing",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "Community channels",
@@ -1217,27 +1217,27 @@
     {
      "name": "Profile management",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Privacy controls",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Data portability",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Account deletion",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "GDPR tools",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Islamic privacy principles",
@@ -1274,7 +1274,7 @@
     {
      "name": "RAID",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "Self-healing",
@@ -1284,12 +1284,12 @@
     {
      "name": "Mounted halalfs",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "halalfs copy-on-write",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Native encryption",
@@ -1299,7 +1299,7 @@
     {
      "name": "Auto organization",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Deduplication",
@@ -1319,7 +1319,7 @@
     {
      "name": "Versioning",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Integrity checking",
@@ -1351,7 +1351,7 @@
     {
      "name": "halal-storage",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "halal-search",
@@ -1371,12 +1371,12 @@
     {
      "name": "halal-update",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "halal-store",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "halal-notification",
@@ -1408,7 +1408,7 @@
     {
      "name": "Podman",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "ArgoCD",
@@ -1418,27 +1418,27 @@
     {
      "name": "Kubernetes",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Prometheus",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Grafana",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Loki",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "OpenTelemetry",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Hetzner",
@@ -1448,7 +1448,7 @@
     {
      "name": "DigitalOcean",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     }
    ]
   },
@@ -1460,7 +1460,7 @@
     {
      "name": "Active Directory",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "Group policy",
@@ -1470,42 +1470,42 @@
     {
      "name": "Remote management",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Deployment tools",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "License management",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Audit logging",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Compliance reporting",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Custom branding",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "Classroom management",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Student monitoring",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Education content filtering",
@@ -1520,17 +1520,17 @@
     {
      "name": "Education collaboration",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "LMS integration",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "Islamic curriculum",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "Mosque kiosk",
@@ -1552,7 +1552,7 @@
     {
      "name": "Screen reader",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "High contrast",
@@ -1572,17 +1572,17 @@
     {
      "name": "Voice control",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "Eye tracking",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 0.5
     },
     {
      "name": "Switch access",
      "baseline": 0.0,
-     "now": 0.0
+     "now": 1.0
     },
     {
      "name": "RTL",
@@ -1602,7 +1602,7 @@
     {
      "name": "Islamic calendar",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Prayer localization",
@@ -1612,7 +1612,7 @@
     {
      "name": "Quran translations",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     }
    ]
   }
@@ -1636,12 +1636,12 @@
   {
    "name": "ISO boots to login",
    "baseline": 0.5,
-   "now": 0.5
+   "now": 1.0
   },
   {
    "name": "Graphical desktop in ISO",
    "baseline": 0.5,
-   "now": 0.5
+   "now": 1.0
   },
   {
    "name": "Installs to disk",
@@ -1656,12 +1656,12 @@
   {
    "name": "Store installs apps",
    "baseline": 0.0,
-   "now": 0.0
+   "now": 1.0
   },
   {
    "name": "System updates itself",
    "baseline": 0.0,
-   "now": 0.0
+   "now": 1.0
   },
   {
    "name": "ISO in a public release",

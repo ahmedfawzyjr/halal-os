@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=Halal OS login
+Comment=Login with the Hijri date and prayer times
+Exec=/usr/local/bin/halal-login
+Type=Application

@@ -1,0 +1,296 @@
+#!/usr/bin/python3
+"""Halal OS login and lock screen (a LightDM greeter).
+
+Shows the greeting, the Hijri date and today's prayer times next to the login.
+PAM decides what is asked for, so a fingerprint or a security key works too.
+"""
+import datetime
+import locale
+import os
+import re
+import sys
+import zoneinfo
+
+import gi
+
+gi.require_version("Gdk", "3.0")
+gi.require_version("Gtk", "3.0")
+gi.require_version("LightDM", "1")
+from gi.repository import Gdk, GLib, Gtk, LightDM  # noqa: E402
+
+sys.path.insert(0, os.environ.get("HALAL_ISLAMIC_DIR", "/usr/share/halalos/islamic"))
+
+STATE = os.path.expanduser("~/last-user")
+PRAYERS = {"fajr": ("الفجر", "Fajr"), "dhuhr": ("الظهر", "Dhuhr"), "asr": ("العصر", "Asr"),
+           "maghrib": ("المغرب", "Maghrib"), "isha": ("العشاء", "Isha")}
+TEXT = {
+    "salam": ("السلام عليكم ورحمة الله", "Assalamu alaikum"),
+    "password": ("كلمة السر", "Password"),
+    "login": ("دخول", "Log in"),
+    "unlock": ("فتح القفل", "Unlock"),
+    "wrong": ("لم يتم الدخول. حاول مرة أخرى.", "That did not work. Try again."),
+    "failed": ("تعذر بدء الجلسة.", "The session could not start."),
+    "next": ("الصلاة القادمة", "Next prayer"),
+    "near": ("حسب مدينة المنطقة الزمنية", "For the time zone's city"),
+    "suspend": ("سكون", "Sleep"), "restart": ("إعادة التشغيل", "Restart"), "shutdown": ("إيقاف", "Shut down"),
+}
+CSS = b"""
+window { background: linear-gradient(135deg, #04211d, #0d5a55 60%, #062925); color: #f0f7f4; font-family: Inter, "Noto Sans Arabic", sans-serif; }
+.card { background: rgba(4, 26, 20, 0.72); border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 18px; padding: 32px; }
+.clock { font-size: 72px; font-weight: 300; }
+.salam { font-size: 26px; color: #e8c766; font-family: Amiri, serif; }
+.quiet { color: #b9d2ca; }
+.next { color: #e8c766; font-weight: bold; }
+.error { color: #ffb4a9; }
+entry, combobox button { min-height: 38px; border-radius: 10px; }
+button.login { background: #0d7377; color: white; border: none; border-radius: 10px; min-height: 38px; }
+"""
+
+
+def system_zone():
+    """The time zone name that /etc/localtime points to."""
+    target = os.path.realpath("/etc/localtime")
+    return target.split("/zoneinfo/", 1)[1] if "/zoneinfo/" in target else "UTC"
+
+
+def zone_place(zone, table="/usr/share/zoneinfo/zone.tab"):
+    """(latitude, longitude, country) of a time zone's city, or None."""
+    try:
+        with open(table, encoding="utf-8") as lines:
+            for line in lines:
+                fields = line.rstrip("\n").split("\t")
+                if not line.startswith("#") and len(fields) > 2 and fields[2] == zone:
+                    return (*map(degrees, re.findall(r"[+-]\d+", fields[1])), fields[0])
+    except OSError:
+        pass
+    return None
+
+
+def degrees(text):
+    """ISO 6709 +DDMM, +DDDMM or with seconds, to degrees."""
+    sign, digits = (-1 if text[0] == "-" else 1), text[1:]
+    whole = 2 if len(digits) in (4, 6) else 3
+    rest = digits[whole:]
+    return sign * (int(digits[:whole]) + int(rest[:2]) / 60 + int(rest[2:] or 0) / 3600)
+
+
+def method_for(country):
+    """The calculation method commonly used in a country."""
+    return {"AE": "gulf", "OM": "gulf", "BH": "gulf", "QA": "qatar", "KW": "kuwait", "SA": "umm_al_qura", "YE": "umm_al_qura", "IR": "tehran", "EG": "egyptian", "SD": "egyptian", "LY": "egyptian", "PK": "karachi", "IN": "karachi", "BD": "karachi",
+                                 "US": "isna", "CA": "isna", "TR": "turkey", "SG": "singapore", "MY": "singapore", "ID": "singapore"}.get(country, "mwl")
+
+
+def prayer_lines(now, place):
+    """Today's five times and the key of the next one; None when they cannot be known."""
+    if not place:
+        return None
+    from prayer_calc import PrayerCalculationEngine
+    lat, lon, country = place
+    engine = PrayerCalculationEngine(lat, lon, now.utcoffset().total_seconds() / 3600, method_for(country), quiet=True)
+    times = {k.lower(): v for k, v in engine.get_prayer_times(now.replace(tzinfo=None)).items()}
+    found = {key: times[key] for key in PRAYERS if re.match(r"\d\d:\d\d", str(times.get(key, "")))}
+    clock = now.strftime("%H:%M")
+    return found, next((k for k, v in found.items() if v[:5] > clock), "fajr")
+
+
+class Greeter:
+    def __init__(self):
+        self.arabic = (locale.getlocale()[0] or os.environ.get("LANG", "")).startswith("ar")
+        self.zone = system_zone()
+        self.place = zone_place(self.zone)
+        self.link = LightDM.Greeter()
+        self.link.connect("show-prompt", self.on_prompt)
+        self.link.connect("show-message", lambda _l, text, _k: self.say(text))
+        self.link.connect("authentication-complete", self.on_done)
+        self.link.connect_to_daemon_sync()
+        self.answer = None
+        self.build()
+        self.tick()
+        GLib.timeout_add_seconds(5, self.tick)
+        self.start()
+
+    def t(self, key):
+        return TEXT[key][0 if self.arabic else 1]
+
+    # --- window -------------------------------------------------------------
+    def label(self, text="", style=None, **kw):
+        widget = Gtk.Label(label=text, **kw)
+        if style:
+            widget.get_style_context().add_class(style)
+        return widget
+
+    def build(self):
+        Gtk.Settings.get_default().set_property("gtk-application-prefer-dark-theme", True)
+        provider = Gtk.CssProvider()
+        provider.load_from_data(CSS)
+        screen = Gdk.Screen.get_default()
+        Gtk.StyleContext.add_provider_for_screen(screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        Gtk.Widget.set_default_direction(Gtk.TextDirection.RTL if self.arabic else Gtk.TextDirection.LTR)
+
+        display = Gdk.Display.get_default()
+        primary = display.get_primary_monitor() or display.get_monitor(0)
+        for i in range(display.get_n_monitors()):
+            monitor = display.get_monitor(i)
+            if monitor != primary:
+                self.cover(Gtk.Window(), monitor).show_all()
+        self.window = self.cover(Gtk.Window(title="Halal OS"), primary)
+
+        left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, valign=Gtk.Align.CENTER)
+        self.clock, self.date = self.label("", "clock"), self.label("", "quiet")
+        left.add(self.clock)
+        left.add(self.date)
+        self.prayers = Gtk.Grid(column_spacing=28, row_spacing=6, margin_top=24, halign=Gtk.Align.CENTER)
+        left.add(self.prayers)
+
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, valign=Gtk.Align.CENTER)
+        card.get_style_context().add_class("card")
+        card.set_size_request(380, -1)
+        card.add(self.label(TEXT["salam"][0], "salam"))
+        if not self.arabic:
+            card.add(self.label(TEXT["salam"][1], "quiet"))
+        self.users = Gtk.ComboBoxText()
+        for user in LightDM.UserList.get_instance().get_users():
+            self.users.append(user.get_name(), user.get_display_name() or user.get_name())
+        self.users.get_accessible().set_name("User")
+        self.entry = Gtk.Entry(visibility=False, placeholder_text=self.t("password"), input_purpose=Gtk.InputPurpose.PASSWORD)
+        self.entry.get_accessible().set_name(self.t("password"))
+        self.entry.connect("activate", self.submit)
+        self.button = Gtk.Button(label=self.t("unlock" if self.link.get_lock_hint() else "login"))
+        self.button.get_style_context().add_class("login")
+        self.button.connect("clicked", self.submit)
+        self.note = self.label("", "error", wrap=True, max_width_chars=38)
+        self.sessions = Gtk.ComboBoxText()
+        for session in LightDM.get_sessions():
+            self.sessions.append(session.get_key(), session.get_name())
+        self.sessions.get_accessible().set_name("Session")
+        for widget in (self.users, self.entry, self.button, self.note, self.sessions):
+            card.add(widget)
+
+        power = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER, margin_top=8)
+        for key in ("suspend", "restart", "shutdown"):
+            if getattr(LightDM, f"get_can_{key}")():
+                button = Gtk.Button(label=self.t(key))
+                button.connect("clicked", lambda _b, act=getattr(LightDM, key): act())
+                power.add(button)
+        card.add(power)
+
+        row = Gtk.Box(spacing=90, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+        row.add(left)
+        row.add(card)
+        self.window.add(row)
+        self.window.show_all()
+        # There is no window manager here to give the window the keyboard
+        self.window.get_window().focus(Gdk.CURRENT_TIME)
+        self.window.get_window().set_cursor(Gdk.Cursor.new_from_name(display, "default"))
+
+    def cover(self, window, monitor):
+        area = monitor.get_geometry()
+        window.set_decorated(False)
+        window.move(area.x, area.y)
+        window.set_default_size(area.width, area.height)
+        window.resize(area.width, area.height)
+        return window
+
+    def tick(self):
+        from prayer_calc import gregorian_to_hijri
+        now = datetime.datetime.now(zoneinfo.ZoneInfo(self.zone))
+        self.clock.set_text(now.strftime("%H:%M"))
+        hijri = gregorian_to_hijri(now.year, now.month, now.day)
+        self.date.set_text(f"{now.strftime('%A %d/%m/%Y')}\n{hijri['formatted_ar' if self.arabic else 'formatted_en']}")
+        self.date.set_justify(Gtk.Justification.CENTER)
+        for child in self.prayers.get_children():
+            self.prayers.remove(child)
+        lines = prayer_lines(now, self.place)
+        if lines:
+            times, coming = lines
+            for row, (key, value) in enumerate(times.items()):
+                style = "next" if key == coming else None
+                self.prayers.attach(self.label(PRAYERS[key][0 if self.arabic else 1], style, xalign=0), 0, row, 1, 1)
+                self.prayers.attach(self.label(value, style), 1, row, 1, 1)
+            city = self.zone.rsplit("/", 1)[-1].replace("_", " ")
+            self.prayers.attach(self.label(f"{self.t('near')}: {city}", "quiet"), 0, len(times), 2, 1)
+            self.prayers.show_all()
+        return True
+
+    # --- login --------------------------------------------------------------
+    def start(self):
+        wanted = self.link.get_select_user_hint()
+        if not wanted:
+            try:
+                with open(STATE, encoding="utf-8") as f:
+                    wanted = f.read().strip()
+            except OSError:
+                wanted = None
+        if not wanted or not self.users.set_active_id(wanted):
+            self.users.set_active(0)
+        self.users.connect("changed", lambda _c: self.begin())
+        self.begin()
+
+    def say(self, text):
+        self.note.set_text(text)
+
+    def begin(self, keep_note=False):
+        """Starts PAM for the chosen user, so a fingerprint can be used at once."""
+        name = self.users.get_active_id()
+        if not name:
+            return
+        if not keep_note:
+            self.say("")
+        self.answer = None
+        user = LightDM.UserList.get_instance().get_user_by_name(name)
+        if user and user.get_session():
+            self.sessions.set_active_id(user.get_session())
+        if self.sessions.get_active() < 0 and not self.sessions.set_active_id(self.link.get_default_session_hint() or ""):
+            self.sessions.set_active(0)
+        self.entry.set_text("")
+        self.entry.grab_focus()
+        self.link.authenticate(name)
+
+    def on_prompt(self, link, text, kind):
+        if self.answer is not None:  # typed before PAM asked
+            answer, self.answer = self.answer, None
+            link.respond(answer)
+            return
+        self.entry.set_visibility(kind != LightDM.PromptType.SECRET)
+        self.entry.set_placeholder_text(self.t("password") if "assword" in text else text.strip(" :"))
+        self.waiting = True
+        self.entry.grab_focus()
+
+    waiting = False
+
+    def submit(self, _widget):
+        answer = self.entry.get_text()
+        self.entry.set_text("")
+        self.say("")
+        if self.waiting:
+            self.waiting = False
+            self.link.respond(answer)
+        else:
+            self.answer = answer
+            if not self.link.get_in_authentication():
+                self.begin(keep_note=True)
+                self.answer = answer
+
+    def on_done(self, link):
+        self.waiting = False
+        if not link.get_is_authenticated():
+            self.say(self.t("wrong"))
+            GLib.idle_add(lambda: self.begin(keep_note=True) and False)
+            return
+        name = self.users.get_active_id()
+        try:
+            with open(STATE, "w", encoding="utf-8") as f:
+                f.write(name)
+        except OSError:
+            pass
+        try:
+            link.start_session_sync(self.sessions.get_active_id())
+        except GLib.Error:
+            self.say(self.t("failed"))
+            self.begin(keep_note=True)
+
+
+if __name__ == "__main__":
+    locale.setlocale(locale.LC_ALL, "")
+    Greeter()
+    Gtk.main()

@@ -144,6 +144,8 @@ sudo cp -r ../sdk/* "$WORKDIR/chroot/usr/share/halalos/sdk/"
 [ -f ../browser/chromium-policy/org.halalos.safa.json ] && sudo cp ../browser/chromium-policy/org.halalos.safa.json "$WORKDIR/chroot/etc/chromium/native-messaging-hosts/org.halalos.safa.json"
 sudo cp -r ../index.html ../index.css ../app.js ../system.js ../system-info.js ../desktop-shell.js ../sw.js ../manifest.json ../favicon.svg ../locales ../assets "$WORKDIR/chroot/usr/share/halalos/desktop/"
 
+sudo install -D -m 0755 ../desktop/greeter/halal-greeter "$WORKDIR/chroot/usr/share/halalos/greeter/halal-greeter"
+
 # 7. Install Systemd Services
 echo "[7/8] Installing & enabling sovereign systemd services..."
 sudo mkdir -p "$WORKDIR/chroot/etc/systemd/system"

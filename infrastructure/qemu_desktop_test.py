@@ -297,7 +297,7 @@ def test_installed(vm):
     vm.ok("live-boot and the installer are gone", "! dpkg -s live-boot 2>/dev/null | grep -q 'ok installed' && ! dpkg -s calamares 2>/dev/null | grep -q 'ok installed'")
     vm.ok("root and halal have no password", "! getent shadow root halal | grep -q ':\\$'")
     vm.check_services()
-    vm.wait("the login screen", lambda: vm.sh("pgrep -f lightdm-gtk-greeter")[0] == 0, 90)
+    vm.wait("the login screen", lambda: vm.sh("pgrep -f halal-greeter$")[0] == 0, 90)
     time.sleep(8)
     vm.screenshot("login")
     vm.type(PASSWORD)

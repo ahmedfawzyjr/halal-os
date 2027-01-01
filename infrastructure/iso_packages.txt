@@ -20,6 +20,10 @@ xserver-xorg
 x11-utils
 lightdm
 lightdm-gtk-greeter
+python3-gi
+gir1.2-gtk-3.0
+gir1.2-lightdm-1
+tzdata
 plasma-desktop
 plasma-workspace
 kwin-x11

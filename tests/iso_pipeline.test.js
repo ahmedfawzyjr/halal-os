@@ -177,7 +177,7 @@ suite('8. Live desktop, browser & disk installer', () => {
     assert(script.includes('iso_packages.txt') && script.includes('iso_root/.'), 'Build uses the package list and root overlay');
     assert(!/mksquashfs.*-e boot/.test(script), 'Kernel and initrd stay in the image, so the installed system can boot');
     assert(!/systemctl enable halal-display/.test(script) && !read(SERVICES_DIR, 'halal-display.service').includes('Alias=display-manager.service'), 'halal-display does not replace LightDM');
-    for (const svc of fs.readdirSync(SERVICES_DIR).filter((f) => f !== 'halal-display.service')) {
+    for (const svc of fs.readdirSync(SERVICES_DIR).filter((f) => f !== 'halal-display.service' && read(SERVICES_DIR, f).includes('[Install]'))) {
         assert(new RegExp(`systemctl enable[^\\n]*${svc}`).test(script.replace(/\\\n/g, ' ')), `${svc} is enabled in the ISO`);
     }
 

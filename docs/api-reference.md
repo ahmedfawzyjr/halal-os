@@ -43,14 +43,16 @@
 - `GET /api/v1/catalog?category=...&q=...`, `GET /api/v1/search?q=...`
 - `GET /api/v1/apps/manifest` (Ed25519-signed + `public_key`)
 - `GET /api/v1/apps/{id}`, `GET/POST /api/v1/apps/{id}/reviews`
-- `POST /api/v1/install`, `POST /api/v1/uninstall`, `POST /api/v1/updates/check`
+- `POST /api/v1/install`, `POST /api/v1/uninstall`: answer 202 with a job; poll `GET /api/v1/jobs/{id}` until `state` is `done` or `failed`. Apps come from Debian (apt) or Flathub; 409 when the app is built in or has no source.
+- `POST /api/v1/updates/check`
+- `POST /api/v1/repos/sync` `{repo_url, public_key}`: reads `<repo_url>/manifest.json` signed with that Ed25519 key
 - `POST /api/v1/developer/submit`, `POST /api/v1/packages/parse`, `POST /api/v1/repos/sync`
 - `GET/POST /api/v1/family/policy`
 
 ## Halal Microservices Hub (`http://127.0.0.1:8084`)
 - `GET /health`, `GET /metrics` (Prometheus)
-- **`halal-update`**: `GET /api/v1/updates/manifest?channel=stable`, `POST /api/v1/updates/publish`, `POST /api/v1/updates/apply` (Ed25519 verified), `POST /api/v1/updates/rollback`, `GET /api/v1/updates/status`
-  - `publish`, `apply` and `rollback` need `Authorization: Bearer <token>` (401 otherwise). The token is `HALAL_UPDATE_ADMIN_TOKEN` (at least 32 characters) or, when unset, the one generated in `<data-dir>/updater/admin.token` on first start (mode 0600).
+- **`halal-update`**: `GET /api/v1/updates/check` (fetches and verifies the signed release file), `POST /api/v1/updates/apply`, `POST /api/v1/updates/rollback`, `GET /api/v1/updates/status`. Releases are signed offline: see [releasing.md](releasing.md).
+  - `apply` and `rollback` need `Authorization: Bearer <token>` (401 otherwise). The token is `HALAL_UPDATE_ADMIN_TOKEN` (at least 32 characters) or, when unset, the one generated in `<data-dir>/updater/admin.token` on first start (mode 0600).
 - **`halal-notification`**: `POST /api/v1/notifications/send`, `GET /api/v1/notifications/list?user=...`, `POST /api/v1/notifications/ack`, `GET /api/v1/notifications/stream?user=...` (SSE; `?once=1` snapshot)
 - **`halal-telemetry`**: `POST /api/v1/telemetry/consent`, `POST /api/v1/telemetry/event` (403 unless opted in; PII discarded), `GET /api/v1/telemetry/aggregate?epsilon=1.0` (Laplace ε-DP)
 - **`halal-ai-gateway`**: `GET /api/v1/ai/models`, `POST /api/v1/ai/route` (token-bucket rate-limited proxy to Amina / Ollama)

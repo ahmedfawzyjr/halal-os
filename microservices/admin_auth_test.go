@@ -19,7 +19,7 @@ func TestUpdateMutationsRequireAdminToken(t *testing.T) {
 	defer ts.Close()
 
 	body := map[string]string{"version": "6.6.6", "channel": "stable", "sha256": strings.Repeat("a", 64)}
-	for _, path := range []string{"publish", "apply", "rollback"} {
+	for _, path := range []string{"apply", "rollback"} {
 		url := ts.URL + "/api/v1/updates/" + path
 		if c, _, _ := doReq(t, http.MethodPost, url, body); c != 401 {
 			t.Errorf("%s without a token: expected 401, got %d", path, c)
@@ -28,13 +28,9 @@ func TestUpdateMutationsRequireAdminToken(t *testing.T) {
 			t.Errorf("%s with a wrong token: expected 401, got %d", path, c)
 		}
 	}
-	if n := len(hub.updater.state.Releases); n != 1 {
-		t.Errorf("rejected publish must not add a release, have %d", n)
-	}
-
 	// Reading stays open
-	if c, _, _ := doReq(t, http.MethodGet, ts.URL+"/api/v1/updates/manifest", nil); c != 200 {
-		t.Errorf("manifest expected 200, got %d", c)
+	if c, _, _ := doReq(t, http.MethodGet, ts.URL+"/api/v1/updates/status", nil); c != 200 {
+		t.Errorf("status expected 200, got %d", c)
 	}
 
 	// The generated token is private to the service user, and survives a restart

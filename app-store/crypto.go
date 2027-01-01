@@ -43,7 +43,7 @@ func isValidSHA256Hex(h string) bool {
 }
 
 func canonicalAppBytes(app AppItem) []byte {
-	return []byte(fmt.Sprintf("%s|%s|%s|%s|%s", app.ID, app.Slug, app.Version, app.Hash, app.FaithSafety))
+	return []byte(fmt.Sprintf("%s|%s|%s|%s|%s|%s|%s|%s", app.ID, app.Slug, app.Version, app.Hash, app.FaithSafety, app.Source.Type, app.Source.Package, app.Origin))
 }
 
 func signApp(priv ed25519.PrivateKey, app AppItem) string {

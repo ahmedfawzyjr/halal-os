@@ -26,6 +26,7 @@ kwin-x11
 kscreen
 systemsettings
 polkit-kde-agent-1
+polkitd
 breeze
 breeze-gtk-theme
 dolphin
@@ -47,6 +48,18 @@ nodejs
 chromium
 chromium-sandbox
 
+# Device firmware that Debian's own installer also ships
+firmware-linux-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-sof-signed
+intel-microcode
+amd64-microcode
+bluez
+cups
+
 # Hardware, network and filtering
 network-manager
 iproute2
@@ -58,6 +71,10 @@ yara
 fuse3
 libfuse3-3
 qemu-guest-agent
+
+# Apps and updates
+flatpak
+unattended-upgrades
 
 # Installer and what it needs to install offline
 calamares

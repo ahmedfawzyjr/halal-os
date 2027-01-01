@@ -47,7 +47,15 @@ sudo mount --bind /sys "$WORKDIR/chroot/sys"
 PACKAGES="$(grep -vE '^[[:space:]]*(#|$)' iso_packages.txt | tr '\n' ' ')"
 sudo chroot "$WORKDIR/chroot" /bin/bash -e -s -- "${HALAL_LIVE_PASS:-live}" "$PACKAGES" <<'EOF'
 export DEBIAN_FRONTEND=noninteractive
+. /etc/os-release
+MIRROR="$(awk '$1 == "deb" {print $2; exit}' /etc/apt/sources.list)"
+cat > /etc/apt/sources.list <<SOURCES
+deb $MIRROR $VERSION_CODENAME main contrib non-free-firmware
+deb $MIRROR $VERSION_CODENAME-updates main contrib non-free-firmware
+deb http://security.debian.org/debian-security $VERSION_CODENAME-security main contrib non-free-firmware
+SOURCES
 apt-get update
+apt-get upgrade -y < /dev/null
 apt-get install -y --no-install-recommends $2 < /dev/null
 
 printf '%s\n' 'en_US.UTF-8 UTF-8' 'ar_EG.UTF-8 UTF-8' > /etc/locale.gen
@@ -134,7 +142,7 @@ sudo cp -r ../sdk/* "$WORKDIR/chroot/usr/share/halalos/sdk/"
 [ -f ../kernel/99-halal-hardening.sysctl.conf ] && sudo cp ../kernel/99-halal-hardening.sysctl.conf "$WORKDIR/chroot/etc/sysctl.d/"
 [ -f ../browser/chromium-policy/halal_managed_policies.json ] && sudo cp ../browser/chromium-policy/halal_managed_policies.json "$WORKDIR/chroot/etc/chromium/policies/managed/halal_os.json"
 [ -f ../browser/chromium-policy/org.halalos.safa.json ] && sudo cp ../browser/chromium-policy/org.halalos.safa.json "$WORKDIR/chroot/etc/chromium/native-messaging-hosts/org.halalos.safa.json"
-sudo cp -r ../index.html ../index.css ../app.js ../desktop-shell.js ../sw.js ../manifest.json ../favicon.svg ../locales ../assets "$WORKDIR/chroot/usr/share/halalos/desktop/"
+sudo cp -r ../index.html ../index.css ../app.js ../system.js ../system-info.js ../desktop-shell.js ../sw.js ../manifest.json ../favicon.svg ../locales ../assets "$WORKDIR/chroot/usr/share/halalos/desktop/"
 
 # 7. Install Systemd Services
 echo "[7/8] Installing & enabling sovereign systemd services..."
@@ -150,6 +158,25 @@ sudo cp ../desktop/plasma/halal-emerald.colors "$WORKDIR/chroot/usr/share/color-
 sudo cp installer/calamares-config.yaml "$WORKDIR/chroot/etc/calamares/settings.conf"
 sudo cp -r installer/modules "$WORKDIR/chroot/etc/calamares/"
 sudo cp installer/branding/* "$WORKDIR/chroot/etc/calamares/branding/halalos/"
+
+# Programs and data live in a versioned release, so an update can switch and go back
+OS_VERSION="$(sed -n 's/^ *"version": "\([0-9.]*\)".*/\1/p' ../package.json | head -1)"
+RELEASE="$WORKDIR/chroot/opt/halal-os/releases/$OS_VERSION"
+sudo mkdir -p "$RELEASE/bin"
+for program in halaldm halalpkg halal-security safa-browser halalfs halal-runtime cloud-orchestrator app-store halal-microservices; do
+    sudo mv "$WORKDIR/chroot/usr/local/bin/$program" "$RELEASE/bin/"
+    sudo ln -s "/opt/halal-os/current/bin/$program" "$WORKDIR/chroot/usr/local/bin/$program"
+done
+sudo mv "$WORKDIR/chroot/usr/share/halalos" "$RELEASE/share"
+sudo ln -s /opt/halal-os/current/share "$WORKDIR/chroot/usr/share/halalos"
+sudo ln -s "releases/$OS_VERSION" "$WORKDIR/chroot/opt/halal-os/current"
+# Public half of the release key (docs/releasing.md); without it updates stay off
+if [ -f update.pub ]; then
+    sudo install -D -m 644 update.pub "$WORKDIR/chroot/etc/halal-os/update.pub"
+else
+    echo "WARNING: infrastructure/update.pub is missing, this ISO will refuse updates"
+fi
+sudo tar -C "$RELEASE" --owner=0 --group=0 -czf "$OUTDIR/halal-os-$OS_VERSION-update.tar.gz" bin share
 
 sudo chroot "$WORKDIR/chroot" /bin/bash -e <<'EOF'
 systemctl enable halal-ai.service halal-firewall.service halal-store.service halal-cloud.service \

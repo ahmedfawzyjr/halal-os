@@ -1,0 +1,17 @@
+#!/bin/bash
+# Installs the newest signed Halal OS release, or goes back: halal-update [rollback]
+set -e
+[ "$(id -u)" = 0 ] || { echo "Run it as: sudo halal-update $*" >&2; exit 1; }
+ACTION="${1:-apply}"
+case "$ACTION" in apply|rollback) ;; *) echo "Usage: halal-update [rollback]" >&2; exit 2 ;; esac
+API=http://127.0.0.1:8084/api/v1/updates
+before="$(cat /opt/halal-os/last-result.json 2>/dev/null || true)"
+curl -sS --fail-with-body -X POST -H @- "$API/$ACTION" <<< "Authorization: Bearer $(cat /var/lib/halal-os/microservices/updater/admin.token)" || { echo; exit 1; }
+echo
+echo "Working, this can take a few minutes..."
+while sleep 2; do
+    now="$(cat /opt/halal-os/last-result.json 2>/dev/null || true)"
+    if [ "$now" != "$before" ]; then echo "$now"; ! grep -q '"error"' <<< "$now"; exit; fi
+    status="$(curl -sS "$API/status" 2>/dev/null || true)"
+    if grep -q '"running":""' <<< "$status" && ! grep -q '"error":""' <<< "$status"; then echo "$status"; exit 1; fi
+done

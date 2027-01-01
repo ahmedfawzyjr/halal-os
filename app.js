@@ -1003,25 +1003,6 @@ const halalSystemBridge = {
     }
   },
 
-  async installAppPackage(appId) {
-    if (this.services.store.status === "online") {
-      try {
-        const res = await fetch(`${this.endpoints.store}/api/v1/install`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ app_id: String(appId) }),
-          signal: AbortSignal.timeout(4000)
-        });
-        if (res.ok) {
-          return await res.json();
-        }
-      } catch (err) {
-        console.warn("Store backend install fallback to offline simulation:", err);
-      }
-    }
-    return { success: true, simulated: true, app: appId };
-  },
-
   async fetchStoreCatalog() {
     if (this.services.store.status === "online") {
       try {
@@ -1834,11 +1815,9 @@ function toggleFirewall(checked) {
 
   if (checked) {
     topShield.className = "ti ti-shield-check privacy-shield-indicator";
-    startAuditLogging();
     showInshaNotification("Firewall Shield Active", "Outbound telemetry interceptor running.", "success");
   } else {
     topShield.className = "ti ti-shield-exclamation privacy-shield-indicator danger";
-    stopAuditLogging();
     showInshaNotification("Firewall Deactivated", "Warning: outbound tracking requests unblocked.", "danger");
   }
   updatePrivacyScore();
@@ -1944,7 +1923,7 @@ function updateSecurityRecommendations() {
   } else {
     recs.push({
       type: "success",
-      text: "✅ <strong>Firewall Shield active</strong>. 14+ system tracking domains blocked today."
+      text: "✅ <strong>Firewall Shield active</strong>. The block log below shows what it refused."
     });
   }
 
@@ -2028,41 +2007,6 @@ function toggleSettingsAppPermission(appId, type) {
   contextMenuTargetAppId = appId;
   toggleDockPermission(type);
   renderSettingsPermissionsMap();
-}
-
-// Simulated Firewall Audit Logger
-let auditLogInterval;
-function startAuditLogging() {
-  clearInterval(auditLogInterval);
-  const dropdownLogs = document.getElementById("psd-audit-logs");
-  const setLogs = document.getElementById("settings-audit-logs");
-  
-  const sampleTrackers = [
-    "metrics.ubuntu.com", "telemetry.kde.org", "google-analytics.com",
-    "trackers.doubleclick.net", "facebook.com/tr", "ads.yahoo.com"
-  ];
-
-  auditLogInterval = setInterval(() => {
-    const time = new Date().toTimeString().split(' ')[0];
-    const host = sampleTrackers[Math.floor(Math.random() * sampleTrackers.length)];
-    const logLine = `[${time}] Blocked request: ${host}\n`;
-    
-    if (dropdownLogs) dropdownLogs.textContent = logLine + dropdownLogs.textContent;
-    if (setLogs) setLogs.textContent = logLine + setLogs.textContent;
-    
-    // Periodically show firewall block notifications to prove live activity
-    if (Math.random() > 0.6) {
-      showInshaNotification("Firewall Blocked Script", `Intercepted network connection to ${host}`, "warning");
-    }
-  }, 5000);
-}
-
-function stopAuditLogging() {
-  clearInterval(auditLogInterval);
-  const dropdownLogs = document.getElementById("psd-audit-logs");
-  const setLogs = document.getElementById("settings-audit-logs");
-  if (dropdownLogs) dropdownLogs.textContent = "[Firewall Disabled] Security Logs suspended.";
-  if (setLogs) setLogs.textContent = "[Firewall Disabled] Security Logs suspended.";
 }
 
 function togglePrivacyShieldDropdown() {
@@ -3786,11 +3730,9 @@ function toggleQSSetting(btn, type) {
   if (type === "shield") {
     toggleFirewall(isActive);
   } else {
-    showInshaNotification(
-      `${type.toUpperCase()} Changed`, 
-      `Simulated hardware module: ${isActive ? 'ENABLED' : 'DISABLED'}`, 
-      isActive ? "success" : "info"
-    );
+    btn.classList.toggle("active"); // the real state changes in the system's own settings
+    btn.setAttribute("aria-pressed", isActive ? "false" : "true");
+    openNativeSettings(type === "bluetooth" ? "bluetooth" : "network");
   }
 }
 
@@ -4741,63 +4683,6 @@ function initKeyboardNavigation() {
 // ===========================
 // SETTINGS TABS � New Handlers
 // ===========================
-function toggleNetworkWifi(on) {
-  showInsha(on ? '?? Wi-Fi enabled' : '?? Wi-Fi disabled', on ? 'success' : 'warning');
-  document.querySelectorAll('.net-wifi-item').forEach(i => { i.style.opacity = on ? '' : '0.4'; i.style.pointerEvents = on ? '' : 'none'; });
-}
-function toggleAirplaneMode(on) {
-  const t = document.getElementById('net-wifi-toggle');
-  if (on && t) { t.checked = false; toggleNetworkWifi(false); }
-  showInsha(on ? '?? Airplane Mode ON' : '?? Airplane Mode OFF', on ? 'warning' : 'success');
-}
-function toggleSettingsVPN(on) {
-  const s = document.getElementById('net-vpn-server');
-  const loc = s ? s.options[s.selectedIndex].text : 'Frankfurt (EU)';
-  showInsha(on ? `?? VPN � ${loc}` : '?? VPN disconnected', on ? 'success' : 'warning');
-}
-function scanNetworks() {
-  const btn = document.getElementById('btn-scan-wifi');
-  if (!btn) return;
-  btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader"></i> Scanning�';
-  setTimeout(() => { btn.disabled = false; btn.innerHTML = '<i class="ti ti-refresh"></i> Scan'; showInsha('?? 4 networks found','success'); }, 2000);
-}
-function connectWifi(el, ssid) {
-  document.querySelectorAll('.net-wifi-item').forEach(i => { i.classList.remove('active'); i.querySelectorAll('.tag-green').forEach(t => t.remove()); });
-  el.classList.add('active');
-  const b = document.createElement('span'); b.className = 'tag tag-green'; b.style.fontSize='9px'; b.textContent='Connected'; el.appendChild(b);
-  showInsha(`?? Connected to ${ssid}`, 'success');
-}
-function showProxyModal() { showInsha('?? Proxy � available in full release','warning'); }
-function initNetworkStats() {
-  setInterval(() => {
-    const u=document.getElementById('net-stat-up'), d=document.getElementById('net-stat-down'), p=document.getElementById('net-stat-ping'), b=document.getElementById('net-stat-blocked');
-    if(u) u.textContent=(Math.random()*5+0.5).toFixed(1);
-    if(d) d.textContent=(Math.random()*80+20).toFixed(1);
-    if(p) p.textContent=Math.floor(Math.random()*30+8);
-    if(b) b.textContent=(parseInt(b.textContent)||847)+Math.floor(Math.random()*3);
-  },3000);
-}
-function toggleBluetooth(on) { showInsha(on?'?? Bluetooth ON':'?? Bluetooth OFF', on?'success':'warning'); }
-function scanBluetooth() {
-  const btn=document.getElementById('btn-bt-scan'); if(!btn) return;
-  btn.disabled=true; btn.innerHTML='<i class="ti ti-loader"></i> Scanning�';
-  setTimeout(()=>{ btn.disabled=false; btn.innerHTML='<i class="ti ti-radar"></i> Scan'; showInsha('?? 2 devices found','success'); },2500);
-}
-function disconnectDevice(btn,name) {
-  const item=btn.closest('.bt-device-item');
-  if(item){item.style.opacity='0.5'; btn.textContent='Connect'; btn.onclick=function(){connectDevice(this,name);}; btn.className='btn btn-sm btn-primary';}
-  showInsha(`?? ${name} disconnected`,'warning');
-}
-function connectDevice(btn,name) {
-  const item=btn.closest('.bt-device-item');
-  if(item){item.style.opacity=''; btn.textContent='Disconnect'; btn.onclick=function(){disconnectDevice(this,name);}; btn.className='btn btn-sm';}
-  showInsha(`?? ${name} connected`,'success');
-}
-function pairDevice(btn,name) {
-  btn.textContent='Pairing�'; btn.disabled=true;
-  setTimeout(()=>{ btn.textContent='Paired ?'; btn.disabled=false; showInsha(`?? ${name} paired`,'success'); },1800);
-}
-function addPrinter() { showInsha('??? Printer setup � full release','warning'); }
 function applyFontScale(val) { const l=document.getElementById('a11y-font-label'); if(l) l.textContent=val+'%'; showInsha(`?? Font: ${val}%`,'success'); }
 function toggleHighContrast(on) {
   if(on) document.documentElement.setAttribute('data-contrast','high'); else document.documentElement.removeAttribute('data-contrast');
@@ -4814,37 +4699,9 @@ function testScreenReader() {
 }
 function toggleScreenReader(on) { showInsha(on?'?? Screen Reader ON':'?? Screen Reader OFF', on?'success':'warning'); }
 function toggleDND(on) { showInsha(on?'?? DND � Prayer alerts active':'?? Notifications on', on?'warning':'success'); }
-function cleanCache(type) { const s={system:'2.4 GB',thumbnails:'380 MB',logs:'156 MB'}; showInsha(`?? ${type} � ${s[type]||'?'} freed`,'success'); }
-function emptyTrash() { showInsha('??? Trash emptied � 840 MB freed','success'); }
-function manageSnapshots() { showInsha('?? Snapshot Manager�','success'); setTimeout(()=>openWindow('window-terminal'),600); }
-const _osUptimeStart = Date.now();
-function initAboutUptime() {
-  setInterval(()=>{
-    const el=document.getElementById('about-uptime'); if(!el) return;
-    const s=Math.floor((Date.now()-_osUptimeStart)/1000);
-    el.textContent=`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`;
-  },1000);
-}
-let _autoUpdateOn=true;
-function toggleAutoUpdate() {
-  _autoUpdateOn=!_autoUpdateOn;
-  const b=document.getElementById('btn-auto-update');
-  if(b) b.innerHTML=`<i class="ti ti-refresh"></i> Auto-Update: ${_autoUpdateOn?'ON':'OFF'}`;
-  showInsha(_autoUpdateOn?'?? Auto-updates ON':'?? Auto-updates OFF', _autoUpdateOn?'success':'warning');
-}
-function checkForUpdates() {
-  const el=document.getElementById('about-update-status'); if(!el) return;
-  el.innerHTML=`<div style="padding:8px;color:var(--color-gold)"><i class="ti ti-loader"></i> Checking�</div>`;
-  setTimeout(()=>{ el.innerHTML=`<div style="padding:8px;color:var(--color-emerald)"><i class="ti ti-check"></i> Up to date � v2.0.0</div>`; showInsha('? Up to date','success'); },2500);
-}
 function showLicense() { showInsha('?? MIT � Free open source software','success'); }
 function showPrivacyPolicy() { showInsha('?? No data. No telemetry. No tracking. Ever.','success'); }
 function showCredits() { showInsha('?? Linux, GTK4, Rust, Go, Ollama, AntiGravity AI','success'); }
-function showUpdateNotes() { openWindow('window-terminal'); }
-function openGitHub() { openWindow('window-browser'); showInsha('?? github.com/ahmedfawzyjr/Halal-OS','success'); }
-
-setTimeout(() => { initNetworkStats(); initAboutUptime(); }, 1000);
-
 // ================================================================
 // HALAL OS � COMPREHENSIVE KEYBOARD NAVIGATION, ARIA & A11Y ENGINE
 // Phase: Accessibility 25?100%, Keyboard Nav 30?100%, Mobile 40?100%
@@ -7378,29 +7235,29 @@ if (typeof module !== 'undefined' && module.exports) {
    6. HALAL STORE & DEVELOPER PORTAL + WCAG ACCESSIBILITY (v3 GUI)
    ================================================================ */
 const FALLBACK_FOSS_CATALOG = [
-  { id: '1', slug: 'quran-kareem', name: 'Quran Kareem Reader', category: 'Islamic Suite', version: '2.4.0', license: 'GPLv3', rating: 5.0, icon: 'ti-book', installed: true, description: 'Complete Uthmani Quran with offline audio and tafsir.' },
-  { id: '2', slug: 'amina-ai', name: 'Amina AI Assistant', category: 'AI & Productivity', version: '2.0.0', license: 'MIT', rating: 4.9, icon: 'ti-sparkles', installed: true, description: 'Offline local AI assistant with FTS5 Islamic RAG.' },
-  { id: '3', slug: 'prayer-qibla-suite', name: 'Mawaqeet & Qibla', category: 'Islamic Suite', version: '2.1.0', license: 'MIT', rating: 4.95, icon: 'ti-compass', installed: true, description: '12-method astronomical prayer & spherical Qibla.' },
-  { id: '4', slug: 'zakat-calculator', name: 'Amanah Zakat Calc', category: 'Finance', version: '1.8.0', license: 'MIT', rating: 4.85, icon: 'ti-coins', installed: true, description: 'Shariah-compliant Zakat accounting.' },
-  { id: '5', slug: 'safa-browser', name: 'Safa Clean Browser', category: 'Internet & Security', version: '3.1.2', license: 'MPL-2.0', rating: 4.9, icon: 'ti-world-check', installed: true, description: 'Faith-safe filtering proxy & DoH shield.' },
-  { id: '6', slug: 'kalam-shell', name: 'Kalam Terminal', category: 'System Tools', version: '2.0.0', license: 'MIT', rating: 4.95, icon: 'ti-terminal-2', installed: true, description: 'RTL-aware sovereign terminal & halalpkg.' },
-  { id: '7', slug: 'hafiz-files', name: 'Hafiz Encrypted Vault', category: 'System Tools', version: '2.2.0', license: 'MIT', rating: 4.8, icon: 'ti-folder', installed: true, description: 'AES-256-GCM / ChaCha20 / PQC vault.' },
-  { id: '9', slug: 'libreoffice', name: 'LibreOffice Suite', category: 'Productivity', version: '24.8.3', license: 'MPL-2.0', rating: 4.8, icon: 'ti-file-text', installed: false, description: 'Full offline office suite with RTL Arabic.' },
-  { id: '10', slug: 'gimp', name: 'GIMP Image Editor', category: 'Media & Design', version: '2.10.38', license: 'GPLv3', rating: 4.7, icon: 'ti-photo-edit', installed: false, description: 'Open-source image editing studio.' },
-  { id: '11', slug: 'inkscape', name: 'Inkscape Vector Studio', category: 'Media & Design', version: '1.4.0', license: 'GPLv3', rating: 4.9, icon: 'ti-vector-bezier', installed: false, description: 'Ideal for Islamic geometric art & SVG.' },
-  { id: '12', slug: 'kdenlive', name: 'Kdenlive Video Editor', category: 'Media & Design', version: '24.08.2', license: 'GPLv3', rating: 4.8, icon: 'ti-movie', installed: false, description: 'Multi-track open-source video editor.' },
-  { id: '13', slug: 'obs-studio', name: 'OBS Studio', category: 'Media & Design', version: '30.2.3', license: 'GPLv2+', rating: 4.9, icon: 'ti-video', installed: false, description: 'Lecture recording & streaming studio.' },
-  { id: '14', slug: 'vlc-media', name: 'VLC Media Player', category: 'Media & Design', version: '3.0.21', license: 'GPLv2+', rating: 4.9, icon: 'ti-player-play', installed: false, description: 'Zero-ad offline media player.' },
-  { id: '15', slug: 'thunderbird', name: 'Thunderbird Mail', category: 'Communication', version: '128.4.0', license: 'MPL-2.0', rating: 4.8, icon: 'ti-mail', installed: false, description: 'OpenPGP encrypted email & calendar.' },
-  { id: '16', slug: 'keepassxc', name: 'KeePassXC Vault', category: 'Privacy & Security', version: '2.7.9', license: 'GPLv3', rating: 5.0, icon: 'ti-key', installed: false, description: 'Offline Argon2id password vault.' },
-  { id: '17', slug: 'nextcloud-desktop', name: 'Nextcloud Desktop', category: 'Productivity', version: '3.14.2', license: 'GPLv2+', rating: 4.8, icon: 'ti-cloud-lock', installed: false, description: 'Self-hosted sovereign cloud sync.' },
-  { id: '18', slug: 'signal-desktop', name: 'Signal Messenger', category: 'Communication', version: '7.32.0', license: 'AGPLv3', rating: 4.9, icon: 'ti-lock', installed: false, description: 'End-to-end encrypted private chat.' },
-  { id: '19', slug: 'element-matrix', name: 'Element (Matrix)', category: 'Communication', version: '1.11.84', license: 'Apache-2.0', rating: 4.7, icon: 'ti-users-group', installed: false, description: 'Federated chat for mosque communities.' },
-  { id: '20', slug: 'vscodium', name: 'VSCodium IDE', category: 'Development', version: '1.95.2', license: 'MIT', rating: 4.9, icon: 'ti-code', installed: false, description: 'Telemetry-free open-source code editor.' },
-  { id: '21', slug: 'blender', name: 'Blender 3D Suite', category: 'Media & Design', version: '4.2.3', license: 'GPLv3', rating: 4.9, icon: 'ti-cube', installed: false, description: 'Offline 3D modeling & architecture.' },
-  { id: '22', slug: 'audacity', name: 'Audacity Audio', category: 'Media & Design', version: '3.7.0', license: 'GPLv3', rating: 4.8, icon: 'ti-wave-sine', installed: false, description: 'Edit Quran recitations & podcasts.' },
-  { id: '23', slug: 'anki-srs', name: 'Anki Flashcards', category: 'Education', version: '24.06.3', license: 'AGPLv3', rating: 4.9, icon: 'ti-cards', installed: false, description: 'Spaced repetition for Hifz & study.' },
-  { id: '24', slug: 'calibre-ebook', name: 'Calibre Library', category: 'Education', version: '7.21.0', license: 'GPLv3', rating: 4.8, icon: 'ti-books', installed: false, description: 'Offline PDF/EPUB Islamic library.' }
+  { id: '1', slug: 'quran-kareem', name: 'Quran Kareem Reader', category: 'Islamic Suite', version: '2.4.0', license: 'GPLv3', icon: 'ti-book', installed: true, source: { type: 'builtin' }, description: 'Complete Uthmani Quran with offline audio and tafsir.' },
+  { id: '2', slug: 'amina-ai', name: 'Amina AI Assistant', category: 'AI & Productivity', version: '2.0.0', license: 'MIT', icon: 'ti-sparkles', installed: true, source: { type: 'builtin' }, description: 'Offline local AI assistant with FTS5 Islamic RAG.' },
+  { id: '3', slug: 'prayer-qibla-suite', name: 'Mawaqeet & Qibla', category: 'Islamic Suite', version: '2.1.0', license: 'MIT', icon: 'ti-compass', installed: true, source: { type: 'builtin' }, description: '12-method astronomical prayer & spherical Qibla.' },
+  { id: '4', slug: 'zakat-calculator', name: 'Amanah Zakat Calc', category: 'Finance', version: '1.8.0', license: 'MIT', icon: 'ti-coins', installed: true, source: { type: 'builtin' }, description: 'Shariah-compliant Zakat accounting.' },
+  { id: '5', slug: 'safa-browser', name: 'Safa Clean Browser', category: 'Internet & Security', version: '3.1.2', license: 'MPL-2.0', icon: 'ti-world-check', installed: true, source: { type: 'builtin' }, description: 'Faith-safe filtering proxy & DoH shield.' },
+  { id: '6', slug: 'kalam-shell', name: 'Kalam Terminal', category: 'System Tools', version: '2.0.0', license: 'MIT', icon: 'ti-terminal-2', installed: true, source: { type: 'builtin' }, description: 'RTL-aware sovereign terminal & halalpkg.' },
+  { id: '7', slug: 'hafiz-files', name: 'Hafiz Encrypted Vault', category: 'System Tools', version: '2.2.0', license: 'MIT', icon: 'ti-folder', installed: true, source: { type: 'builtin' }, description: 'AES-256-GCM / ChaCha20 / PQC vault.' },
+  { id: '9', slug: 'libreoffice', name: 'LibreOffice Suite', category: 'Productivity', license: 'MPL-2.0', icon: 'ti-file-text', installed: false, description: 'Full offline office suite with RTL Arabic.' },
+  { id: '10', slug: 'gimp', name: 'GIMP Image Editor', category: 'Media & Design', license: 'GPLv3', icon: 'ti-photo-edit', installed: false, description: 'Open-source image editing studio.' },
+  { id: '11', slug: 'inkscape', name: 'Inkscape Vector Studio', category: 'Media & Design', license: 'GPLv3', icon: 'ti-vector-bezier', installed: false, description: 'Ideal for Islamic geometric art & SVG.' },
+  { id: '12', slug: 'kdenlive', name: 'Kdenlive Video Editor', category: 'Media & Design', license: 'GPLv3', icon: 'ti-movie', installed: false, description: 'Multi-track open-source video editor.' },
+  { id: '13', slug: 'obs-studio', name: 'OBS Studio', category: 'Media & Design', license: 'GPLv2+', icon: 'ti-video', installed: false, description: 'Lecture recording & streaming studio.' },
+  { id: '14', slug: 'vlc-media', name: 'VLC Media Player', category: 'Media & Design', license: 'GPLv2+', icon: 'ti-player-play', installed: false, description: 'Zero-ad offline media player.' },
+  { id: '15', slug: 'thunderbird', name: 'Thunderbird Mail', category: 'Communication', license: 'MPL-2.0', icon: 'ti-mail', installed: false, description: 'OpenPGP encrypted email & calendar.' },
+  { id: '16', slug: 'keepassxc', name: 'KeePassXC Vault', category: 'Privacy & Security', license: 'GPLv3', icon: 'ti-key', installed: false, description: 'Offline Argon2id password vault.' },
+  { id: '17', slug: 'nextcloud-desktop', name: 'Nextcloud Desktop', category: 'Productivity', license: 'GPLv2+', icon: 'ti-cloud-lock', installed: false, description: 'Self-hosted sovereign cloud sync.' },
+  { id: '18', slug: 'signal-desktop', name: 'Signal Messenger', category: 'Communication', license: 'AGPLv3', icon: 'ti-lock', installed: false, description: 'End-to-end encrypted private chat.' },
+  { id: '19', slug: 'element-matrix', name: 'Element (Matrix)', category: 'Communication', license: 'Apache-2.0', icon: 'ti-users-group', installed: false, description: 'Federated chat for mosque communities.' },
+  { id: '20', slug: 'vscodium', name: 'VSCodium IDE', category: 'Development', license: 'MIT', icon: 'ti-code', installed: false, description: 'Telemetry-free open-source code editor.' },
+  { id: '21', slug: 'blender', name: 'Blender 3D Suite', category: 'Media & Design', license: 'GPLv3', icon: 'ti-cube', installed: false, description: 'Offline 3D modeling & architecture.' },
+  { id: '22', slug: 'audacity', name: 'Audacity Audio', category: 'Media & Design', license: 'GPLv3', icon: 'ti-wave-sine', installed: false, description: 'Edit Quran recitations & podcasts.' },
+  { id: '23', slug: 'anki-srs', name: 'Anki Flashcards', category: 'Education', license: 'AGPLv3', icon: 'ti-cards', installed: false, description: 'Spaced repetition for Hifz & study.' },
+  { id: '24', slug: 'calibre-ebook', name: 'Calibre Library', category: 'Education', license: 'GPLv3', icon: 'ti-books', installed: false, description: 'Offline PDF/EPUB Islamic library.' }
 ];
 
 let storeCatalogCache = FALLBACK_FOSS_CATALOG.slice();
@@ -7423,6 +7280,24 @@ function switchStoreTab(tab) {
   devPanel.style.display = isDev ? 'flex' : 'none';
 }
 
+function storeSourceLabel(app) {
+  const type = app.source && app.source.type;
+  return { builtin: 'Part of Halal OS', apt: 'Debian', flatpak: 'Flathub' }[type] || (app.origin ? 'Community listing' : 'Halal Store');
+}
+
+const storeJobs = new Map(); // app id -> text shown while its job runs, or why it failed
+
+function storeButton(app) {
+  const job = storeJobs.get(String(app.id));
+  const busy = job && job.running;
+  const builtin = app.source && app.source.type === 'builtin';
+  const noSource = app.origin && !(app.source && app.source.type);
+  const label = busy ? job.text : builtin ? 'Built in' : noSource ? 'Waiting for review' : app.installed ? 'Remove' : 'Install';
+  const off = busy || builtin || noSource;
+  return `<button type="button" class="btn btn-sm ${app.installed || off ? '' : 'btn-primary'}" style="width:100%;justify-content:center;" ${off ? 'disabled' : ''} onclick="${app.installed ? 'removeStoreApp' : 'installStoreApp'}('${escapeHtml(app.id)}')">${label}</button>
+      ${job && job.error ? `<div role="alert" style="font-size:11px;color:var(--color-danger)">${escapeHtml(job.error)}</div>` : ''}`;
+}
+
 function renderHalalStoreCatalog() {
   const grid = document.getElementById('store-catalog-panel');
   const countEl = document.getElementById('store-total-count');
@@ -7439,18 +7314,16 @@ function renderHalalStoreCatalog() {
       <div class="store-card-head">
         <div class="store-card-icon"><i class="ti ${app.icon || 'ti-package'}"></i></div>
         <div>
-          <div class="store-card-title">${app.name}</div>
-          <div class="store-card-sub">v${app.version} • ${app.license || 'FOSS'}</div>
+          <div class="store-card-title">${escapeHtml(app.name)}</div>
+          <div class="store-card-sub">${storeSourceLabel(app)} • ${escapeHtml(app.license || 'FOSS')}</div>
         </div>
       </div>
-      <div class="store-card-desc">${app.description || ''}</div>
+      <div class="store-card-desc">${escapeHtml(app.description || '')}</div>
       <div class="store-card-meta">
-        <span class="verified-badge"><i class="ti ti-shield-check"></i> Verified</span>
-        <span>⭐ ${Number(app.rating || 4.8).toFixed(1)}</span>
+        <span class="verified-badge">${app.origin ? 'Not reviewed' : '<i class="ti ti-shield-check"></i> In the catalog'}</span>
+        ${app.rating ? `<span>⭐ ${Number(app.rating).toFixed(1)}</span>` : ''}
       </div>
-      <button type="button" class="btn btn-sm ${app.installed ? '' : 'btn-primary'}" style="width:100%;justify-content:center;" onclick="installStoreApp('${app.id}')">
-        <i class="ti ${app.installed ? 'ti-check' : 'ti-download'}"></i> ${app.installed ? 'Installed' : 'Install'}
-      </button>
+      ${storeButton(app)}
     </article>`).join('');
 }
 
@@ -7481,21 +7354,36 @@ function filterStoreApps(q) {
   renderHalalStoreCatalog();
 }
 
-async function installStoreApp(appId) {
-  const item = storeCatalogCache.find((a) => String(a.id) === String(appId));
-  if (!item || item.installed) return;
+/** Starts a job in the store service and follows it until the package manager ends. */
+async function runStoreJob(appId, action, runningText) {
+  const id = String(appId);
+  const app = storeCatalogCache.find((a) => String(a.id) === id);
+  if (!app || (storeJobs.get(id) || {}).running) return;
+  const show = (job) => { storeJobs.set(id, job); renderHalalStoreCatalog(); };
+  show({ running: true, text: runningText });
+  const store = 'http://127.0.0.1:8080/api/v1';
   try {
-    const res = await fetch('http://127.0.0.1:8080/api/v1/install', {
+    const res = await fetch(`${store}/${action}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ app_id: String(appId) })
+      body: JSON.stringify({ app_id: id })
     });
-    if (res.ok) item.installed = true;
-  } catch (_) {
-    item.installed = true;
+    const reply = await res.json();
+    if (!res.ok) return show({ error: reply.message || `Error ${res.status}` });
+    let job = reply.data;
+    while (job.state === 'running') {
+      await new Promise((r) => setTimeout(r, 1500));
+      job = (await (await fetch(`${store}/jobs/${job.id}`)).json()).data;
+    }
+    app.installed = Boolean(job.version);
+    show(job.state === 'done' ? {} : { error: job.error });
+  } catch {
+    show({ error: 'The store service did not answer. Nothing was confirmed.' });
   }
-  renderHalalStoreCatalog();
 }
+
+const installStoreApp = (appId) => runStoreJob(appId, 'install', 'Installing…');
+const removeStoreApp = (appId) => runStoreJob(appId, 'uninstall', 'Removing…');
 
 async function submitDeveloperApp(event) {
   event.preventDefault();
@@ -7515,7 +7403,7 @@ async function submitDeveloperApp(event) {
       body: JSON.stringify(payload)
     });
     const j = await res.json();
-    if (statusEl) statusEl.textContent = res.ok ? `Submitted & Ed25519-signed: ${payload.slug}` : `Rejected: ${j.message || res.status}`;
+    if (statusEl) statusEl.textContent = res.ok ? `Listed for review: ${payload.slug}. It can be installed after a maintainer adds its source.` : `Rejected: ${j.message || res.status}`;
     if (res.ok) loadHalalStoreCatalog();
   } catch (_) {
     if (statusEl) statusEl.textContent = 'App Store daemon (:8080) offline — submit via PR to app-store/registry/apps/ instead.';
@@ -7572,6 +7460,7 @@ window.loadHalalStoreCatalog = loadHalalStoreCatalog;
 window.selectStoreCategory = selectStoreCategory;
 window.filterStoreApps = filterStoreApps;
 window.installStoreApp = installStoreApp;
+window.removeStoreApp = removeStoreApp;
 window.submitDeveloperApp = submitDeveloperApp;
 window.toggleHighContrastMode = toggleHighContrastMode;
 window.cycleUiFontScale = cycleUiFontScale;

@@ -7,7 +7,7 @@
   "license": "MIT",
   "homepage": "https://vscodium.com",
   "source_repo": "https://github.com/VSCodium/vscodium",
-  "sha256": "1111111111111111111111111111111111111111111111111111111111111120",
+  "source": {"type": "flatpak", "package": "com.vscodium.codium"},
   "permissions": ["filesystem", "network"],
   "faith_safety": "Verified Halal - Community telemetry-free IDE build"
 }

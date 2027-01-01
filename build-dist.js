@@ -10,6 +10,7 @@ const filesToCopy = [
   'index.html',
   'index.css',
   'app.js',
+  'system.js',
   'manifest.json',
   'favicon.svg',
   'sw.js'

@@ -2,8 +2,6 @@ package main
 
 import (
 	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -37,46 +35,6 @@ func doReqAuth(t *testing.T, method, url string, body interface{}, token string)
 	var m map[string]interface{}
 	_ = json.Unmarshal(raw, &m)
 	return resp.StatusCode, m, string(raw)
-}
-
-func TestUpdaterPublishApplyTamperAndRollback(t *testing.T) {
-	hub, err := NewServicesHub(t.TempDir(), "all")
-	if err != nil {
-		t.Fatalf("NewServicesHub: %v", err)
-	}
-	ts := httptest.NewServer(hub.Handler())
-	defer ts.Close()
-
-	sum := sha256.Sum256([]byte("halal-os-2.1.0-release-image"))
-	c, pubResp, _ := doReqAuth(t, http.MethodPost, ts.URL+"/api/v1/updates/publish", map[string]string{
-		"version": "2.1.0", "channel": "stable", "sha256": hex.EncodeToString(sum[:]), "notes": "Wave 3 release",
-	}, hub.updater.adminToken)
-	if c != 201 {
-		t.Fatalf("publish expected 201, got %d", c)
-	}
-	rel := pubResp["release"].(map[string]interface{})
-
-	// Tampered SHA-256 rejected with 422
-	badRel := map[string]interface{}{}
-	for k, v := range rel {
-		badRel[k] = v
-	}
-	badRel["version"] = "9.9.9-evil"
-	if c, _, _ := doReqAuth(t, http.MethodPost, ts.URL+"/api/v1/updates/apply", badRel, hub.updater.adminToken); c != 422 {
-		t.Fatalf("tampered release must be rejected 422, got %d", c)
-	}
-
-	// Authentic release applies atomically
-	c, appResp, _ := doReqAuth(t, http.MethodPost, ts.URL+"/api/v1/updates/apply", rel, hub.updater.adminToken)
-	if c != 200 || appResp["current_version"] != "2.1.0" || appResp["previous_version"] != "2.0.0" {
-		t.Fatalf("apply failed: %d %v", c, appResp)
-	}
-
-	// Atomic rollback restores 2.0.0
-	c, rbResp, _ := doReqAuth(t, http.MethodPost, ts.URL+"/api/v1/updates/rollback", map[string]string{}, hub.updater.adminToken)
-	if c != 200 || rbResp["current_version"] != "2.0.0" {
-		t.Fatalf("rollback failed: %d %v", c, rbResp)
-	}
 }
 
 func TestNotificationsAndTelemetryAndAIGateway(t *testing.T) {

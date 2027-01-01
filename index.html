@@ -270,11 +270,7 @@
         </div>
         <div>
           <div style="font-size: 11px; font-weight: 600; color: var(--color-text-secondary); margin-bottom: 6px;" id="lbl-psd-block-title">Block Log (Live)</div>
-          <div class="privacy-audit-logs" id="psd-audit-logs" style="height: 100px;">
-            [04:15:32] Blocked tracker: telemetry.kde.org
-            [04:20:10] Blocked analytic: google-analytics.com
-            [04:22:44] Blocked tracker: metrics.debian.org
-          </div>
+          <div class="privacy-audit-logs" id="psd-audit-logs" style="height: 100px;"></div>
         </div>
         <button class="btn btn-sm btn-primary" style="width: 100%; justify-content: center;" onclick="openWindow('window-settings'); selectSettingsSubTab('privacy')">
           <i class="ti ti-settings"></i> <span id="lbl-psd-btn">Manage Permissions</span>
@@ -529,9 +525,7 @@
                 <!-- Live Network Audit Logs -->
                 <div class="settings-card-group" style="padding: 14px; display: flex; flex-direction: column; gap: 8px;">
                   <div style="font-size: 11px; font-weight: 700; color: var(--color-text-secondary); text-transform: uppercase;">Live Network Activity Logs</div>
-                  <div class="privacy-audit-logs" id="settings-audit-logs" style="height: 120px; font-size: 10px;">
-                    [System Initialized] Live network packet audit feed active.
-                  </div>
+                  <div class="privacy-audit-logs" id="settings-audit-logs" style="height: 120px; font-size: 10px;"></div>
                 </div>
               </div>
 
@@ -1016,221 +1010,13 @@
               <!-- Tab: Network -->
               <div class="settings-tab-panel" id="set-tab-network" style="display: none;">
                 <h3 class="settings-section-title">Network &amp; Internet</h3>
-
-                <!-- Connection Status -->
-                <div class="settings-card-group">
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Wi-Fi</div>
-                      <div class="settings-row-desc">Halal-Home-5GHz — Connected</div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:10px">
-                      <span class="tag tag-green" style="font-size:10px">Connected</span>
-                      <label class="halal-switch"><input type="checkbox" checked id="net-wifi-toggle" onchange="toggleNetworkWifi(this.checked)"><span class="switch-slider"></span></label>
-                    </div>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Airplane Mode</div>
-                      <div class="settings-row-desc">Disable all wireless radios</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" id="net-airplane-toggle" onchange="toggleAirplaneMode(this.checked)"><span class="switch-slider"></span></label>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Hotspot / Tethering</div>
-                      <div class="settings-row-desc">Share your connection with other devices</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" id="net-hotspot-toggle"><span class="switch-slider"></span></label>
-                  </div>
-                </div>
-
-                <!-- Nearby Networks -->
-                <div class="settings-card-group" style="padding:14px;display:flex;flex-direction:column;gap:8px">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <div style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase">Available Networks</div>
-                    <button class="btn btn-sm" onclick="scanNetworks()" id="btn-scan-wifi"><i class="ti ti-refresh"></i> Scan</button>
-                  </div>
-                  <div id="wifi-networks-list" style="display:flex;flex-direction:column;gap:6px">
-                    <div class="net-wifi-item active" onclick="connectWifi(this,'Halal-Home-5GHz')">
-                      <i class="ti ti-wifi" style="color:var(--color-emerald)"></i>
-                      <div style="flex:1">
-                        <div style="font-size:12px;font-weight:500">Halal-Home-5GHz</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">WPA3 · 5 GHz · -42 dBm</div>
-                      </div>
-                      <i class="ti ti-lock" style="font-size:11px;opacity:0.5"></i>
-                      <span class="tag tag-green" style="font-size:9px">Connected</span>
-                    </div>
-                    <div class="net-wifi-item" onclick="connectWifi(this,'Islamic_Center_Wifi')">
-                      <i class="ti ti-wifi" style="opacity:0.7"></i>
-                      <div style="flex:1">
-                        <div style="font-size:12px;font-weight:500">Islamic_Center_Wifi</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">WPA2 · 2.4 GHz · -68 dBm</div>
-                      </div>
-                      <i class="ti ti-lock" style="font-size:11px;opacity:0.5"></i>
-                    </div>
-                    <div class="net-wifi-item" onclick="connectWifi(this,'OpenNet_Cafe')">
-                      <i class="ti ti-wifi-2" style="opacity:0.5"></i>
-                      <div style="flex:1">
-                        <div style="font-size:12px;font-weight:500">OpenNet_Cafe</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">Open · 2.4 GHz · -81 dBm</div>
-                      </div>
-                      <span class="tag" style="font-size:9px;border-color:var(--color-gold);color:var(--color-gold-light)">⚠ Open</span>
-                    </div>
-                    <div class="net-wifi-item" onclick="connectWifi(this,'Masjid_AlNoor')">
-                      <i class="ti ti-wifi-2" style="opacity:0.6"></i>
-                      <div style="flex:1">
-                        <div style="font-size:12px;font-weight:500">Masjid_AlNoor</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">WPA2 · 5 GHz · -74 dBm</div>
-                      </div>
-                      <i class="ti ti-lock" style="font-size:11px;opacity:0.5"></i>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- DNS & Privacy -->
-                <div class="settings-card-group">
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">DNS over HTTPS (DoH)</div>
-                      <div class="settings-row-desc">Cloudflare 1.1.1.1 — encrypted DNS queries</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" checked id="net-doh-toggle"><span class="switch-slider"></span></label>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Halal VPN</div>
-                      <div class="settings-row-desc">End-to-end encrypted tunnel — zero-log policy</div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:10px">
-                      <select id="net-vpn-server" style="background:rgba(255,255,255,0.05);border:1px solid var(--color-border);color:var(--color-text-primary);padding:4px 8px;border-radius:var(--r-small);font-size:11px;outline:none">
-                        <option>🇩🇪 Frankfurt (EU)</option>
-                        <option>🇸🇬 Singapore (AS)</option>
-                        <option>🇦🇪 Dubai (ME)</option>
-                        <option>🇺🇸 New York (US)</option>
-                      </select>
-                      <label class="halal-switch"><input type="checkbox" id="net-vpn-toggle" onchange="toggleSettingsVPN(this.checked)"><span class="switch-slider"></span></label>
-                    </div>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Proxy Settings</div>
-                      <div class="settings-row-desc">HTTP/SOCKS5 proxy configuration</div>
-                    </div>
-                    <button class="btn btn-sm" onclick="showProxyModal()"><i class="ti ti-adjustments"></i> Configure</button>
-                  </div>
-                </div>
-
-                <!-- Network Stats -->
-                <div class="settings-card-group" style="padding:14px">
-                  <div style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:10px">Network Statistics</div>
-                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px">
-                    <div style="background:rgba(27,94,32,0.1);border-radius:var(--r-small);padding:10px;text-align:center">
-                      <div style="font-size:18px;font-weight:700;color:var(--color-emerald)" id="net-stat-up">2.4</div>
-                      <div style="font-size:10px;color:var(--color-text-muted)">Mbps ↑ Upload</div>
-                    </div>
-                    <div style="background:rgba(27,94,32,0.1);border-radius:var(--r-small);padding:10px;text-align:center">
-                      <div style="font-size:18px;font-weight:700;color:var(--color-emerald)" id="net-stat-down">45.2</div>
-                      <div style="font-size:10px;color:var(--color-text-muted)">Mbps ↓ Download</div>
-                    </div>
-                    <div style="background:rgba(212,160,23,0.1);border-radius:var(--r-small);padding:10px;text-align:center">
-                      <div style="font-size:18px;font-weight:700;color:var(--color-gold)" id="net-stat-ping">14</div>
-                      <div style="font-size:10px;color:var(--color-text-muted)">ms Ping</div>
-                    </div>
-                    <div style="background:rgba(255,255,255,0.05);border-radius:var(--r-small);padding:10px;text-align:center">
-                      <div style="font-size:18px;font-weight:700;color:var(--color-text-primary)" id="net-stat-blocked">847</div>
-                      <div style="font-size:10px;color:var(--color-text-muted)">Trackers Blocked</div>
-                    </div>
-                  </div>
-                </div>
+                <div id="sys-network"></div>
               </div>
 
               <!-- Tab: Bluetooth -->
               <div class="settings-tab-panel" id="set-tab-bluetooth" style="display: none;">
                 <h3 class="settings-section-title">Bluetooth &amp; Devices</h3>
-
-                <div class="settings-card-group">
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Bluetooth</div>
-                      <div class="settings-row-desc">Halal OS — Visible to nearby devices</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" checked id="bt-main-toggle" onchange="toggleBluetooth(this.checked)"><span class="switch-slider"></span></label>
-                  </div>
-                </div>
-
-                <!-- Paired Devices -->
-                <div class="settings-card-group" style="padding:14px;display:flex;flex-direction:column;gap:8px">
-                  <div style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:4px">Paired Devices</div>
-                  <div class="bt-device-item">
-                    <div class="bt-device-icon"><i class="ti ti-headphones"></i></div>
-                    <div style="flex:1">
-                      <div style="font-size:12px;font-weight:500">Sony WH-1000XM5</div>
-                      <div style="font-size:10px;color:var(--color-text-muted)">Headphones · Connected · 🔋 78%</div>
-                    </div>
-                    <button class="btn btn-sm" onclick="disconnectDevice(this,'Sony WH-1000XM5')">Disconnect</button>
-                  </div>
-                  <div class="bt-device-item">
-                    <div class="bt-device-icon"><i class="ti ti-keyboard"></i></div>
-                    <div style="flex:1">
-                      <div style="font-size:12px;font-weight:500">Keychron K3 Pro</div>
-                      <div style="font-size:10px;color:var(--color-text-muted)">Keyboard · Connected · 🔋 91%</div>
-                    </div>
-                    <button class="btn btn-sm" onclick="disconnectDevice(this,'Keychron K3 Pro')">Disconnect</button>
-                  </div>
-                  <div class="bt-device-item" style="opacity:0.6">
-                    <div class="bt-device-icon"><i class="ti ti-device-watch"></i></div>
-                    <div style="flex:1">
-                      <div style="font-size:12px;font-weight:500">Garmin Forerunner</div>
-                      <div style="font-size:10px;color:var(--color-text-muted)">Smartwatch · Not connected</div>
-                    </div>
-                    <button class="btn btn-sm btn-primary" onclick="connectDevice(this,'Garmin Forerunner')">Connect</button>
-                  </div>
-                </div>
-
-                <!-- Nearby Devices Scan -->
-                <div class="settings-card-group" style="padding:14px;display:flex;flex-direction:column;gap:8px">
-                  <div style="display:flex;justify-content:space-between;align-items:center">
-                    <div style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase">Nearby Devices</div>
-                    <button class="btn btn-sm" onclick="scanBluetooth()" id="btn-bt-scan"><i class="ti ti-radar"></i> Scan</button>
-                  </div>
-                  <div id="bt-nearby-list" style="display:flex;flex-direction:column;gap:6px">
-                    <div class="bt-device-item" style="opacity:0.7">
-                      <div class="bt-device-icon"><i class="ti ti-device-mobile"></i></div>
-                      <div style="flex:1">
-                        <div style="font-size:12px;font-weight:500">Ahmed's iPhone</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">Phone · -55 dBm</div>
-                      </div>
-                      <button class="btn btn-sm btn-primary" onclick="pairDevice(this,"Ahmed's iPhone")">Pair</button>
-                    </div>
-                    <div class="bt-device-item" style="opacity:0.6">
-                      <div class="bt-device-icon"><i class="ti ti-bluetooth"></i></div>
-                      <div style="flex:1">
-                        <div style="font-size:12px;font-weight:500">Unknown Device #3A2F</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">BLE · -79 dBm</div>
-                      </div>
-                      <button class="btn btn-sm" onclick="pairDevice(this,'Unknown #3A2F')">Pair</button>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Other Devices -->
-                <div class="settings-card-group">
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Display &amp; Monitors</div>
-                      <div class="settings-row-desc">1× Primary — 1920×1080 @ 144 Hz · HDR</div>
-                    </div>
-                    <button class="btn btn-sm"><i class="ti ti-adjustments"></i> Configure</button>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Printer / Scanner</div>
-                      <div class="settings-row-desc">No printer configured</div>
-                    </div>
-                    <button class="btn btn-sm btn-primary" onclick="addPrinter()"><i class="ti ti-plus"></i> Add</button>
-                  </div>
-                </div>
+                <div id="sys-devices"></div>
               </div>
 
               <!-- Tab: Accessibility -->
@@ -1478,112 +1264,7 @@
               <!-- Tab: Storage -->
               <div class="settings-tab-panel" id="set-tab-storage" style="display: none;">
                 <h3 class="settings-section-title">Storage &amp; Disk</h3>
-
-                <!-- Disk Overview -->
-                <div class="settings-card-group" style="padding:14px">
-                  <div style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:12px">Disk Usage — Samsung 970 EVO (512 GB NVMe)</div>
-                  <!-- Storage Bar -->
-                  <div style="background:rgba(255,255,255,0.07);border-radius:6px;height:18px;overflow:hidden;position:relative;margin-bottom:12px">
-                    <div style="display:flex;height:100%">
-                      <div style="width:28%;background:var(--color-emerald-dark);transition:width 0.5s" title="System"></div>
-                      <div style="width:19%;background:var(--color-gold);transition:width 0.5s" title="Documents"></div>
-                      <div style="width:14%;background:#42a5f5;transition:width 0.5s" title="Media"></div>
-                      <div style="width:6%;background:#ef5350;transition:width 0.5s" title="Apps"></div>
-                    </div>
-                  </div>
-                  <!-- Legend -->
-                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
-                    <div style="display:flex;align-items:center;gap:8px">
-                      <div style="width:10px;height:10px;border-radius:2px;background:var(--color-emerald-dark);flex-shrink:0"></div>
-                      <div>
-                        <div style="font-size:11px;font-weight:500">System</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">144 GB</div>
-                      </div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px">
-                      <div style="width:10px;height:10px;border-radius:2px;background:var(--color-gold);flex-shrink:0"></div>
-                      <div>
-                        <div style="font-size:11px;font-weight:500">Documents</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">98 GB</div>
-                      </div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px">
-                      <div style="width:10px;height:10px;border-radius:2px;background:#42a5f5;flex-shrink:0"></div>
-                      <div>
-                        <div style="font-size:11px;font-weight:500">Media</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">72 GB</div>
-                      </div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px">
-                      <div style="width:10px;height:10px;border-radius:2px;background:#ef5350;flex-shrink:0"></div>
-                      <div>
-                        <div style="font-size:11px;font-weight:500">Applications</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">31 GB</div>
-                      </div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px">
-                      <div style="width:10px;height:10px;border-radius:2px;background:rgba(255,255,255,0.15);flex-shrink:0"></div>
-                      <div>
-                        <div style="font-size:11px;font-weight:500">Free</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">167 GB</div>
-                      </div>
-                    </div>
-                  </div>
-                  <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center">
-                    <div style="font-size:12px;color:var(--color-text-secondary)">345 GB used of 512 GB <span style="color:var(--color-emerald)">(33% free)</span></div>
-                    <div style="font-size:11px;font-family:var(--font-mono);color:var(--color-text-muted)">Btrfs · Encrypted · LUKS2</div>
-                  </div>
-                </div>
-
-                <!-- Cleanup Tools -->
-                <div class="settings-card-group">
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">System Cache</div>
-                      <div class="settings-row-desc">2.4 GB — Package manager caches</div>
-                    </div>
-                    <button class="btn btn-sm" onclick="cleanCache('system')" style="border-color:#ef5350;color:#ef5350"><i class="ti ti-trash"></i> Clean</button>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Thumbnail Cache</div>
-                      <div class="settings-row-desc">380 MB — File previews and icons</div>
-                    </div>
-                    <button class="btn btn-sm" onclick="cleanCache('thumbnails')" style="border-color:#ef5350;color:#ef5350"><i class="ti ti-trash"></i> Clean</button>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Trash</div>
-                      <div class="settings-row-desc">840 MB — Files awaiting deletion</div>
-                    </div>
-                    <button class="btn btn-sm" onclick="emptyTrash()" style="border-color:#ef5350;color:#ef5350"><i class="ti ti-trash-x"></i> Empty</button>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Log Files</div>
-                      <div class="settings-row-desc">156 MB — System and app logs</div>
-                    </div>
-                    <button class="btn btn-sm" onclick="cleanCache('logs')" style="border-color:#ef5350;color:#ef5350"><i class="ti ti-trash"></i> Clean</button>
-                  </div>
-                </div>
-
-                <!-- Snapshots -->
-                <div class="settings-card-group">
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Btrfs Snapshots</div>
-                      <div class="settings-row-desc">3 snapshots — 12 GB protected restore points</div>
-                    </div>
-                    <button class="btn btn-sm btn-primary" onclick="manageSnapshots()"><i class="ti ti-camera"></i> Manage</button>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Auto-Snapshot</div>
-                      <div class="settings-row-desc">Automatically snapshot before system updates</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" checked id="storage-auto-snap"><span class="switch-slider"></span></label>
-                  </div>
-                </div>
+                <div id="sys-storage"></div>
               </div>
 
               <!-- Tab: About -->
@@ -1598,7 +1279,7 @@
                     <path d="M33 16 L34.4 19.6 L38 21 L34.4 22.4 L33 26 L31.6 22.4 L28 21 L31.6 19.6Z" fill="var(--color-gold)"/>
                   </svg>
                   <div style="font-size:22px;font-weight:700;letter-spacing:-0.5px">Halal OS</div>
-                  <div style="font-size:13px;color:var(--color-emerald);margin-top:2px">Version 2.0.0 — Alpha Simulator</div>
+                  <div style="font-size:13px;color:var(--color-emerald);margin-top:2px">Version 2.0.0</div>
                   <div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;line-height:1.5">Privacy First. Faith Forward.<br>Built for the Ummah. Open to the World.</div>
                   <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
                     <button class="btn btn-sm btn-primary" onclick="checkForUpdates()"><i class="ti ti-refresh"></i> Check for Updates</button>
@@ -1609,37 +1290,13 @@
                 <!-- System Info -->
                 <div class="settings-card-group" style="padding:14px;display:flex;flex-direction:column;gap:6px">
                   <div style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:6px">System Information</div>
-                  <div class="about-info-row"><span class="about-info-key">OS Name</span><span class="about-info-val">Halal OS 2.0</span></div>
-                  <div class="about-info-row"><span class="about-info-key">Build</span><span class="about-info-val" style="font-family:var(--font-mono);font-size:11px">halal-os-2.0.0-alpha-20260619</span></div>
-                  <div class="about-info-row"><span class="about-info-key">Base</span><span class="about-info-val">Debian 12 (Bookworm) Fork [Planned]</span></div>
-                  <div class="about-info-row"><span class="about-info-key">Kernel</span><span class="about-info-val">halal-kernel 6.6.0-halal-1 [Web Simulator]</span></div>
-                  <div class="about-info-row"><span class="about-info-key">Desktop</span><span class="about-info-val">Maqam Shell 2.0 (Web Simulator)</span></div>
-                  <div class="about-info-row"><span class="about-info-key">Architecture</span><span class="about-info-val">x86_64 (amd64)</span></div>
-                  <div class="about-info-row"><span class="about-info-key">Package Manager</span><span class="about-info-val">halalpkg [Rust — Planned]</span></div>
-                  <div class="about-info-row"><span class="about-info-key">Memory</span><span class="about-info-val">16 GB DDR5 @ 6000 MHz</span></div>
-                  <div class="about-info-row"><span class="about-info-key">CPU</span><span class="about-info-val">Intel Core i7-13700H (20 cores)</span></div>
-                  <div class="about-info-row"><span class="about-info-key">GPU</span><span class="about-info-val">NVIDIA RTX 4060 (8 GB VRAM)</span></div>
-                  <div class="about-info-row"><span class="about-info-key">Storage</span><span class="about-info-val">512 GB NVMe · Btrfs · LUKS2</span></div>
-                  <div class="about-info-row"><span class="about-info-key">Uptime</span><span class="about-info-val" id="about-uptime">Loading...</span></div>
-                  <div class="about-info-row"><span class="about-info-key">Halal ID</span><span class="about-info-val" style="color:var(--color-text-muted)">Not configured</span></div>
+                  <div id="sys-about"></div>
                 </div>
 
                 <!-- Update Status -->
                 <div class="settings-card-group" style="padding:14px">
                   <div style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:10px">System Update</div>
-                  <div id="about-update-status" style="display:flex;align-items:center;gap:12px">
-                    <div style="width:36px;height:36px;border-radius:50%;background:rgba(27,94,32,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0">
-                      <i class="ti ti-check" style="color:var(--color-emerald);font-size:16px"></i>
-                    </div>
-                    <div>
-                      <div style="font-size:12px;font-weight:500">Your system is up to date</div>
-                      <div style="font-size:10px;color:var(--color-text-muted)">Last checked: Just now · Next automatic check: Daily</div>
-                    </div>
-                  </div>
-                  <div style="margin-top:12px;display:flex;gap:8px">
-                    <button class="btn btn-sm" onclick="toggleAutoUpdate()" id="btn-auto-update" style="border-color:var(--color-emerald);color:var(--color-emerald)"><i class="ti ti-refresh"></i> Auto-Update: ON</button>
-                    <button class="btn btn-sm" onclick="showUpdateNotes()"><i class="ti ti-file-text"></i> Release Notes</button>
-                  </div>
+                  <div id="about-update-status" role="status" style="font-size:12px">Debian security updates install themselves every day.</div>
                 </div>
 
                 <!-- Legal -->
@@ -1670,7 +1327,7 @@
                       <div class="settings-row-title">Contribute</div>
                       <div class="settings-row-desc">This OS is built by the community, for the Ummah</div>
                     </div>
-                    <button class="btn btn-sm btn-primary" onclick="openGitHub()"><i class="ti ti-brand-github"></i> GitHub</button>
+                    <button class="btn btn-sm btn-primary" onclick="window.open('https://github.com/ahmedfawzyjr/halal-os', '_blank', 'noopener')"><i class="ti ti-brand-github"></i> GitHub</button>
                   </div>
                 </div>
 
@@ -2473,10 +2130,10 @@ LAN status: sandbox Isolated
       <div class="os-window glass-panel-elevated" id="window-store" style="left: 110px; top: 56px; width: 880px; height: 560px;" role="dialog" aria-label="Halal App Store and Developer Portal">
         <div class="window-titlebar">
           <div class="wt-title">
-            <span class="network-dot green" title="Ed25519 Verified Registry"></span>
+            <span class="network-dot green" title="Halal Store"></span>
             <i class="ti ti-building-store" style="color: var(--color-gold-light);"></i>
             <span>Halal Store &amp; Developer Portal — متجر حلال</span>
-            <span class="verified-badge"><i class="ti ti-shield-check"></i> Ed25519</span>
+            
           </div>
           <div class="wt-controls">
             <button class="window-dot minimize" onclick="minimizeWindow('window-store')" aria-label="Minimize Store"></button>
@@ -2919,6 +2576,7 @@ python sdk/halal_sdk.py submission my-app</div>
   <div id="custom-cursor-ring" class="custom-cursor-ring"></div>
 
   <script src="app.js"></script>
+  <script src="system.js"></script>
   <script>
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {

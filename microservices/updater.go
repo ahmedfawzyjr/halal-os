@@ -1,94 +1,82 @@
 package main
 
 import (
-	"crypto/ed25519"
+	"context"
 	"crypto/rand"
-	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
+	"net/url"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
 	"time"
 )
 
-type OSRelease struct {
-	Version     string    `json:"version"`
-	Channel     string    `json:"channel"`
-	SHA256      string    `json:"sha256"`
-	Notes       string    `json:"notes"`
-	PublishedAt time.Time `json:"published_at"`
-	Signature   string    `json:"signature_hex"`
-	PublicKey   string    `json:"public_key_hex"`
-}
+const defaultUpdateURL = "https://github.com/ahmedfawzyjr/halal-os/releases/latest/download/halal-release.json"
 
-type UpdateState struct {
-	CurrentVersion  string      `json:"current_version"`
-	PreviousVersion string      `json:"previous_version"`
-	StagedVersion   string      `json:"staged_version"`
-	State           string      `json:"state"` // idle | staged | applied | rolled_back
-	Releases        []OSRelease `json:"releases"`
-	History         []string    `json:"history"`
-}
-
+// UpdaterService is the unprivileged half: it finds and downloads releases.
+// The root half (update_root.go) checks them again and switches versions.
 type UpdaterService struct {
-	mu      sync.RWMutex
-	dataDir string
-	privKey ed25519.PrivateKey
-	pubKey  ed25519.PublicKey
-	state   UpdateState
+	mu       sync.Mutex
+	dataDir  string
+	url      string
+	layout   updateLayout
+	client   *http.Client
+	latest   *OSRelease
+	busy     string // what runs now, "" when idle
+	lastErr  string
+	startJob func(ctx context.Context, unit string) error
 
-	adminToken string // required to publish, apply or roll back
+	adminToken string // required to apply or roll back
 }
 
 func NewUpdaterService(dataDir string) (*UpdaterService, error) {
-	if err := os.MkdirAll(dataDir, 0700); err != nil {
+	if err := os.MkdirAll(filepath.Join(dataDir, "staged"), 0700); err != nil {
 		return nil, err
-	}
-	keyPath := filepath.Join(dataDir, "updater_ed25519.key")
-	var priv ed25519.PrivateKey
-	var pub ed25519.PublicKey
-	if raw, err := os.ReadFile(keyPath); err == nil && len(raw) == ed25519.PrivateKeySize {
-		priv = ed25519.PrivateKey(raw)
-		pub = priv.Public().(ed25519.PublicKey)
-	} else {
-		var err error
-		pub, priv, err = ed25519.GenerateKey(rand.Reader)
-		if err != nil {
-			return nil, err
-		}
-		if err := os.WriteFile(keyPath, priv, 0600); err != nil {
-			return nil, err
-		}
 	}
 	adminToken, err := loadAdminToken(dataDir)
 	if err != nil {
 		return nil, err
 	}
-	svc := &UpdaterService{
-		dataDir: dataDir,
-		privKey: priv,
-		pubKey:  pub,
-		state: UpdateState{
-			CurrentVersion: "2.0.0",
-			State:          "idle",
-			Releases:       make([]OSRelease, 0),
-			History:        make([]string, 0),
-		},
+	u := &UpdaterService{
+		dataDir:    dataDir,
+		url:        os.Getenv("HALAL_UPDATE_URL"),
+		layout:     systemLayout,
+		client:     &http.Client{Timeout: 30 * time.Minute, CheckRedirect: refuseInsecure},
+		startJob:   startUnit,
 		adminToken: adminToken,
 	}
-	svc.load()
-	if len(svc.state.Releases) == 0 {
-		sum := sha256.Sum256([]byte("halal-os-base-2.0.0-stable"))
-		rel := svc.signRelease("2.0.0", "stable", hex.EncodeToString(sum[:]), "Initial Halal OS 2.0 LTS baseline")
-		svc.state.Releases = append(svc.state.Releases, rel)
-		svc.save()
+	if u.url == "" {
+		u.url = defaultUpdateURL
 	}
-	return svc, nil
+	return u, nil
+}
+
+func startUnit(ctx context.Context, unit string) error {
+	out, err := exec.CommandContext(ctx, "systemctl", "start", "--no-ask-password", unit).CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("%s: %v: %s", unit, err, strings.TrimSpace(string(out)))
+	}
+	return nil
+}
+
+func secureURL(u *url.URL) bool {
+	local := u.Hostname() == "127.0.0.1" || u.Hostname() == "localhost"
+	return u.Scheme == "https" || (u.Scheme == "http" && local)
+}
+
+func refuseInsecure(req *http.Request, via []*http.Request) error {
+	if len(via) > 5 || !secureURL(req.URL) {
+		return errors.New("redirect refused")
+	}
+	return nil
 }
 
 // loadAdminToken takes HALAL_UPDATE_ADMIN_TOKEN, else the token stored in the data
@@ -133,107 +121,120 @@ func (u *UpdaterService) requireAdmin(next http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
-func (u *UpdaterService) statePath() string { return filepath.Join(u.dataDir, "update_state.json") }
-
-func (u *UpdaterService) load() {
-	if raw, err := os.ReadFile(u.statePath()); err == nil {
-		_ = json.Unmarshal(raw, &u.state)
+// get opens an update file; names are resolved against the manifest's address.
+func (u *UpdaterService) get(ctx context.Context, ref string) (io.ReadCloser, error) {
+	base, err := url.Parse(u.url)
+	if err != nil {
+		return nil, err
 	}
+	target, err := base.Parse(ref)
+	if err != nil || !secureURL(target) {
+		return nil, fmt.Errorf("refused update address %q", ref)
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := u.client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		resp.Body.Close()
+		return nil, fmt.Errorf("%s answered %s", target.Host, resp.Status)
+	}
+	return resp.Body, nil
 }
 
-func (u *UpdaterService) save() {
-	data, _ := json.MarshalIndent(u.state, "", "  ")
-	_ = os.WriteFile(u.statePath(), data, 0600)
+func (u *UpdaterService) fetchLatest(ctx context.Context) (*OSRelease, error) {
+	body, err := u.get(ctx, "")
+	if err != nil {
+		return nil, err
+	}
+	defer body.Close()
+	var rel OSRelease
+	if err := json.NewDecoder(io.LimitReader(body, 1<<20)).Decode(&rel); err != nil {
+		return nil, fmt.Errorf("invalid release file: %w", err)
+	}
+	pub, err := u.layout.publicKey()
+	if err != nil {
+		return nil, err
+	}
+	if err := rel.verify(pub); err != nil {
+		return nil, err
+	}
+	return &rel, nil
 }
 
-func releaseCanonicalBytes(version, channel, sha string) []byte {
-	return []byte(fmt.Sprintf("%s|%s|%s", version, channel, strings.ToLower(sha)))
+// stage downloads the bundle next to its release file for the root half.
+func (u *UpdaterService) stage(ctx context.Context, rel *OSRelease) error {
+	body, err := u.get(ctx, rel.Bundle)
+	if err != nil {
+		return err
+	}
+	defer body.Close()
+	base := filepath.Join(u.dataDir, "staged", rel.Version)
+	f, err := os.Create(base + ".tar.gz")
+	if err != nil {
+		return err
+	}
+	n, err := io.Copy(f, io.LimitReader(body, maxBundleBytes+1))
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err == nil && n > maxBundleBytes {
+		err = errors.New("bundle is too large")
+	}
+	if err != nil {
+		_ = os.Remove(base + ".tar.gz")
+		return err
+	}
+	raw, err := json.Marshal(rel)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(base+".json", raw, 0600)
 }
 
-func (u *UpdaterService) signRelease(version, channel, sha, notes string) OSRelease {
-	sig := ed25519.Sign(u.privKey, releaseCanonicalBytes(version, channel, sha))
-	return OSRelease{
-		Version:     version,
-		Channel:     channel,
-		SHA256:      strings.ToLower(sha),
-		Notes:       notes,
-		PublishedAt: time.Now().UTC(),
-		Signature:   hex.EncodeToString(sig),
-		PublicKey:   hex.EncodeToString(u.pubKey),
-	}
-}
-
-func (u *UpdaterService) verifyRelease(rel OSRelease) bool {
-	if len(rel.SHA256) != 64 {
-		return false
-	}
-	sig, err := hex.DecodeString(rel.Signature)
-	if err != nil || len(sig) != ed25519.SignatureSize {
-		return false
-	}
-	pub := u.pubKey
-	if rel.PublicKey != "" {
-		if decoded, err := hex.DecodeString(rel.PublicKey); err == nil && len(decoded) == ed25519.PublicKeySize {
-			pub = ed25519.PublicKey(decoded)
-		}
-	}
-	// Only trust our own root key
-	if hex.EncodeToString(pub) != hex.EncodeToString(u.pubKey) {
-		return false
-	}
-	return ed25519.Verify(pub, releaseCanonicalBytes(rel.Version, rel.Channel, rel.SHA256), sig)
-}
-
-func (u *UpdaterService) manifestHandler(w http.ResponseWriter, r *http.Request) {
-	ch := r.URL.Query().Get("channel")
-	if ch == "" {
-		ch = "stable"
-	}
-	u.mu.RLock()
-	var latest *OSRelease
-	for i := len(u.state.Releases) - 1; i >= 0; i-- {
-		if u.state.Releases[i].Channel == ch {
-			rel := u.state.Releases[i]
-			latest = &rel
-			break
-		}
-	}
-	u.mu.RUnlock()
-	if latest == nil {
-		writeJSON(w, http.StatusNotFound, map[string]interface{}{"status": "error", "message": "No release on channel " + ch})
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]interface{}{"status": "success", "release": latest})
-}
-
-func (u *UpdaterService) publishHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		writeJSON(w, http.StatusMethodNotAllowed, map[string]interface{}{"status": "error", "message": "POST required"})
-		return
-	}
-	var req struct {
-		Version string `json:"version"`
-		Channel string `json:"channel"`
-		SHA256  string `json:"sha256"`
-		Notes   string `json:"notes"`
-	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Version == "" || len(req.SHA256) != 64 {
-		writeJSON(w, http.StatusBadRequest, map[string]interface{}{"status": "error", "message": "version and 64-hex sha256 required"})
-		return
-	}
-	if req.Channel == "" {
-		req.Channel = "stable"
-	}
-	if req.Channel != "stable" && req.Channel != "beta" && req.Channel != "lts" {
-		writeJSON(w, http.StatusBadRequest, map[string]interface{}{"status": "error", "message": "channel must be stable, beta, or lts"})
+func (u *UpdaterService) checkHandler(w http.ResponseWriter, r *http.Request) {
+	rel, err := u.fetchLatest(r.Context())
+	if err != nil {
+		writeJSON(w, http.StatusBadGateway, map[string]interface{}{"status": "error", "message": err.Error()})
 		return
 	}
 	u.mu.Lock()
-	rel := u.signRelease(req.Version, req.Channel, req.SHA256, req.Notes)
-	u.state.Releases = append(u.state.Releases, rel)
-	u.save()
+	u.latest = rel
 	u.mu.Unlock()
-	writeJSON(w, http.StatusCreated, map[string]interface{}{"status": "success", "release": rel})
+	current := u.layout.currentVersion()
+	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"status": "success", "release": rel, "current_version": current,
+		"update_available": newerVersion(rel.Version, current),
+	})
+}
+
+// run starts a background step unless one is already running.
+func (u *UpdaterService) run(w http.ResponseWriter, what string, step func(ctx context.Context) error) {
+	u.mu.Lock()
+	if u.busy != "" {
+		busy := u.busy
+		u.mu.Unlock()
+		writeJSON(w, http.StatusConflict, map[string]interface{}{"status": "error", "message": busy + " is already running"})
+		return
+	}
+	u.busy, u.lastErr = what, ""
+	u.mu.Unlock()
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), time.Hour)
+		defer cancel()
+		err := step(ctx)
+		u.mu.Lock()
+		defer u.mu.Unlock()
+		u.busy = ""
+		if err != nil {
+			u.lastErr = err.Error()
+		}
+	}()
+	writeJSON(w, http.StatusAccepted, map[string]interface{}{"status": "success", "message": what + " started"})
 }
 
 func (u *UpdaterService) applyHandler(w http.ResponseWriter, r *http.Request) {
@@ -241,25 +242,21 @@ func (u *UpdaterService) applyHandler(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusMethodNotAllowed, map[string]interface{}{"status": "error", "message": "POST required"})
 		return
 	}
-	var rel OSRelease
-	if err := json.NewDecoder(r.Body).Decode(&rel); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]interface{}{"status": "error", "message": "Invalid JSON"})
+	rel, err := u.fetchLatest(r.Context())
+	if err != nil {
+		writeJSON(w, http.StatusBadGateway, map[string]interface{}{"status": "error", "message": err.Error()})
 		return
 	}
-	if !u.verifyRelease(rel) {
-		writeJSON(w, http.StatusUnprocessableEntity, map[string]interface{}{"status": "error", "message": "Ed25519 signature or SHA-256 verification failed"})
+	if current := u.layout.currentVersion(); !newerVersion(rel.Version, current) {
+		writeJSON(w, http.StatusConflict, map[string]interface{}{"status": "error", "message": "already up to date", "current_version": current})
 		return
 	}
-	u.mu.Lock()
-	u.state.PreviousVersion = u.state.CurrentVersion
-	u.state.CurrentVersion = rel.Version
-	u.state.StagedVersion = ""
-	u.state.State = "applied"
-	u.state.History = append(u.state.History, fmt.Sprintf("%s: applied %s (prev %s)", time.Now().UTC().Format(time.RFC3339), rel.Version, u.state.PreviousVersion))
-	u.save()
-	snap := u.state
-	u.mu.Unlock()
-	writeJSON(w, http.StatusOK, map[string]interface{}{"status": "success", "current_version": snap.CurrentVersion, "previous_version": snap.PreviousVersion, "state": snap.State})
+	u.run(w, "update to "+rel.Version, func(ctx context.Context) error {
+		if err := u.stage(ctx, rel); err != nil {
+			return err
+		}
+		return u.startJob(ctx, "halal-update@"+rel.Version+".service")
+	})
 }
 
 func (u *UpdaterService) rollbackHandler(w http.ResponseWriter, r *http.Request) {
@@ -267,30 +264,27 @@ func (u *UpdaterService) rollbackHandler(w http.ResponseWriter, r *http.Request)
 		writeJSON(w, http.StatusMethodNotAllowed, map[string]interface{}{"status": "error", "message": "POST required"})
 		return
 	}
-	u.mu.Lock()
-	if u.state.PreviousVersion == "" {
-		u.mu.Unlock()
+	if u.layout.linkVersion("previous") == "" {
 		writeJSON(w, http.StatusConflict, map[string]interface{}{"status": "error", "message": "No previous version available for rollback"})
 		return
 	}
-	cur := u.state.CurrentVersion
-	u.state.CurrentVersion = u.state.PreviousVersion
-	u.state.PreviousVersion = cur
-	u.state.State = "rolled_back"
-	u.state.History = append(u.state.History, fmt.Sprintf("%s: rolled_back to %s", time.Now().UTC().Format(time.RFC3339), u.state.CurrentVersion))
-	u.save()
-	snap := u.state
-	u.mu.Unlock()
-	writeJSON(w, http.StatusOK, map[string]interface{}{"status": "success", "current_version": snap.CurrentVersion, "state": snap.State})
+	u.run(w, "rollback", func(ctx context.Context) error {
+		return u.startJob(ctx, "halal-update-rollback.service")
+	})
 }
 
 func (u *UpdaterService) statusHandler(w http.ResponseWriter, _ *http.Request) {
-	u.mu.RLock()
-	snap := u.state
-	u.mu.RUnlock()
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	_, keyErr := u.layout.publicKey()
 	writeJSON(w, http.StatusOK, map[string]interface{}{
-		"status": "success", "current_version": snap.CurrentVersion, "previous_version": snap.PreviousVersion,
-		"state": snap.State, "release_count": len(snap.Releases), "history": snap.History,
-		"public_key_hex": hex.EncodeToString(u.pubKey),
+		"status":           "success",
+		"current_version":  u.layout.currentVersion(),
+		"previous_version": u.layout.linkVersion("previous"),
+		"latest":           u.latest,
+		"running":          u.busy,
+		"error":            u.lastErr,
+		"last_result":      u.layout.lastResult(),
+		"configured":       keyErr == nil,
 	})
 }

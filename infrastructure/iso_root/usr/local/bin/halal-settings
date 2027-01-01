@@ -1,0 +1,19 @@
+#!/bin/bash
+# Opens one system settings page for a halal-settings:<page> link of the Halal OS window.
+case "${1#halal-settings:}" in
+    network)       exec systemsettings kcm_networkmanagement ;;
+    vpn|proxy)     exec systemsettings kcm_proxy ;;
+    bluetooth)     exec systemsettings kcm_bluetooth ;;
+    display)       exec systemsettings kcm_kscreen ;;
+    touchscreen)   exec systemsettings kcm_touchscreen ;;
+    printers)      exec systemsettings kcm_printer_manager ;;
+    accessibility) exec systemsettings kcm_access ;;
+    keyboard)      exec systemsettings kcm_keyboard ;;
+    notifications) exec systemsettings kcm_notifications ;;
+    users)         exec systemsettings kcm_users ;;
+    region)        exec systemsettings kcm_regionandlang ;;
+    files)         exec dolphin ;;
+    trash)         exec dolphin trash:/ ;;
+    terminal)      exec konsole ;;
+    *) echo "unknown settings page: $1" >&2; exit 1 ;;
+esac

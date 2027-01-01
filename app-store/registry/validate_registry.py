@@ -17,10 +17,10 @@ ALLOWED_CATEGORIES = {
 FORBIDDEN_PERMS = {"cap_sys_admin", "cap_sys_ptrace", "raw_socket", "kernel_module"}
 BLOCKED_DOMAINS = ("google-analytics.com", "doubleclick.net", "telemetry.microsoft.com")
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,48}$")
-SHA256_RE = re.compile(r"^[a-fA-F0-9]{64}$")
+PACKAGE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9+._-]{1,120}$")
 REQUIRED_FIELDS = (
     "slug", "name", "name_ar", "version", "category", "license",
-    "homepage", "source_repo", "sha256", "permissions", "faith_safety",
+    "homepage", "source_repo", "source", "permissions", "faith_safety",
 )
 
 
@@ -32,9 +32,10 @@ def validate_manifest(data: Dict[str, object], fname: str = "") -> List[str]:
     slug = str(data.get("slug", ""))
     if not SLUG_RE.match(slug):
         errs.append(f"{fname}: invalid slug '{slug}'")
-    sha = str(data.get("sha256", ""))
-    if not SHA256_RE.match(sha):
-        errs.append(f"{fname}: sha256 must be 64 hex chars")
+    source = data.get("source")
+    if not isinstance(source, dict) or source.get("type") not in ("apt", "flatpak") \
+            or not PACKAGE_RE.match(str(source.get("package", ""))):
+        errs.append(f"{fname}: source must name a Debian (apt) or Flathub (flatpak) package")
     lic = str(data.get("license", ""))
     if lic not in ALLOWED_LICENSES:
         errs.append(f"{fname}: unapproved license '{lic}'")

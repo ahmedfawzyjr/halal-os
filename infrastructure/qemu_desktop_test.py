@@ -197,6 +197,52 @@ def test_live(vm):
     vm.window("manifest.json", "live", 60)
 
 
+def test_store(vm):
+    """Installs and removes a real Debian package through the store's own service."""
+    def job(action):
+        vm.ok(f"the store accepts {action}", f"curl -fsS -X POST -d '{{\"app_id\":\"keepassxc\"}}' "
+              f"http://127.0.0.1:8080/api/v1/{action} | python3 -c 'import json,sys; print(json.load(sys.stdin)[\"data\"][\"id\"])' > /tmp/job")
+
+        def ended():
+            reply = vm.sh("curl -fsS http://127.0.0.1:8080/api/v1/jobs/$(cat /tmp/job)")[1]
+            if '"state":"failed"' in reply:
+                raise Failed(f"store {action}: {reply}")
+            return '"state":"done"' in reply
+
+        vm.wait(f"the store to {action} KeePassXC", ended, 600)
+
+    job("install")
+    vm.ok("KeePassXC runs", "keepassxc --version", "live")
+    job("uninstall")
+    vm.ok("KeePassXC is gone", "! command -v keepassxc")
+    vm.ok("the store may start no other unit", "! runuser -u halal -- systemctl --no-ask-password start ssh.service halal-store-install@..service 2>/dev/null")
+
+
+def test_update(vm):
+    """Signs a release with a throwaway key, updates to it over HTTP and rolls back."""
+    vm.ok("a signed test release is served", """set -e
+        mkdir -p /tmp/site /etc/halal-os /run/systemd/system/halal-microservices.service.d
+        cd /tmp/site
+        halal-microservices -generate-update-key /tmp/release.key > /etc/halal-os/update.pub
+        tar -C /opt/halal-os/current/ -czf bundle.tar.gz bin share
+        halal-microservices -sign-release bundle.tar.gz -key /tmp/release.key -release-version 99.0.0 > release.json
+        printf '[Service]\\nEnvironment=HALAL_UPDATE_URL=http://127.0.0.1:8999/release.json\\n' > /run/systemd/system/halal-microservices.service.d/test.conf
+        systemctl daemon-reload
+        systemctl restart halal-microservices
+        systemd-run --unit=test-site -p WorkingDirectory=/tmp/site python3 -m http.server 8999 --bind 127.0.0.1""")
+    before = vm.sh("basename $(readlink /opt/halal-os/current)")[1]
+    for action, version in (("apply", "99.0.0"), ("rollback", before)):
+        vm.wait(f"the updater accepts {action}", lambda: vm.sh(
+            "curl -fsS -X POST -H \"Authorization: Bearer $(cat /var/lib/halal-os/microservices/updater/admin.token)\" "
+            f"http://127.0.0.1:8084/api/v1/updates/{action}")[0] == 0, 60)
+        vm.wait(f"Halal OS {version} after {action}", lambda: (
+            f'"current_version":"{version}"' in vm.sh("curl -fsS http://127.0.0.1:8084/api/v1/updates/status")[1].replace(" ", "")
+            and '"error"' not in vm.sh("cat /opt/halal-os/last-result.json")[1]
+            and vm.sh("systemctl is-active halal-update@99.0.0 halal-update-rollback | grep -q activating")[0] != 0), 180)
+    vm.sh("systemctl stop test-site; rm -rf /etc/halal-os/update.pub /tmp/release.key /tmp/site /opt/halal-os/releases/99.0.0 /opt/halal-os/previous")
+    vm.check_services()
+
+
 def install(vm):
     # The shipped installer preselects nothing; only this test picks "erase disk" in advance
     vm.ok("test preselects the empty disk", "sed -i 's/^initialPartitioningChoice: .*/initialPartitioningChoice: erase/' /etc/calamares/modules/partition.conf")
@@ -271,7 +317,7 @@ def main():
     disk = opts.out / "disk.qcow2"
     subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", str(disk), "24G"], check=True)
 
-    for name, iso, steps in (("live", opts.iso.resolve(), (test_live, install)), ("installed", None, (test_installed,))):
+    for name, iso, steps in (("live", opts.iso.resolve(), (test_live, test_store, test_update, install)), ("installed", None, (test_installed,))):
         print(f"▶ {opts.firmware}: {name} system", flush=True)
         vm = None
         try:

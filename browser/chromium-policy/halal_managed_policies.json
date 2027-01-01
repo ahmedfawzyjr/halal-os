@@ -3,6 +3,12 @@
   "HttpsOnlyMode": "force_enabled",
   "DnsOverHttpsMode": "secure",
   "DnsOverHttpsTemplates": "https://family.cloudflare-dns.com/dns-query",
+  "AutoLaunchProtocolsFromOrigins": [
+    {
+      "protocol": "halal-settings",
+      "allowed_origins": ["http://127.0.0.1:3000"]
+    }
+  ],
   "MetricsReportingEnabled": false,
   "SafeBrowsingExtendedReportingEnabled": false,
   "SpellCheckServiceEnabled": false,

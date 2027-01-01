@@ -379,7 +379,7 @@ pub struct CustomRulesFile {
     pub keyword_rules: Vec<FilterRule>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct InspectionDecision {
     pub url: String,
     pub allowed: bool,
@@ -387,6 +387,8 @@ pub struct InspectionDecision {
     pub reason: Option<String>,
     pub timestamp_unix: u64,
 }
+
+const MAX_AUDIT_LOG_BYTES: u64 = 1_000_000;
 
 #[derive(Clone)]
 pub struct SafaBrowserEngine {
@@ -562,7 +564,21 @@ impl SafaBrowserEngine {
 
     pub fn log_decision(&self, decision: &InspectionDecision) {
         if let Some(ref path) = self.audit_log_path {
-            if let Ok(line) = serde_json::to_string(decision) {
+            // Visited pages are nobody's business: keep only the host of refused ones
+            if decision.allowed {
+                return;
+            }
+            let mut entry = decision.clone();
+            if let Some(host) = Url::parse(&entry.url)
+                .ok()
+                .and_then(|u| u.host_str().map(str::to_string))
+            {
+                entry.url = host;
+            }
+            if std::fs::metadata(path).is_ok_and(|m| m.len() > MAX_AUDIT_LOG_BYTES) {
+                let _ = std::fs::rename(path, path.with_extension("old"));
+            }
+            if let Ok(line) = serde_json::to_string(&entry) {
                 if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(path) {
                     let _ = writeln!(f, "{}", line);
                 }

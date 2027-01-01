@@ -116,6 +116,7 @@ jobs:
           files: |
             dist/halal-os-v2.0-amd64.iso
             dist/SHA256SUMS
+            dist/halal-os-*-update.tar.gz
           draft: false
           prerelease: false
           body: |

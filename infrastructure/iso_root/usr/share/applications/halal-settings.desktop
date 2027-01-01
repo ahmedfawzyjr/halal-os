@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Halal OS system settings
+Exec=/usr/local/bin/halal-settings %u
+NoDisplay=true
+MimeType=x-scheme-handler/halal-settings;

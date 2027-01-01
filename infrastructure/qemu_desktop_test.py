@@ -67,7 +67,7 @@ class JsonSocket:
 
 class Machine:
     def __init__(self, name, opts, disk, iso=None):
-        self.name, self.opts, self.shots = name, opts, 0
+        self.name, self.opts, self.shots, self.failures = name, opts, 0, []
         run = opts.out / name
         shutil.rmtree(run, ignore_errors=True)
         run.mkdir(parents=True)
@@ -127,8 +127,14 @@ class Machine:
     def ok(self, what, command, user=None):
         code, out = self.sh(command, user)
         if code != 0:
-            raise Failed(f"{what}: exit {code}: {out}")
-        print(f"  ✔ {what}", flush=True)
+            self.fail(f"{what}: exit {code}: {out}")
+        else:
+            print(f"  ✔ {what}", flush=True)
+
+    def fail(self, text):
+        """Keeps a failure and goes on, so that one run shows them all."""
+        self.failures.append(text)
+        print(f"  ✖ {text}", flush=True)
 
     def window(self, title, user, timeout=180):
         self.wait(f"window “{title}”", lambda: title in self.sh("xwininfo -root -tree", user)[1], timeout)
@@ -363,16 +369,26 @@ def main():
     disk = opts.out / "disk.qcow2"
     subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", str(disk), "24G"], check=True)
 
+    failures = []
     for name, iso, steps in (("live", opts.iso.resolve(), (test_live, test_privacy_network, test_assistant, test_protection, test_store, test_update, install)), ("installed", None, (test_installed,))):
         print(f"▶ {opts.firmware}: {name} system", flush=True)
         vm = None
         try:
             vm = Machine(name, opts, disk, iso)
             for step in steps:
-                step(vm)
+                try:
+                    step(vm)
+                except Failed as error:
+                    if step is install or vm.proc.poll() is not None:
+                        raise
+                    vm.fail(str(error))
+            if vm.failures:
+                vm.diagnose()
             vm.power_off()
+            failures += vm.failures
         except Failed as error:
-            print(f"❌ {opts.firmware} {name}: {error}", file=sys.stderr)
+            for text in [*(vm.failures if vm else []), error]:
+                print(f"❌ {opts.firmware} {name}: {text}", file=sys.stderr)
             if vm:
                 vm.diagnose()
             else:
@@ -382,6 +398,9 @@ def main():
             if vm and vm.proc.poll() is None:
                 vm.proc.kill()
     disk.unlink()
+    if failures:
+        print(f"❌ {opts.firmware}:", *failures, sep="\n  ✖ ", file=sys.stderr)
+        return 1
     print(f"✅ {opts.firmware}: desktop, browser, installer and installed system all work")
     return 0
 

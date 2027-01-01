@@ -86,8 +86,13 @@ jobs:
         run: |
           sudo apt-get install -y --no-install-recommends qemu-utils ovmf imagemagick
           df -h .
-          ./infrastructure/qemu_desktop_test.py dist/halal-os-v2.0-amd64.iso --firmware bios ${{ inputs.log_screenshots && '--log-screenshots' || '' }}
-          ./infrastructure/qemu_desktop_test.py dist/halal-os-v2.0-amd64.iso --firmware uefi ${{ inputs.log_screenshots && '--log-screenshots' || '' }}
+          # Both at once; the second writes to a file so that the two logs do not mix
+          ./infrastructure/qemu_desktop_test.py dist/halal-os-v2.0-amd64.iso --firmware uefi ${{ inputs.log_screenshots && '--log-screenshots' || '' }} > uefi.log 2>&1 &
+          uefi=$! status=0
+          ./infrastructure/qemu_desktop_test.py dist/halal-os-v2.0-amd64.iso --firmware bios ${{ inputs.log_screenshots && '--log-screenshots' || '' }} || status=1
+          wait $uefi || status=1
+          cat uefi.log
+          exit $status
 
       - name: Upload QEMU Boot Log
         if: always()

@@ -41,6 +41,9 @@ powerdevil
 pipewire-pulse
 wireplumber
 udisks2
+libblockdev-crypto2
+libblockdev-mdraid2
+rtkit
 fonts-noto-core
 fonts-noto-color-emoji
 fonts-hosny-amiri

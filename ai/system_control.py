@@ -12,7 +12,8 @@ import subprocess
 import sys
 from typing import Dict, List, Optional, Tuple
 
-from quran_hadith import normalize_arabic
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "islamic"))
+from quran_hadith import normalize_arabic  # noqa: E402
 
 # action -> candidate commands, first installed one wins. {n} is a checked whole number.
 ACTIONS: Dict[str, List[Tuple[str, ...]]] = {

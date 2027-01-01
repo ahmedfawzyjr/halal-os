@@ -15,7 +15,8 @@ module.exports = [
   script(['quran.js'], ['escapeHtml', 'showInsha', 'quranPlayerState', 'updateQuranPlayerControls', 'scrollVerseIntoView', 'getSavedBookmarks', 'updateBookmarksBadge', 'openWindow', 'selectIslamicSubTab']),
   script(['system.js'], ['escapeHtml', 'showInsha']),
   script(['access.js'], ['showInsha', 'settingsRow', 'settingsGroup', 'settingsButton', 'escapeHtml', 'module']),
-  script(['sw.js']),
-  script(['tests/browser_*.test.js'], [...node, 'OffscreenCanvas', 'openWindow', 'closeWindow', 'selectSettingsSubTab', 'setAccess', 'showInsha', 'showInshaNotification', 'maximizeWindow', 'selectIslamicSubTab', 'quranPlayerState', 'toggleQuranTafsir', 'goToQuranPart', 'playAyahAudio', 'setHadithView', 'searchBrowserQuran', 'showDailyVerse']),
+  script(['sw.js', 'start.js']),
+  script(['browser/extension/*.js'], ['chrome', 'importScripts', 'call', 'PROXY', 'AI', 'dayKey', 'screenTime', 'minutes', 'cloudSignIn', 'syncBookmarks', 'localBookmarks']),
+  script(['tests/browser_*.test.js'], [...node, 'OffscreenCanvas', 'openWindow', 'closeWindow', 'selectSettingsSubTab', 'setAccess', 'showInsha', 'showInshaNotification', 'maximizeWindow', 'selectIslamicSubTab', 'quranPlayerState', 'toggleQuranTafsir', 'goToQuranPart', 'playAyahAudio', 'setHadithView', 'searchBrowserQuran', 'showDailyVerse', 'chrome', 'openReader', 'checkPrayers', 'countMinute', 'screenTime', 'cloudSignIn', 'syncBookmarks', 'localBookmarks']),
   script(['desktop-shell.js', 'system-info.js', 'build-dist.js', 'eslint.config.js', 'tests/!(browser_*).js'], node),
 ];

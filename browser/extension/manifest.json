@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Safa",
+  "version": "1.0.0",
+  "description": "Prayer reminders, reader view, screen time and bookmark sync for the Halal OS browser.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "alarms",
+    "bookmarks",
+    "idle",
+    "scripting",
+    "storage",
+    "tabs",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Safa"
+  },
+  "commands": {
+    "reader": {
+      "suggested_key": {
+        "default": "Alt+R"
+      },
+      "description": "Reader view"
+    }
+  },
+  "icons": {
+    "128": "icon128.png",
+    "48": "icon48.png"
+  }
+}

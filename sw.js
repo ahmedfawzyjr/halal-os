@@ -11,6 +11,8 @@ const STATIC_ASSETS = [
   './index.css',
   './app.js',
   './quran.js',
+  './start.html',
+  './start.js',
   './system.js',
   './access.js',
   './assets/icons/tabler/tabler-icons.css',

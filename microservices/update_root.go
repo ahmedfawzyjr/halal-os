@@ -315,7 +315,7 @@ func unpack(bundle, dir string) error {
 // has stayed up for a few seconds.
 func restartServices() error {
 	var units []string
-	for _, name := range []string{"halal-ai", "halal-store", "halal-cloud", "halal-microservices", "halal-shell", "halal-browser-proxy"} {
+	for _, name := range []string{"halal-browser-setup", "halal-ai", "halal-store", "halal-cloud", "halal-microservices", "halal-shell", "halal-browser-proxy"} {
 		if exec.Command("systemctl", "--quiet", "is-enabled", name+".service").Run() == nil {
 			units = append(units, name+".service")
 		}

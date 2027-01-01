@@ -11,6 +11,7 @@ ExecStart=/usr/local/bin/cloud-orchestrator
 Restart=always
 RestartSec=3s
 Environment=PORT=8082
+EnvironmentFile=-/etc/halal-os/browser.env
 Environment=HALAL_CLOUD_DATA_DIR=/var/lib/halal-os/cloud
 StateDirectory=halal-os/cloud
 

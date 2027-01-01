@@ -205,7 +205,7 @@ suite('8. Live desktop, browser & disk installer', () => {
     assert(files.length === 4 && files.every((f) => fs.existsSync(path.join(BRANDING_DIR, f))), 'Every branding file exists');
 
     const policy = JSON.parse(read(ROOT_DIR, 'browser/chromium-policy/halal_managed_policies.json'));
-    assert(!policy.ProxyBypassList.includes('<-loopback>') && policy.ProxyBypassList.includes('127.0.0.1'), 'Browser reaches the local shell without the proxy');
+    assert(!policy.ProxySettings.ProxyBypassList.includes('<-loopback>') && policy.ProxySettings.ProxyBypassList.includes('127.0.0.1'), 'Browser reaches the local shell without the proxy');
 
     const html = read(ROOT_DIR, 'index.html');
     const icons = read(ROOT_DIR, 'assets/icons/tabler/tabler-icons.css');

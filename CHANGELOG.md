@@ -4,7 +4,20 @@ All notable changes to the Halal OS project are documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **Quran reader**: all 114 surahs with four translations, tafsir al-Jalalayn, tajweed colours, full search, juz and page jumps, and the Bukhari and Muslim collections, all offline.
+- **Safa browser**: a Chromium extension (protection status, parental controls and screen time, bookmark sync, reader with tafsir, prayer reminders), a start page with Quran and hadith search, and Tor on request. Each computer signs the extension with its own key.
+- **Private name lookups**: the whole system uses DNS over TLS at a family-safe resolver.
+- **Halal Cloud service**: files, sharing, documents, accounts, sign-on, backups and encrypted sync (`docs/api-cloud.md`).
+- **Store and updates**: real package installs, and signed releases with rollback (`docs/releasing.md`).
+- **Installed system**: Btrfs with snapshots, and a Halal OS login screen.
+
+### Removed
+- `org.halalos.safa.json`, a native messaging host that Chromium could not load.
+
 ### Fixed
+- **Safa proxy**: it dropped the bodies of forms, cut idle connections after 5 seconds and damaged compressed or chunked pages.
+- **Quran recitation**: a synthetic tone was played when the recitation could not be loaded. The reader now says so instead.
 - **Desktop prayer & date widgets**: they showed fixed sample values (15 Dhul-Hijjah 1447, 12 September 2026, Fajr 04:12). They now show today's computed prayer times, next prayer, Hijri and Gregorian dates.
 - **Hijri calendar tab**: it was fixed on Dhul-Hijjah 1447. It now shows the current Hijri month and the next Islamic event, in the system language.
 - **ISO boot test in CI**: it passed without booting anything. `infrastructure/qemu_boot_test.sh` now boots the ISO and fails unless it reaches a login prompt; GRUB entries gained a serial console for this.

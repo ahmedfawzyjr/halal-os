@@ -22,10 +22,10 @@ jobs:
       - name: Undefined names, duplicates and missing labels
         run: |
           npx --yes eslint@9 .
-          npx --yes html-validate@11 index.html
+          npx --yes html-validate@11 index.html start.html browser/extension/*.html
       - name: Tests
         run: npm test
-      - name: Accessibility in Chromium
+      - name: Shell, Quran and Safa extension in Chromium
         run: |
           npm install --no-save --no-package-lock playwright
           npx playwright install --with-deps chromium

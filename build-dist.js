@@ -11,6 +11,8 @@ const filesToCopy = [
   'index.css',
   'app.js',
   'quran.js',
+  'start.html',
+  'start.js',
   'system.js',
   'access.js',
   'manifest.json',

@@ -66,6 +66,8 @@ cups
 
 # Hardware, network and filtering
 network-manager
+# Safa can send its traffic through Tor; off until someone asks for it
+tor
 iproute2
 apparmor
 wpasupplicant

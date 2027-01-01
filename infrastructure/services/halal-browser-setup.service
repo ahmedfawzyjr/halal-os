@@ -1,0 +1,11 @@
+[Unit]
+Description=Sign the Safa browser extension with this computer's own key
+Before=halal-browser-proxy.service halal-ai.service halal-cloud.service display-manager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/halal-browser-setup
+
+[Install]
+WantedBy=multi-user.target

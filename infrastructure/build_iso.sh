@@ -108,11 +108,11 @@ sudo mkdir -p "$WORKDIR/chroot/var/lib/halal-os"
 
 # 5. Build Go Microservices (fail build if any service fails to compile)
 echo "[5/8] Compiling Go microservices (cloud-orchestrator, app-store, halal-microservices)..."
-(cd ../cloud && go build -o cloud-orchestrator .)
+(cd ../cloud && go build -o cloud-orchestrator . && go build -o halal-sync ./cmd/halal-sync)
 (cd ../app-store && go build -o app-store .)
 (cd ../microservices && go build -o halal-microservices .)
 
-[ -f ../cloud/cloud-orchestrator ] && sudo cp ../cloud/cloud-orchestrator "$WORKDIR/chroot/usr/local/bin/"
+sudo cp ../cloud/cloud-orchestrator ../cloud/halal-sync "$WORKDIR/chroot/usr/local/bin/"
 [ -f ../app-store/app-store ] && sudo cp ../app-store/app-store "$WORKDIR/chroot/usr/local/bin/"
 [ -f ../microservices/halal-microservices ] && sudo cp ../microservices/halal-microservices "$WORKDIR/chroot/usr/local/bin/"
 
@@ -130,7 +130,6 @@ sudo mkdir -p "$WORKDIR/chroot/usr/share/halalos/cloud"
 sudo mkdir -p "$WORKDIR/chroot/usr/share/halalos/desktop"
 sudo mkdir -p "$WORKDIR/chroot/etc/sysctl.d"
 sudo mkdir -p "$WORKDIR/chroot/etc/chromium/policies/managed"
-sudo mkdir -p "$WORKDIR/chroot/etc/chromium/native-messaging-hosts"
 
 sudo cp -r ../ai/* "$WORKDIR/chroot/usr/share/halalos/ai/"
 sudo cp -r ../islamic/* "$WORKDIR/chroot/usr/share/halalos/islamic/"
@@ -141,11 +140,12 @@ sudo cp -r ../desktop/plasma/* "$WORKDIR/chroot/usr/share/halalos/plasma/"
 sudo cp -r ../sdk/* "$WORKDIR/chroot/usr/share/halalos/sdk/"
 [ -f ../kernel/99-halal-hardening.sysctl.conf ] && sudo cp ../kernel/99-halal-hardening.sysctl.conf "$WORKDIR/chroot/etc/sysctl.d/"
 [ -f ../browser/chromium-policy/halal_managed_policies.json ] && sudo cp ../browser/chromium-policy/halal_managed_policies.json "$WORKDIR/chroot/etc/chromium/policies/managed/halal_os.json"
-[ -f ../browser/chromium-policy/org.halalos.safa.json ] && sudo cp ../browser/chromium-policy/org.halalos.safa.json "$WORKDIR/chroot/etc/chromium/native-messaging-hosts/org.halalos.safa.json"
-sudo cp -r ../index.html ../index.css ../app.js ../quran.js ../system.js ../access.js ../system-info.js ../desktop-shell.js ../sw.js ../manifest.json ../favicon.svg ../locales ../assets "$WORKDIR/chroot/usr/share/halalos/desktop/"
+sudo cp -r ../browser/extension "$WORKDIR/chroot/usr/share/halalos/browser-extension"
+sudo cp -r ../index.html ../index.css ../app.js ../quran.js ../system.js ../access.js ../system-info.js ../start.html ../start.js ../desktop-shell.js ../sw.js ../manifest.json ../favicon.svg ../locales ../assets "$WORKDIR/chroot/usr/share/halalos/desktop/"
 
 sudo mkdir -p "$WORKDIR/chroot/usr/share/halalos/desktop/islamic"
-sudo ln -sfn ../../islamic/data "$WORKDIR/chroot/usr/share/halalos/desktop/islamic/data"
+# Copied, not linked: an update bundle may hold no links, and squashfs stores equal files once
+sudo cp -r ../islamic/data "$WORKDIR/chroot/usr/share/halalos/desktop/islamic/"
 sudo install -D -m 0755 ../desktop/greeter/halal-greeter "$WORKDIR/chroot/usr/share/halalos/greeter/halal-greeter"
 
 # 7. Install Systemd Services
@@ -167,11 +167,12 @@ sudo cp installer/branding/* "$WORKDIR/chroot/etc/calamares/branding/halalos/"
 OS_VERSION="$(sed -n 's/^ *"version": "\([0-9.]*\)".*/\1/p' ../package.json | head -1)"
 RELEASE="$WORKDIR/chroot/opt/halal-os/releases/$OS_VERSION"
 sudo mkdir -p "$RELEASE/bin"
-for program in halaldm halalpkg halal-security safa-browser halalfs halal-runtime cloud-orchestrator app-store halal-microservices; do
+for program in halaldm halalpkg halal-security safa-browser halalfs halal-runtime cloud-orchestrator halal-sync app-store halal-microservices; do
     sudo mv "$WORKDIR/chroot/usr/local/bin/$program" "$RELEASE/bin/"
     sudo ln -s "/opt/halal-os/current/bin/$program" "$WORKDIR/chroot/usr/local/bin/$program"
 done
 sudo mv "$WORKDIR/chroot/usr/share/halalos" "$RELEASE/share"
+if find "$RELEASE" ! -type f ! -type d | grep .; then echo "The updater takes only files and folders"; exit 1; fi
 sudo ln -s /opt/halal-os/current/share "$WORKDIR/chroot/usr/share/halalos"
 sudo ln -s "releases/$OS_VERSION" "$WORKDIR/chroot/opt/halal-os/current"
 # Public half of the release key (docs/releasing.md); without it updates stay off
@@ -183,7 +184,13 @@ fi
 sudo tar -C "$RELEASE" --owner=0 --group=0 -czf "$OUTDIR/halal-os-$OS_VERSION-update.tar.gz" bin share
 
 sudo chroot "$WORKDIR/chroot" /bin/bash -e <<'EOF'
-systemctl enable halal-ai.service halal-firewall.service halal-store.service halal-cloud.service \
+# Last, because it takes over /etc/resolv.conf, which this chroot needs for apt
+apt-get update -qq
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends systemd-resolved libnss-resolve < /dev/null
+systemctl enable systemd-resolved.service
+systemctl disable tor.service
+
+systemctl enable halal-browser-setup.service halal-ai.service halal-firewall.service halal-store.service halal-cloud.service \
     halal-microservices.service halal-shell.service halal-browser-proxy.service
 
 # Live desktop: installer icon, and no screen lock while someone tries the system

@@ -8,3 +8,11 @@ polkit.addRule(function (action, subject) {
     return polkit.Result.YES;
   }
 });
+
+// The Safa proxy turns the Tor service on and off with its own switch.
+polkit.addRule(function (action, subject) {
+  if (action.id === "org.freedesktop.systemd1.manage-units" && subject.user === "halal" &&
+      /^(start|stop)$/.test(action.lookup("verb")) && /^tor(@default)?\.service$/.test(action.lookup("unit"))) {
+    return polkit.Result.YES;
+  }
+});

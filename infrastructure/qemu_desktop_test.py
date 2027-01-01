@@ -170,7 +170,7 @@ class Machine:
         self.window(SHELL_TITLE, user)
 
     def diagnose(self):
-        for command in ("systemctl --failed --no-legend", "journalctl -b -p warning --no-pager | tail -n 40",
+        for command in ("systemctl --failed --no-legend; cat /opt/halal-os/last-result.json", "journalctl -b -p warning --no-pager | tail -n 40",
                         "tail -n 60 /home/live/.cache/calamares/session.log /root/.cache/calamares/session.log",
                         "tail -n 20 /var/log/lightdm/lightdm.log; tail -n 20 /home/*/.xsession-errors"):
             try:
@@ -195,6 +195,25 @@ def test_live(vm):
     vm.screenshot("live-desktop")
     vm.ok("a browser window can open", "nohup chromium --new-window http://127.0.0.1:3000/manifest.json >/dev/null 2>&1 &", "live")
     vm.window("manifest.json", "live", 60)
+
+
+def test_privacy_network(vm):
+    """DNS over TLS, Tor through the Safa proxy, a WireGuard tunnel and the signed extension."""
+    vm.wait("names are looked up over TLS", lambda: vm.sh("resolvectl query --cache=no debian.org")[1].find("encrypted transport: yes") > 0, 60)
+    vm.ok("Tor is off until someone asks for it", "! systemctl is-active tor")
+    vm.ok("the proxy turns Tor on", "curl -fsS -X POST -d '{\"on\":true}' http://127.0.0.1:8888/safa/tor | grep -q '\"tor\":true'")
+    vm.wait("a page opens through Tor", lambda: '"IsTor":true' in vm.sh(
+        "curl -sS -m 60 --noproxy '' -x http://127.0.0.1:8888 https://check.torproject.org/api/ip")[1], 300)
+    vm.ok("the proxy turns Tor off", "curl -fsS -X POST -d '{\"on\":false}' http://127.0.0.1:8888/safa/tor | grep -q '\"tor\":false' && sleep 2 && ! systemctl is-active tor")
+    vm.ok("a WireGuard file becomes a VPN connection", """set -e
+        KEY=$(head -c 32 /dev/urandom | base64); PEER=$(head -c 32 /dev/urandom | base64)
+        printf '[Interface]\nPrivateKey = %s\nAddress = 10.77.0.2/32\n[Peer]\nPublicKey = %s\nAllowedIPs = 10.77.0.0/24\nEndpoint = 192.0.2.1:51820\n' "$KEY" "$PEER" > /tmp/halalvpn.conf
+        nmcli connection import type wireguard file /tmp/halalvpn.conf
+        nmcli -w 20 connection up halalvpn || nmcli connection show --active | grep -q halalvpn
+        ip -d link show halalvpn | grep -q wireguard; ip route | grep -q '10.77.0.0/24 dev halalvpn'
+        nmcli connection delete halalvpn; rm /tmp/halalvpn.conf""")
+    vm.wait("Chromium installed the signed Safa extension", lambda: vm.sh(
+        "ID=$(grep -o '[a-p]\\{32\\}' /etc/halal-os/browser.env); [ -n \"$ID\" ] && ls -d /home/live/.config/chromium/Default/Extensions/$ID/*")[0] == 0, 90)
 
 
 def test_store(vm):
@@ -320,7 +339,7 @@ def main():
     disk = opts.out / "disk.qcow2"
     subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", str(disk), "24G"], check=True)
 
-    for name, iso, steps in (("live", opts.iso.resolve(), (test_live, test_store, test_update, install)), ("installed", None, (test_installed,))):
+    for name, iso, steps in (("live", opts.iso.resolve(), (test_live, test_privacy_network, test_store, test_update, install)), ("installed", None, (test_installed,))):
         print(f"▶ {opts.firmware}: {name} system", flush=True)
         vm = None
         try:

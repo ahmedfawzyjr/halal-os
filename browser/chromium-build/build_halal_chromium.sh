@@ -1,5 +1,5 @@
 #!/bin/bash
-# Halal OS Hardened Chromium Builder (uses args.gn + managed policy + Safa native messaging host)
+# Halal OS Hardened Chromium Builder (uses args.gn + managed policy)
 # Safe by default: runs in --dry-run mode unless --apply --chromium-src <dir> is passed.
 
 set -euo pipefail
@@ -37,5 +37,4 @@ run_cmd cp "$SCRIPT_DIR/args.gn" "$SRC/out/Halal/args.gn"
 run_cmd bash -c "cd '$SRC' && gn gen out/Halal"
 run_cmd ninja -C "$SRC/out/Halal" chrome
 run_cmd sudo install -Dm644 "$POLICY_DIR/halal_managed_policies.json" /etc/chromium/policies/managed/halal_os.json
-run_cmd sudo install -Dm644 "$POLICY_DIR/org.halalos.safa.json" /etc/chromium/native-messaging-hosts/org.halalos.safa.json
 echo "Done ($MODE)."

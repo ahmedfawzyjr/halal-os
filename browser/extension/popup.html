@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Safa</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { width: 300px; margin: 0; padding: 14px; font: 14px system-ui; }
+  h1 { font-size: 16px; margin: 0 0 8px; } h2 { font-size: 13px; margin: 14px 0 4px; } p { margin: 4px 0; }
+  ul { margin: 0; padding: 0; list-style: none; } li { display: flex; justify-content: space-between; }
+  button, input, select, textarea { font: inherit; } .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin: 6px 0; }
+  form input { width: 130px; box-sizing: border-box; } #parental input { width: 80px; } textarea { width: 100%; box-sizing: border-box; } #message { color: #b3261e; } small { opacity: 0.75; }
+</style></head>
+<body>
+  <h1>Safa</h1>
+  <p id="next"></p>
+  <label class="row">Prayer reminders <input type="checkbox" id="prayers"></label>
+  <label class="row">Send traffic through Tor <input type="checkbox" id="tor"></label>
+  <small id="tor-note"></small>
+  <div class="row"><button id="reader">Reader view</button><button id="sync">Sync bookmarks</button></div>
+  <small id="sync-note"></small>
+  <details id="cloud"><summary>Halal Cloud account</summary>
+    <form id="signin">
+      <label class="row">Server <input name="server" type="url" value="http://127.0.0.1:8082" required></label>
+      <label class="row">User name <input name="username" required autocomplete="username"></label>
+      <label class="row">Password <input name="password" type="password" required autocomplete="current-password"></label>
+      <label class="row">Code, if you use one <input name="code" inputmode="numeric" autocomplete="one-time-code"></label>
+      <button type="submit">Sign in</button>
+    </form>
+  </details>
+  <h2>Screen time today: <span id="total"></span></h2>
+  <ul id="sites"></ul>
+  <details><summary>Parental controls</summary>
+    <form id="parental">
+      <label class="row">PIN <input type="password" name="pin" minlength="4" required autocomplete="off"></label>
+      <label class="row">Level <select name="level"><option value="moderate">Moderate</option><option value="family">Family</option><option value="strict">Strict: no social media</option></select></label>
+      <label class="row">Minutes a day <input type="number" name="daily_limit_minutes" min="0" max="1440"></label>
+      <label class="row">No internet from (hour) <input type="number" name="quiet_hour_start" min="0" max="23"></label>
+      <label class="row">until (hour) <input type="number" name="quiet_hour_end" min="0" max="23"></label>
+      <label>Blocked sites, one on each line<textarea name="extra_blocked_domains" rows="3"></textarea></label>
+      <div class="row"><button type="submit">Save</button><button type="button" id="remove">Switch off</button></div>
+    </form>
+  </details>
+  <p id="message" role="alert"></p>
+  <script src="common.js"></script><script src="bookmarks.js"></script><script src="popup.js"></script>
+</body></html>

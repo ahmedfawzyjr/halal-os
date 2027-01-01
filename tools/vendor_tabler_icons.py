@@ -14,14 +14,14 @@ from fontTools import subset
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets/icons/tabler"
-SOURCES = ("index.html", "app.js", "index.css")
+SOURCES = ("index.css", *(f.name for pattern in ("*.html", "*.js") for f in ROOT.glob(pattern)))
 
 
 def main(package: Path) -> None:
     css = (package / "dist/tabler-icons.css").read_text(encoding="utf-8")
     glyphs = dict(re.findall(r'\.ti-([a-z0-9-]+):before\s*\{\s*content:\s*"\\([0-9a-f]+)"', css))
     used = sorted({m for f in SOURCES
-                   for m in re.findall(r"\bti-([a-z0-9]+(?:-[a-z0-9]+)*)", (ROOT / f).read_text(encoding="utf-8"))})
+                   for m in re.findall(r"(?<![\w-])ti-([a-z0-9]+(?:-[a-z0-9]+)*)", (ROOT / f).read_text(encoding="utf-8"))})
     unknown = [u for u in used if u not in glyphs]
     if unknown:
         sys.exit(f"Not in Tabler: {', '.join(unknown)}")

@@ -1060,120 +1060,9 @@
           </div>
         </div>
         <div class="window-content">
-          <div class="files-layout">
-            <aside class="files-sidebar">
-              <div class="files-sidebar-item active" data-dir="home" onclick="selectFolder('home')" tabindex="0" role="button" aria-label="Open Home Directory">
-                <i class="ti ti-home"></i> <span id="lbl-file-nav-home">Home</span>
-              </div>
-              <div class="files-sidebar-item" data-dir="islamic" onclick="selectFolder('islamic')" tabindex="0" role="button" aria-label="Open Islamic Documents">
-                <i class="ti ti-book-2"></i> <span id="lbl-file-nav-islamic">Islamic Docs</span>
-              </div>
-              <div class="files-sidebar-item" data-dir="security" onclick="selectFolder('security')" tabindex="0" role="button" aria-label="Open Security Core Configuration">
-                <i class="ti ti-shield"></i> <span id="lbl-file-nav-security">Security Core</span>
-              </div>
-              <div class="files-sidebar-item" data-dir="vault" onclick="selectFolder('vault')" tabindex="0" role="button" aria-label="Open Faith Vault">
-                <i class="ti ti-lock"></i> <span id="lbl-file-nav-vault">Faith Vault</span>
-              </div>
-              <div class="files-sidebar-item" data-dir="trash" onclick="selectFolder('trash')" tabindex="0" role="button" aria-label="Open Trash Directory">
-                <i class="ti ti-trash"></i> <span id="lbl-file-nav-trash">Trash</span>
-              </div>
-              
-              <!-- Disk Space Widget -->
-              <div class="files-disk-widget">
-                <div class="fdw-header">
-                  <span>Btrfs Disk Space</span>
-                  <strong>21%</strong>
-                </div>
-                <div class="fdw-progress-bar">
-                  <div class="fdw-progress-fill" style="width: 21%;"></div>
-                </div>
-                <div class="fdw-footer">4.2 GB of 20 GB used</div>
-              </div>
-            </aside>
-            <main class="files-main">
-              <div class="files-toolbar">
-                <div class="files-path" id="current-file-path">/home/halalos/</div>
-                
-                <!-- AI Search and Tags Filter -->
-                <div style="display: flex; gap: 8px; align-items: center; flex: 1; margin: 0 16px;">
-                  <div class="files-search-wrapper" style="position: relative; flex: 1;">
-                    <i class="ti ti-sparkles" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--color-gold-light); font-size: 14px;"></i>
-                    <input type="text" id="files-search-input" aria-label="Find files" placeholder="Ask AI to find files... (e.g., 'hadith')" class="files-search-bar" oninput="searchFilesAI(this.value)">
-                  </div>
-                  <select id="files-tag-filter" aria-label="Filter by tag" onchange="filterFilesByTag(this.value)" class="files-tag-select">
-                    <option value="all">All Tags</option>
-                    <option value="Faith">Faith</option>
-                    <option value="Secure">Secure</option>
-                    <option value="Work">Work</option>
-                  </select>
-                </div>
-
-                <div style="display: flex; gap: 6px; align-items: center;">
-                  <button class="btn btn-sm" onclick="toggleFilesViewMode()" id="btn-files-view-toggle" title="Toggle List/Grid View" aria-label="Toggle List/Grid View"><i class="ti ti-layout-grid" id="icon-files-view-toggle"></i></button>
-                  <button class="btn btn-sm" onclick="toggleFilesColumnView()" id="btn-files-column-toggle" title="Toggle Column View (macOS-style)" aria-label="Toggle Column View (macOS-style)"><i class="ti ti-layout-columns"></i></button>
-                  <button class="btn btn-sm" onclick="toggleFilesDualPane()" id="btn-files-dual-pane" title="Toggle Dual Pane View" aria-label="Toggle Dual Pane View"><i class="ti ti-columns"></i></button>
-                  <button class="btn btn-sm btn-danger" onclick="triggerEmptyTrash()" id="btn-empty-trash" style="display: none;"><i class="ti ti-trash-x"></i> Empty Trash</button>
-                  <button class="btn btn-sm" onclick="triggerVaultLock()" id="btn-lock-vault" style="display: none;"><i class="ti ti-lock"></i> Lock Vault</button>
-                </div>
-              </div>
-              
-              <!-- Wrapper supporting dual/standard panes -->
-              <div class="files-panes-wrapper" id="files-panes-wrapper">
-                <!-- Pane 1 (Primary) -->
-                <div class="files-pane" id="files-pane-primary">
-                  <div class="files-pane-header" style="display: none;" id="lbl-pane-primary-title">Primary Pane</div>
-                  <div class="files-grid" id="files-grid-content">
-                    <!-- Dynamic Grid files -->
-                  </div>
-                </div>
-                <!-- Pane 2 (Secondary) -->
-                <div class="files-pane" id="files-pane-secondary" style="display: none;">
-                  <div class="files-pane-header" id="lbl-pane-secondary-title">Secondary Pane</div>
-                  <div class="files-grid" id="files-grid-content-sec">
-                    <!-- Dynamic Grid files for pane 2 -->
-                  </div>
-                </div>
-              </div>
-
-              <!-- Column View Container (Pane 3) -->
-              <div class="files-columns-container" id="files-columns-container" style="display: none;">
-                <!-- Column 1: Directory list -->
-                <div class="files-column" id="files-col-folders"></div>
-                <!-- Column 2: File list -->
-                <div class="files-column" id="files-col-files"></div>
-                <!-- Column 3: Detailed preview -->
-                <div class="files-column" id="files-col-detail"></div>
-              </div>
-
-              <!-- Quick Look Overlay -->
-              <div class="quick-look-overlay" id="quick-look-overlay" style="display: none;" onclick="closeQuickLook(event)">
-                <div class="quick-look-card">
-                  <div class="ql-header">
-                    <span style="font-weight: 700; font-size: 14px;" id="ql-filename">filename.txt</span>
-                    <button class="btn btn-sm" onclick="closeQuickLookDirect()"><i class="ti ti-x"></i></button>
-                  </div>
-                  <div class="ql-preview" id="ql-preview-content">
-                    File content goes here...
-                  </div>
-                  <div class="ql-metadata">
-                    <div><strong id="lbl-ql-size">Size:</strong> <span id="ql-meta-size">1.2 KB</span></div>
-                    <div><strong id="lbl-ql-date">Modified:</strong> <span id="ql-meta-date">15 Dhul-Hijjah</span></div>
-                    <div><strong id="lbl-ql-type">Type:</strong> <span id="ql-meta-type">Text Document</span></div>
-                    <div><strong id="lbl-ql-sandbox">Sandbox status:</strong> <span id="ql-meta-sandbox" style="color:var(--color-success);">SECURE</span></div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Vault Authentication Overlay -->
-              <div class="vault-auth-overlay" id="vault-auth-overlay" style="display: none;">
-                <i class="ti ti-lock" style="font-size: 48px; color: var(--color-gold);"></i>
-                <div style="font-weight: 700; font-size: 15px;" id="lbl-file-vault-title">Faith Vault Locked</div>
-                <div style="font-size: 12px; color: var(--color-text-muted);" id="lbl-file-vault-desc">Enter password to unlock private Zakat and Hajj records.</div>
-                <input type="password" placeholder="Vault password (try 'bismillah')" class="vault-input" id="vault-pass-input" onkeyup="checkVaultPassword(event)">
-                <button class="btn btn-primary" onclick="unlockVault()" id="lbl-file-vault-btn">Unlock Vault</button>
-                <div style="color: var(--color-danger); font-size: 11px; display: none;" id="vault-error-msg">Incorrect password.</div>
-              </div>
-            </main>
+          <div class="files-layout" id="cloud-layout">
+            <nav class="files-sidebar" id="cloud-nav" aria-label="Files"></nav>
+            <main class="files-main" id="cloud-main" aria-live="polite"></main>
           </div>
         </div>
       </div>
@@ -2275,6 +2164,8 @@ python sdk/halal_sdk.py submission my-app</div>
   <script src="quran.js"></script>
   <script src="system.js"></script>
   <script src="access.js"></script>
+  <script src="cloud-crypto.js"></script>
+  <script src="cloud.js"></script>
   <script>
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {

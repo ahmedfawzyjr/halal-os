@@ -818,7 +818,7 @@ html[dir="rtl"] .menu-cat-btn {
 
 .os-window.maximized {
   width: 100% !important;
-  height: calc(100vh - var(--topbar-h) - 4px) !important;
+  height: calc(100vh - var(--topbar-h) - var(--dock-h) - 28px) !important; /* the dock stays in sight */
   left: 0 !important;
   top: 0 !important;
   border-radius: 0;
@@ -1176,16 +1176,6 @@ html[dir="rtl"] .files-sidebar {
   justify-content: space-between;
   color: var(--color-text-secondary);
 }
-.fdw-progress-bar {
-  height: 4px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 99px;
-  overflow: hidden;
-}
-.fdw-progress-fill {
-  height: 100%;
-  background: var(--color-emerald);
-}
 .fdw-footer {
   color: var(--color-text-muted);
   font-size: 10px;
@@ -1218,55 +1208,12 @@ html[dir="rtl"] .files-sidebar {
 }
 
 /* Columns view container styling */
-.files-columns-container {
-  display: flex;
-  flex: 1;
-  width: 100%;
-  height: 100%;
-  overflow-x: auto;
-  background: rgba(0, 0, 0, 0.05);
-}
-.files-column {
-  flex: 1;
-  min-width: 220px;
-  max-width: 280px;
-  border-right: 1px solid var(--color-border);
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  padding: 10px;
-  gap: 4px;
-}
-html[dir="rtl"] .files-column {
-  border-right: none;
-  border-left: 1px solid var(--color-border);
-}
-.files-column:last-child {
-  border-right: none;
-  border-left: none;
-  max-width: none;
-  flex: 1.5;
-  padding: 20px;
-}
 
 /* File Tag badges & Cloud sync icons */
-.file-tag-badge {
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 9px;
-  font-weight: 600;
-  text-transform: uppercase;
-  margin-left: auto;
-}
 .tag-faith { background: rgba(212, 160, 23, 0.15); color: var(--color-gold-light); }
 .tag-secure { background: rgba(27, 94, 32, 0.15); color: var(--color-emerald-active); }
 .tag-work { background: rgba(21, 101, 192, 0.15); color: #60A5FA; }
 
-.file-cloud-indicator {
-  color: var(--color-emerald);
-  font-size: 13px;
-  margin-left: 6px;
-}
 
 .files-main {
   flex: 1;
@@ -1290,90 +1237,17 @@ html[dir="rtl"] .files-column {
   font-family: var(--font-mono);
 }
 
-.files-grid {
-  flex: 1;
-  padding: 20px;
-  overflow-y: auto;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-  gap: 16px;
-  align-content: start;
-}
 
-.file-item-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 12px;
-  border-radius: var(--r-small);
-  cursor: pointer;
-  transition: background 0.15s;
-  text-align: center;
-  border: 1px solid transparent;
-}
 
-.file-item-card:hover {
-  background: rgba(255, 255, 255, 0.04);
-}
 
-.file-item-card.selected {
-  background: rgba(27, 94, 32, 0.15);
-  border-color: rgba(27, 94, 32, 0.3);
-}
 
-.file-item-icon {
-  font-size: 32px;
-  color: var(--color-emerald);
-}
 
-.file-item-icon.vault-locked {
-  color: var(--color-gold);
-}
 
-.file-item-name {
-  font-size: 12px;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  overflow: hidden;
-  white-space: nowrap;
-  width: 80px;
-}
 
-.file-item-date {
-  font-size: 10px;
-  color: var(--color-text-muted);
-}
 
 /* File Vault Overlay */
-.vault-auth-overlay {
-  position: absolute;
-  inset: 0;
-  background: var(--color-bg-elevated);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 30px;
-  z-index: 10;
-}
 
-.vault-input {
-  padding: 10px 16px;
-  border-radius: var(--r-small);
-  border: 1px solid var(--color-border);
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--color-text-primary);
-  font-size: 14px;
-  text-align: center;
-  outline: none;
-  width: 220px;
-}
 
-.vault-input:focus {
-  border-color: var(--color-emerald);
-}
 
 /* --- APP: KALAM (TERMINAL) --- */
 .terminal-wrapper {
@@ -2521,38 +2395,6 @@ html[dir="rtl"] .fasting-tracker-widget {
 }
 
 /* Dual Pane File Manager Layout */
-.files-panes-wrapper {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-.files-pane {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  position: relative;
-}
-.files-pane:not(:last-child) {
-  border-right: 1px solid var(--color-border);
-}
-html[dir="rtl"] .files-pane:not(:last-child) {
-  border-right: none;
-  border-left: 1px solid var(--color-border);
-}
-.files-pane-header {
-  height: 32px;
-  background: rgba(0, 0, 0, 0.2);
-  border-bottom: 1px solid var(--color-border);
-  padding: 0 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-}
 
 /* List View styles in Hafiz */
 .files-list-container {
@@ -2562,101 +2404,8 @@ html[dir="rtl"] .files-pane:not(:last-child) {
   padding: 16px;
   overflow-y: auto;
 }
-.file-list-header {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--color-text-muted);
-  border-bottom: 1px solid var(--color-border);
-  padding-bottom: 8px;
-  margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-.file-list-row {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  align-items: center;
-  padding: 10px 8px;
-  border-radius: var(--r-small);
-  font-size: 12px;
-  cursor: pointer;
-  transition: all 0.15s;
-  border: 1px solid transparent;
-}
-.file-list-row:hover {
-  background: rgba(255, 255, 255, 0.04);
-}
-.file-list-row.selected {
-  background: rgba(27, 94, 32, 0.15);
-  border-color: rgba(27, 94, 32, 0.3);
-}
-[data-theme="ramadan"] .file-list-row.selected {
-  background: rgba(212, 160, 23, 0.15);
-  border-color: rgba(212, 160, 23, 0.3);
-}
-.file-list-name-col {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 500;
-  color: var(--color-text-primary);
-}
 
 /* Quick Look modal styles */
-.quick-look-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  animation: aminaBubbleAppear 0.25s var(--ease-spring);
-}
-.quick-look-card {
-  width: 480px;
-  max-width: 90%;
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--r-large);
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
-}
-.ql-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid var(--color-border);
-  padding-bottom: 12px;
-}
-.ql-preview {
-  min-height: 140px;
-  max-height: 240px;
-  overflow-y: auto;
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: var(--r-small);
-  border: 1px solid var(--color-border);
-  padding: 14px;
-  font-size: 12px;
-  white-space: pre-wrap;
-  line-height: 1.6;
-  font-family: var(--font-mono);
-  color: var(--color-text-primary);
-}
-.ql-metadata {
-  font-size: 11px;
-  color: var(--color-text-secondary);
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-}
 
 /* Kalam Terminal splits and tabs styling */
 .terminal-tabs-bar {
@@ -4203,94 +3952,11 @@ kbd {
    HALAL CLOUD WINDOW COMPONENTS
    ================================================================ */
 
-.cloud-nav-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition: all 0.15s ease;
-  border-left: 2px solid transparent;
-}
-.cloud-nav-btn:hover {
-  background: rgba(255,255,255,0.04);
-  color: var(--color-text-primary);
-}
-.cloud-nav-btn.active {
-  background: rgba(27,94,32,0.1);
-  color: var(--color-emerald-active);
-  border-left-color: var(--color-emerald);
-}
-.cloud-nav-btn i { font-size: 14px; }
 
-.cloud-file-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 12px 8px;
-  border-radius: var(--r-small);
-  border: 1px solid var(--color-border);
-  background: rgba(255,255,255,0.02);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-.cloud-file-card:hover {
-  background: rgba(255,255,255,0.05);
-  border-color: var(--color-emerald-dark);
-  transform: translateY(-2px);
-}
 
-.cloud-file-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px;
-  border-radius: var(--r-small);
-  border: 1px solid var(--color-border);
-  background: rgba(255,255,255,0.02);
-  transition: background 0.1s;
-  font-size: 12px;
-}
-.cloud-file-row:hover { background: rgba(255,255,255,0.04); }
-.cloud-file-row > i { font-size: 18px; flex-shrink: 0; }
 
-.cloud-sync-badge {
-  font-size: 10px;
-  padding: 2px 6px;
-  border-radius: 99px;
-  flex-shrink: 0;
-  font-weight: 500;
-}
-.cloud-sync-badge.synced { background: rgba(27,94,32,0.15); color: var(--color-emerald-active); }
-.cloud-sync-badge.syncing { background: rgba(212,160,23,0.15); color: var(--color-gold); }
-.cloud-sync-badge.pending { background: rgba(255,255,255,0.07); color: var(--color-text-secondary); }
 
-.cloud-contact {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  cursor: pointer;
-  transition: background 0.1s;
-  border-bottom: 1px solid var(--color-border);
-}
-.cloud-contact:hover { background: rgba(255,255,255,0.03); }
-.cloud-contact.active { background: rgba(27,94,32,0.08); }
 
-.cloud-contact-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: 700;
-  flex-shrink: 0;
-}
 
 /* Mobile adjustments for cloud */
 @media (max-width: 768px) {
@@ -5540,3 +5206,56 @@ html[dir="rtl"] .ilm-quick-link:hover {
 .quran-player-scrubber-center .quran-progress-slider { flex: 1; min-width: 0; }
 .quran-player-controls-right select { width: auto; min-width: 64px; }
 .audio-waveform-canvas:not(.playing) { display: none; }
+
+/* ================================================================
+   FILES WINDOW: Halal Cloud
+   ================================================================ */
+#cloud-nav button, .cloud-crumb { font: inherit; border: 0; text-align: start; }
+#cloud-nav button { background: transparent; width: 100%; font-size: 13px; }
+#cloud-nav button.active { background: rgba(27, 94, 32, 0.15); }
+.cloud-crumb { background: none; color: var(--color-emerald-active); cursor: pointer; padding: 4px; }
+.files-disk-widget progress { width: 100%; height: 6px; accent-color: var(--color-emerald); }
+#cloud-main .files-toolbar { gap: 8px; flex-shrink: 0; min-height: 48px; height: auto; flex-wrap: wrap; padding-block: 6px; }
+#cloud-main .files-path { flex: 1; }
+#cloud-main .files-search-bar { width: auto; flex: 1; min-width: 120px; padding-inline: 10px; color: var(--color-text-primary); }
+.cloud-list { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.cloud-row { gap: 12px; width: 100%; font: inherit; color: inherit; text-align: start; }
+button.cloud-row { cursor: pointer; justify-content: flex-start; }
+.cloud-row > i { font-size: 20px; color: var(--color-emerald-active); }
+.cloud-row .settings-row-info { flex: 1; min-width: 0; }
+.cloud-row .settings-row-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; text-align: match-parent; }
+.cloud-row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.cloud-empty { padding: 32px 20px; text-align: center; color: var(--color-text-muted); font-size: 13px; }
+.cloud-form { display: flex; flex-direction: column; gap: 12px; padding: 20px; max-width: 460px; width: 100%; margin-inline: auto; overflow-y: auto; }
+.cloud-list .cloud-form { margin: 0; padding: 0 0 12px; }
+.cloud-list h3 { font-size: 14px; margin-top: 8px; }
+.cloud-inline { flex-direction: row; flex-wrap: wrap; align-items: end; max-width: none; font-size: 12px; }
+.cloud-inline .cloud-field input { width: 90px; }
+.cloud-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--color-text-secondary); }
+.cloud-field .zakat-text-input { width: 100%; }
+.cloud-field select option { color: #111; background: #fff; }
+.cloud-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+label:focus-within:has(> .cloud-file-input) { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+.cloud-editor { flex: 1; width: 100%; resize: none; border: 0; outline: 0; padding: 20px; background: transparent; color: var(--color-text-primary); font: 14px/1.7 var(--font-body, inherit); }
+.cloud-preview { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 12px; }
+.cloud-preview iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+.cloud-preview img, .cloud-preview video { max-width: 100%; max-height: 100%; }
+.cloud-preview pre { align-self: flex-start; width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.6 var(--font-mono); }
+.cloud-chat { flex: 1; display: flex; min-height: 0; }
+.cloud-people { width: 170px; padding: 12px 8px; border-inline-end: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+.cloud-people .files-sidebar-item { background: transparent; border: 0; font: inherit; font-size: 13px; text-align: start; }
+.cloud-people .files-sidebar-item.active { background: rgba(27, 94, 32, 0.15); }
+.cloud-thread { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.cloud-bubbles { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.cloud-bubble { align-self: flex-start; max-width: 75%; padding: 8px 12px; border-radius: 12px; background: rgba(127, 127, 127, 0.14); font-size: 13px; overflow-wrap: anywhere; white-space: pre-wrap; unicode-bidi: plaintext; }
+.cloud-bubble.mine { align-self: flex-end; background: var(--color-emerald); color: #fff; }
+.cloud-bubble small { display: block; margin-top: 4px; font-size: 10px; opacity: 0.85; }
+.cloud-send { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--color-border); }
+.cloud-send .zakat-text-input { flex: 1; min-width: 0; }
+.cloud-dialog { margin: auto; padding: 20px; border-radius: var(--r-medium, 14px); color: var(--color-text-primary); width: min(420px, 92vw); border: 1px solid var(--color-border); }
+.cloud-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+.cloud-dialog form { display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
+.cloud-dialog code { font-family: var(--font-mono); font-size: 13px; }
+.cloud-call { position: fixed; z-index: 100000; inset-block-end: 90px; inset-inline-end: 20px; width: min(460px, 92vw); padding: 12px; border-radius: 14px; }
+.cloud-call-videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.cloud-call video { width: 100%; aspect-ratio: 4 / 3; border-radius: 10px; background: #000; }

@@ -209,7 +209,7 @@ suite('8. Live desktop, browser & disk installer', () => {
 
     const html = read(ROOT_DIR, 'index.html');
     const icons = read(ROOT_DIR, 'assets/icons/tabler/tabler-icons.css');
-    const used = new Set((html + read(ROOT_DIR, 'app.js')).match(/\bti-[a-z0-9]+(?:-[a-z0-9]+)*/g));
+    const used = new Set((html + fs.readdirSync(ROOT_DIR).filter((f) => f.endsWith('.js')).map((f) => read(ROOT_DIR, f)).join('')).match(/(?<![\w-])ti-[a-z0-9]+(?:-[a-z0-9]+)*/g));
     const missing = [...used].filter((i) => !icons.includes(`.${i}:before`));
     assert(!/<link[^>]+href="https?:/.test(html) && missing.length === 0, `Icons work offline${missing.length ? `, missing: ${missing}` : ''}`);
 

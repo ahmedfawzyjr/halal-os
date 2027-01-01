@@ -15,6 +15,8 @@ const STATIC_ASSETS = [
   './start.js',
   './system.js',
   './access.js',
+  './cloud-crypto.js',
+  './cloud.js',
   './assets/icons/tabler/tabler-icons.css',
   './assets/icons/tabler/tabler-icons.woff2',
   './favicon.svg',

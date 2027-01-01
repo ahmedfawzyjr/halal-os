@@ -15,6 +15,8 @@ const filesToCopy = [
   'start.js',
   'system.js',
   'access.js',
+  'cloud-crypto.js',
+  'cloud.js',
   'manifest.json',
   'favicon.svg',
   'sw.js'

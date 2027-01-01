@@ -1,5 +1,6 @@
 const params = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
+const address = URL.parse(params.get('url') || '');
 $('address').textContent = params.get('url');
 if (params.get('why') === 'limit') {
   $('title').textContent = "Today's screen time is used up";
@@ -10,7 +11,7 @@ if (params.get('why') === 'limit') {
     try {
       await call(`${PROXY}/pin`, { pin: event.target.pin.value });
       await chrome.storage.local.set({ lifted: dayKey() });
-      if (/^https?:/.test(params.get('url'))) location.replace(params.get('url'));
+      if (address && ['http:', 'https:'].includes(address.protocol)) location.replace(address.href);
     } catch (e) { $('message').textContent = e.message; }
   };
 } else $('why').textContent = params.get('why');

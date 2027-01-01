@@ -346,7 +346,7 @@ class TestBranding(unittest.TestCase):
 
 
 class TestDirectory(Base):
-    WHOAMI = ('while [ $# -gt 0 ]; do case "$1" in -y) pw=$(cat "$2"); stat -c %a "$2" > "{d}/mode";; -D) who=$2;; esac; shift; done\n'
+    WHOAMI = ('while [ $# -gt 0 ]; do case "$1" in -y) pw=$(cat "$2"); stat -L -c %F "$2" > "{d}/mode";; -D) who=$2;; esac; shift; done\n'
               '[ "$who" = "down@corp.example" ] && {{ echo "Can\'t contact LDAP server (-1)" >&2; exit 255; }}\n'
               '[ "$pw" = "s3cret \'\\$x" ] || exit 49\n')
 
@@ -367,7 +367,7 @@ class TestDirectory(Base):
         self.assertIn("-o nettimeout=8", args)  # the real program refuses unknown -o names
         self.assertNotIn("s3cret", args)
         self.assertIn("-H ldaps://dc.corp.example -D sara@corp.example", args)
-        self.assertEqual(self.read("mode").strip(), "600")
+        self.assertEqual(self.read("mode").strip(), "fifo")  # never a file on the disk
         before = len(args)
         for user, password in (("sara", ""), ("", good), ("a,dc=x", good), ("-x", good), ("sara", "a\0b")):
             self.assertFalse(self.ldap.check_login(user, password))

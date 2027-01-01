@@ -13,7 +13,6 @@ import os
 import re
 import shutil
 import subprocess
-import tempfile
 from typing import Dict, List, Optional
 
 INVALID_CREDENTIALS = 49
@@ -56,17 +55,19 @@ class LdapDirectory:
         env = {"PATH": os.environ.get("PATH", ""), "LANG": "C.UTF-8", "LDAPTLS_REQCERT": "demand"}
         if self.ca_file:
             env["LDAPTLS_CACERT"] = self.ca_file
-        with tempfile.TemporaryDirectory(prefix="halal-ldap-") as folder:  # mode 0700
-            secret = os.path.join(folder, "secret")
-            with open(os.open(secret, os.O_WRONLY | os.O_CREAT, 0o600), "wb") as f:
-                f.write(password.encode("utf-8"))
-            command = [binary, "-x", "-H", self.url, "-D", self.template.replace("{user}", user), "-y", secret, "-o", f"nettimeout={self.timeout}"]
+        # The password goes through a pipe: never on the disk, and not in the process list.
+        receiver, sender = os.pipe()
+        try:
+            with os.fdopen(sender, "wb") as pipe:
+                pipe.write(password.encode("utf-8"))
+            command = [binary, "-x", "-H", self.url, "-D", self.template.replace("{user}", user), "-y", f"/dev/fd/{receiver}", "-o", f"nettimeout={self.timeout}"]
             if self.starttls:
                 command.append("-ZZ")
-            try:
-                done = subprocess.run(command + extra, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=self.timeout * 2, check=False)
-            except subprocess.TimeoutExpired as e:
-                raise LdapUnavailable("the directory did not answer in time") from e
+            done = subprocess.run(command + extra, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=self.timeout * 2, check=False, pass_fds=(receiver,))
+        except subprocess.TimeoutExpired as e:
+            raise LdapUnavailable("the directory did not answer in time") from e
+        finally:
+            os.close(receiver)
         if done.returncode == 0:
             return done.stdout
         if done.returncode == INVALID_CREDENTIALS:

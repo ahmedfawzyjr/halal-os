@@ -48,6 +48,9 @@ jobs:
       - name: Build
         working-directory: ${{ matrix.crate }}
         run: cargo build --verbose
+      # The image is Debian, where apps may be isolated without root. Ubuntu forbids it unless told otherwise.
+      - name: Allow app isolation as in the image
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Run tests
         working-directory: ${{ matrix.crate }}
         run: cargo test --verbose

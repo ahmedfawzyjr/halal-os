@@ -248,7 +248,7 @@ class RequestHandler(BaseHTTPRequestHandler):
             self.send_header(name, value)
         origin = self.headers.get("Origin")
         if origin and self._origin_allowed(origin):  # access needs a token, so this only lets the admin page read answers
-            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Access-Control-Allow-Origin", origin.replace("\r", "").replace("\n", ""))
             self.send_header("Vary", "Origin")
             self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE")

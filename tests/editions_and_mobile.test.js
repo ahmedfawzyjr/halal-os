@@ -87,7 +87,7 @@ check('Enterprise & Education policy JSON schemas are valid', () => {
   const edu = JSON.parse(fs.readFileSync(path.join(ROOT, 'editions/education/policy.json'), 'utf8'));
   assert.strictEqual(edu.edition, 'education');
   assert.strictEqual(edu.exam_lock.enabled, true);
-  assert(edu.exam_lock.allowed_domains.includes('quran.com'));
+  assert(edu.exam_lock.allowed_domains.some((domain) => domain === 'quran.com'));
 });
 
 check('Player A-B loop state, speed clamp, and HTML accessibility markers', () => {

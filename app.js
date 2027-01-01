@@ -1936,8 +1936,8 @@ function showInshaNotification(title, message, type = "success") {
   toast.innerHTML = `
     <div class="toast-icon">${icon}</div>
     <div class="toast-content">
-      <div class="toast-title">${title}</div>
-      <div class="toast-message">${message}</div>
+      <div class="toast-title">${escapeHtml(title)}</div>
+      <div class="toast-message">${escapeHtml(message)}</div>
     </div>
   `;
 
@@ -3936,12 +3936,12 @@ function renderZakatLedger() {
         totalPaid += (parseFloat(r.amount) || 0);
         html += `
           <tr style="border-bottom: 1px solid rgba(255,255,255,0.03);">
-            <td style="padding: 6px 8px; font-family: var(--font-mono);">${r.date}</td>
-            <td style="padding: 6px 8px;"><span class="tag tag-gold" style="font-size: 10px;">${r.categoryName || r.category}</span></td>
+            <td style="padding: 6px 8px; font-family: var(--font-mono);">${escapeHtml(r.date)}</td>
+            <td style="padding: 6px 8px;"><span class="tag tag-gold" style="font-size: 10px;">${escapeHtml(r.categoryName || r.category)}</span></td>
             <td style="padding: 6px 8px; color: var(--color-text-primary);">${escapeHtml(r.recipient)}</td>
-            <td style="padding: 6px 8px; text-align: right; font-family: var(--font-mono); font-weight: 700; color: var(--color-emerald-active);">${currSym}${r.amount.toFixed(2)}</td>
+            <td style="padding: 6px 8px; text-align: right; font-family: var(--font-mono); font-weight: 700; color: var(--color-emerald-active);">${escapeHtml(currSym)}${(parseFloat(r.amount) || 0).toFixed(2)}</td>
             <td style="padding: 6px 8px; text-align: center;">
-              <button class="btn btn-sm btn-icon" onclick="deleteZakatRecord('${r.id}')" title="Delete record" style="color: var(--color-danger); font-size: 11px;"><i class="ti ti-trash"></i></button>
+              <button class="btn btn-sm btn-icon" data-record="${escapeHtml(r.id)}" onclick="deleteZakatRecord(this.dataset.record)" title="Delete record" style="color: var(--color-danger); font-size: 11px;"><i class="ti ti-trash"></i></button>
             </td>
           </tr>
         `;
@@ -4166,8 +4166,8 @@ function renderHijriCalendar() {
 }
 
 function escapeHtml(str) {
-  if (!str) return '';
-  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }
 
 /* --- Initialize Native Islamic Suite & Desktop Bridge on Startup --- */

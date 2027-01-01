@@ -798,7 +798,7 @@ class HalalAIHTTPRequestHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(length))
         origin = self.headers.get("Origin")
         if origin and api_routes.origin_allowed(origin):
-            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Access-Control-Allow-Origin", origin.replace("\r", "").replace("\n", ""))
         self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")

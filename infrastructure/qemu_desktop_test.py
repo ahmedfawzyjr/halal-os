@@ -65,6 +65,10 @@ class JsonSocket:
             raise
 
 
+# The harmless EICAR test file, split here so that no scanner takes this script for it
+EICAR = "printf '%s%s' 'X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-' 'ANTIVIRUS-TEST-FILE!$H+H*' > "
+
+
 class Machine:
     def __init__(self, name, opts, disk, iso=None):
         self.name, self.opts, self.shots, self.failures = name, opts, 0, []
@@ -76,7 +80,7 @@ class Machine:
                 "-serial", f"file:{run}/serial.log", "-qmp", f"unix:{run}/qmp,server,nowait",
                 "-chardev", f"socket,path={run}/qga,server=on,wait=off,id=qga", "-device", "virtio-serial",
                 "-device", "virtserialport,chardev=qga,name=org.qemu.guest_agent.0",
-                "-drive", f"file={disk},format=qcow2,if=virtio", "-nic", "user,model=virtio-net-pci"]
+                "-drive", f"file={disk},format=qcow2,if=virtio", "-nic", "user,model=virtio-net-pci", "-device", "qemu-xhci,id=usb"]
         if os.access("/dev/kvm", os.R_OK | os.W_OK):
             args += ["-enable-kvm", "-cpu", "host"]
         if opts.firmware == "uefi":
@@ -264,13 +268,24 @@ def test_desktop_parts(vm):
 def test_protection(vm):
     """Malware, mass encryption and sandboxed apps on the real kernel."""
     vm.ok("the scanner and the ransomware guard run", "systemctl is-active halalguard-realtime halalguard-ransomware halalguard-scan.timer")
-    # The harmless EICAR test file, split here so that no scanner takes this script for it
-    vm.sh("printf '%s%s' 'X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-' 'ANTIVIRUS-TEST-FILE!$H+H*' > /home/live/eicar.com", "live")
+    vm.sh(EICAR + "/home/live/eicar.com", "live")
     vm.wait("malware is taken away as soon as it is written", lambda: vm.sh("[ ! -e /home/live/eicar.com ] && ls /var/lib/halal-security/quarantine | grep -q .")[0] == 0, 30)
     vm.sh("mkdir /home/live/papers; (for i in $(seq 400); do head -c 4000 /dev/urandom > /home/live/papers/$i; sleep 0.02; done) >/dev/null 2>&1 &", "live")
     vm.wait("a program that encrypts many files is stopped", lambda: "mass-encryption" in vm.sh("journalctl -u halalguard-ransomware -o cat")[1], 30)
     vm.sh("pkill -KILL -u live -f 'seq 400|urandom'; kill -KILL $(ps -u live -o pid=,stat= | awk '$2 ~ /^T/ {print $1}'); rm -rf /home/live/papers")
     vm.ok("the browser was left alone", "pgrep -u live chromium >/dev/null && ! ps -u live -o stat=,comm= | grep '^T.*chrom'")
+    found = "halalguard-scan -o cat | grep -q /home/live/old.com"
+    vm.ok("the scheduled scan finds what was there before", f"set -e; systemctl stop halalguard-realtime; {EICAR}/home/live/old.com; systemctl start halalguard-scan; journalctl --sync; journalctl -u {found}; "
+          "rm /home/live/old.com; systemctl start halalguard-realtime")
+    stick = vm.run / "usb.img"
+    with open(stick, "wb") as image:
+        image.truncate(32 << 20)
+    vm.qmp.call("blockdev-add", {"driver": "raw", "node-name": "stick", "file": {"driver": "file", "filename": str(stick)}})
+    vm.qmp.call("device_add", {"driver": "usb-storage", "id": "stick", "bus": "usb.0", "drive": "stick"})
+    vm.wait("a USB stick is plugged in", lambda: vm.sh("ls /dev/disk/by-id/usb-QEMU*")[0] == 0, 30)
+    vm.ok("the stick holds malware", f"set -e; D=$(ls /dev/disk/by-id/usb-QEMU* | head -1); mkdir -p /mnt/stick; mkfs.vfat -I $D; mount $D /mnt/stick; {EICAR}/mnt/stick/game.exe; umount /mnt/stick; mount $D /mnt/stick")
+    vm.wait("malware on the stick is taken away", lambda: vm.sh("[ ! -e /mnt/stick/game.exe ] && journalctl -u halalguard-realtime -o cat | grep -q /mnt/stick/game.exe")[0] == 0, 30)
+    vm.sh("umount /mnt/stick")
     vm.ok("apps can be isolated here", "halal-runtime --sandbox-probe", "live")
 
 
@@ -395,6 +410,18 @@ def test_installed(vm):
     vm.check_desktop(USER)
     time.sleep(8)
     vm.screenshot("installed-desktop")
+
+    vm.ok("a second person gets an account", f"useradd -m -s /bin/bash second && echo 'second:{PASSWORD}' | chpasswd")
+    vm.ok("the first person steps aside", "XDG_SEAT_PATH=/org/freedesktop/DisplayManager/Seat0 dm-tool switch-to-user second", USER)
+    vm.wait("the login screen for the second person", lambda: vm.sh("pgrep -f halal-greeter$")[0] == 0, 60)
+    time.sleep(8)
+    vm.type(PASSWORD)
+    vm.key("ret")
+    vm.wait("the second desktop", lambda: vm.sh("pgrep -u second -x plasmashell")[0] == 0, 120)
+    vm.ok("the first desktop is still open", f"pgrep -u {USER} -x plasmashell")
+    vm.screenshot("second-desktop")
+    vm.ok("the second person logs out", "loginctl terminate-user second")
+    vm.wait("the login screen after logging out", lambda: vm.sh("pgrep -f halal-greeter$ && ! pgrep -u second -x plasmashell")[0] == 0, 60)
 
 
 def main():

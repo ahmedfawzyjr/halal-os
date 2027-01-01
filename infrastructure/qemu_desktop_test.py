@@ -186,6 +186,16 @@ class Machine:
         self.wait(f"Plasma desktop of {user}", lambda: self.sh(f"pgrep -u {user} -x plasmashell")[0] == 0, 180)
         self.window(SHELL_TITLE, user)
 
+    def ask_kernel(self):
+        """The guest answers nothing: the kernel can still print its memory and stuck tasks to the serial console."""
+        try:
+            print(f"--- QEMU: {self.qmp.call('query-status')}", file=sys.stderr)
+            for letter in "8mwl":
+                self.key("alt", "sysrq", letter)
+                time.sleep(3)
+        except (OSError, Failed) as e:
+            print(f"--- no answer from QEMU: {e}", file=sys.stderr)
+
     def diagnose(self):
         for command in ("systemctl --failed --no-legend; cat /opt/halal-os/last-result.json", "journalctl -b -p warning --no-pager | tail -n 40",
                         "sfdisk -d /dev/vda; lsblk; free -m; grep -i -A3 'sfdisk' /home/live/.cache/calamares/session.log | tail -n 30", "tail -n 60 /home/live/.cache/calamares/session.log /root/.cache/calamares/session.log",
@@ -194,6 +204,8 @@ class Machine:
                 print(f"--- {command}\n{self.sh(command)[1]}", file=sys.stderr)
             except (OSError, Failed) as e:
                 print(f"--- {command}: {e}", file=sys.stderr)
+                self.ask_kernel()
+                break
         if self.proc.poll() is None:
             self.screenshot("failure")
 
@@ -340,6 +352,7 @@ def test_update(vm):
 
 def install(vm):
     vm.check_desktop("live")
+    vm.sh("echo 1 > /proc/sys/kernel/sysrq")  # lets ask_kernel() print memory and stuck tasks
     vm.ok("compressed swap is on", "swapon --show=NAME --noheadings | grep -q zram")
     # The shipped installer preselects nothing; only this test picks "erase disk" in advance
     vm.ok("test preselects the empty disk", "sed -i 's/^initialPartitioningChoice: .*/initialPartitioningChoice: erase/' /etc/calamares/modules/partition.conf")
@@ -459,7 +472,7 @@ def main():
                 print(f"❌ {opts.firmware} {name}: {text}", file=sys.stderr)
             if vm:
                 vm.diagnose()
-            os.system(f"echo '--- serial console'; tail -n 40 '{opts.out}/{name}/serial.log' >&2")
+            os.system(f"echo '--- serial console'; tail -n 250 '{opts.out}/{name}/serial.log' >&2")
             return 1
         finally:
             if vm and vm.proc.poll() is None:

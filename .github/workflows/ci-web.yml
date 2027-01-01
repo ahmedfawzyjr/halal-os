@@ -1,83 +1,32 @@
-name: 🔄 CI — Web Simulator
+name: 🔄 CI — Web Shell
 
 on:
   push:
     branches: [main]
-    paths:
-      - 'index.html'
-      - 'index.css'
-      - 'app.js'
   pull_request:
     branches: [main]
-    paths:
-      - 'index.html'
-      - 'index.css'
-      - 'app.js'
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  validate-html:
-    name: Validate HTML
+  web:
+    name: Lint, tests and a real browser
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-
-      - name: Install html-validate
-        run: npm install -g html-validate
-
-      - name: Validate index.html
+          node-version: '22'
+      - name: Undefined names, duplicates and missing labels
         run: |
-          html-validate index.html || true
-
-  validate-css:
-    name: Lint CSS
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install stylelint
-        run: npm install -g stylelint stylelint-config-standard
-
-      - name: Lint index.css
+          npx --yes eslint@9 .
+          npx --yes html-validate@11 index.html
+      - name: Tests
+        run: npm test
+      - name: Accessibility in Chromium
         run: |
-          stylelint index.css || true
-
-  validate-js:
-    name: Lint JavaScript
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install ESLint
-        run: npm install -g eslint
-
-      - name: Lint app.js
-        run: |
-          eslint app.js || true
-
-  file-size-check:
-    name: File Size Audit
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Check file sizes
-        run: |
-          echo "=== File Sizes ==="
-          ls -lh index.html index.css app.js
-          echo "=== Total Size ==="
-          du -sh index.html index.css app.js
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+          npm run test:browser

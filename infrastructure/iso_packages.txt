@@ -76,6 +76,12 @@ fuse3
 libfuse3-3
 qemu-guest-agent
 
+# Speech and the screen reader
+orca
+speech-dispatcher
+speech-dispatcher-espeak-ng
+espeak-ng
+
 # Apps and updates
 flatpak
 unattended-upgrades

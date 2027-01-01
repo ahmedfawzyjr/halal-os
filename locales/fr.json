@@ -40,7 +40,7 @@
   "lblSetIslCalcDesc": "Modifier les paramètres géographiques des angles de prière",
   "lblSetIslAdhan": "Son de l'Adhan Système",
   "lblSetIslAdhanDesc": "Jouer l'Adhan complet lors des heures de prière",
-  "lblSetIslLoc": "Coordonnées GPS simulées",
+  "lblSetIslLoc": "Position",
   "lblSetIslLocDesc": "Définir latitude et longitude pour la Qibla et les prières",
   "lblSetAppTitle": "Personnalisation Visuelle",
   "lblSetAppTheme": "Thème Système",

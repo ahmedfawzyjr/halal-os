@@ -5504,3 +5504,17 @@ html[dir="rtl"] .ilm-quick-link:hover {
 [data-theme="light"] .ilm-quick-link i {
   color: #0D7377;
 }
+/* Accessibility settings (access.js) */
+.os-window > .window-content { zoom: var(--access-zoom, 1); }
+.access-still *, .access-still *::before, .access-still *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+.access-focus :focus-visible { outline: 4px solid #ffe600 !important; outline-offset: 3px; }
+.access-scan { outline: 4px solid #ffe600 !important; outline-offset: -4px; box-shadow: 0 0 0 4px #000, 0 0 24px #ffe600 !important; }
+.access-select { background: var(--color-bg-elevated); border: 1px solid var(--color-border); color: var(--color-text-primary); padding: 6px 12px; border-radius: var(--r-small); font-size: 12px; }
+.access-flash { position: fixed; inset: 0; z-index: 100000; pointer-events: none; border: 24px solid #ffe600; animation: access-fade 0.9s forwards; }
+.access-dwell { position: fixed; z-index: 100000; width: 40px; height: 40px; margin: -20px; border: 4px solid #ffe600; border-radius: 50%; pointer-events: none; animation: access-shrink linear forwards; }
+@keyframes access-fade { to { opacity: 0; } }
+@keyframes access-shrink { to { transform: scale(0.1); } }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; background: rgba(255, 255, 255, 0.08); }
+.tag-green { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+.tag-gold { background: rgba(212, 175, 55, 0.16); color: var(--color-gold-light); }
+#desktop-dim { position: fixed; inset: 0; z-index: 99999; background: #000; opacity: 0; pointer-events: none; }

@@ -142,7 +142,7 @@ sudo cp -r ../sdk/* "$WORKDIR/chroot/usr/share/halalos/sdk/"
 [ -f ../kernel/99-halal-hardening.sysctl.conf ] && sudo cp ../kernel/99-halal-hardening.sysctl.conf "$WORKDIR/chroot/etc/sysctl.d/"
 [ -f ../browser/chromium-policy/halal_managed_policies.json ] && sudo cp ../browser/chromium-policy/halal_managed_policies.json "$WORKDIR/chroot/etc/chromium/policies/managed/halal_os.json"
 [ -f ../browser/chromium-policy/org.halalos.safa.json ] && sudo cp ../browser/chromium-policy/org.halalos.safa.json "$WORKDIR/chroot/etc/chromium/native-messaging-hosts/org.halalos.safa.json"
-sudo cp -r ../index.html ../index.css ../app.js ../system.js ../system-info.js ../desktop-shell.js ../sw.js ../manifest.json ../favicon.svg ../locales ../assets "$WORKDIR/chroot/usr/share/halalos/desktop/"
+sudo cp -r ../index.html ../index.css ../app.js ../system.js ../access.js ../system-info.js ../desktop-shell.js ../sw.js ../manifest.json ../favicon.svg ../locales ../assets "$WORKDIR/chroot/usr/share/halalos/desktop/"
 
 sudo install -D -m 0755 ../desktop/greeter/halal-greeter "$WORKDIR/chroot/usr/share/halalos/greeter/halal-greeter"
 

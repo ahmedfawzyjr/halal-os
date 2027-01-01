@@ -104,6 +104,34 @@ function renderBlockLog(blocked) {
   }
 }
 
+const PROTECTIONS = {
+  firewall: ['Firewall', 'Refuses connections to known trackers and unasked incoming ones', 'sudo systemctl start halal-firewall'],
+  filter: ['Safa web filter', 'Chromium goes through it; it refuses trackers and unsuitable sites', 'sudo systemctl start halal-browser-proxy'],
+  kernel_module: ['Halal kernel module', 'Drops packets to blocked addresses inside the kernel', 'sudo modprobe lsm_halal'],
+  apparmor: ['AppArmor', 'Limits what each confined program can reach', ''],
+  secure_boot: ['Secure Boot', 'The computer starts only signed systems. Changed in the firmware settings', ''],
+};
+let protectionState = null;
+function protectionText(name) {
+  const on = protectionState && protectionState[name];
+  return on === true ? 'On' : on === false ? 'Off' : 'Unknown here';
+}
+function privacyPanel() {
+  const known = Object.keys(PROTECTIONS).filter((k) => typeof protectionState?.[k] === 'boolean');
+  const on = known.filter((k) => protectionState[k]).length;
+  const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  set('psd-radial-score', known.length ? `${on}/${known.length}` : '–');
+  const radial = document.getElementById('psd-radial-score');
+  if (radial) radial.style.background = `radial-gradient(closest-side, #0b211c 79%, transparent 80% 100%), conic-gradient(var(--color-success) ${known.length ? (on / known.length) * 100 : 0}%, rgba(255,255,255,0.15) 0)`;
+  set('lbl-psd-score-desc', known.length ? `${on} of ${known.length} protections are on` : 'Shown when Halal OS runs with its own shell server');
+  set('lbl-psd-status', protectionState?.firewall ? 'Firewall on' : `Firewall: ${protectionText('firewall').toLowerCase()}`);
+  const shield = document.getElementById('top-shield-icon');
+  if (shield) shield.className = `ti ${protectionState?.firewall === false ? 'ti-shield-exclamation privacy-shield-indicator danger' : 'ti-shield-check privacy-shield-indicator'}`;
+  return settingsGroup(Object.entries(PROTECTIONS).map(([key, [title, desc, fix]]) => settingsRow(title,
+    protectionState?.[key] === false && fix ? `${desc}. Turn on: ${fix}` : desc,
+    `<span class="tag ${protectionState?.[key] ? 'tag-green' : 'tag-gold'}">${protectionText(key)}</span>`)).join(''));
+}
+
 async function refreshSystemPanels() {
   let info = null;
   try {
@@ -114,6 +142,8 @@ async function refreshSystemPanels() {
     const el = document.getElementById(id);
     if (el && el.innerHTML !== html) el.innerHTML = html;
   };
+  protectionState = info && info.protections;
+  set('sys-privacy', privacyPanel());
   if (!info) {
     const note = settingsGroup(settingsRow('System data', 'Shown when Halal OS runs with its own shell server.'));
     for (const id of ['sys-network', 'sys-devices', 'sys-storage', 'sys-about']) set(id, note);
@@ -153,7 +183,16 @@ async function checkForUpdates() {
 }
 
 if (typeof window !== 'undefined') {
-  Object.assign(window, { openNativeSettings, refreshSystemPanels, checkForUpdates });
+  Object.assign(window, { openNativeSettings, protectionText, refreshSystemPanels, checkForUpdates });
+  navigator.getBattery?.().then((battery) => {
+    const show = () => {
+      const el = document.getElementById('qs-battery');
+      // A computer without a battery reports "charging, 100 %, full in 0 s"
+      if (el) el.textContent = battery.charging && battery.chargingTime === 0 && battery.level === 1 ? 'On mains power' : `Battery: ${Math.round(battery.level * 100)}%${battery.charging ? ', charging' : ''}`;
+    };
+    show();
+    for (const change of ['levelchange', 'chargingchange', 'chargingtimechange']) battery.addEventListener(change, show);
+  }).catch(() => {});
   window.addEventListener('DOMContentLoaded', () => {
     refreshSystemPanels();
     setInterval(() => { if (!document.hidden) refreshSystemPanels(); }, 5000);

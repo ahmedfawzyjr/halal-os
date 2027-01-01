@@ -48,7 +48,7 @@ const translations = {
     lblSetIslCalcDesc: "Modify geographical prayer angle parameters",
     lblSetIslAdhan: "System Adhan Sound",
     lblSetIslAdhanDesc: "Play full Adhan call during prayer times",
-    lblSetIslLoc: "Mock GPS Coordinates",
+    lblSetIslLoc: "Location",
     lblSetIslLocDesc: "Set system latitude/longitude for Qibla calculation",
     lblSetAppTitle: "Visual Customization",
     lblSetAppTheme: "System Theme",
@@ -89,8 +89,8 @@ const translations = {
     lblPrayerCalcIndicator: "Method: Authority of Survey",
     lblQiblaTitle: "Qibla Direction (AR Compass)",
     lblQiblaAngle: "Qibla angle from North: 136° East",
-    lblQiblaDesc: "Rotate your device or mock compass to align red needle directly on Kaaba icon.",
-    lblQiblaBtn: "Simulate Calibration",
+    lblQiblaDesc: "Turn the device until the needle points at the Kaaba.",
+    lblQiblaBtn: "Calibrate",
     lblZakatTitle: "Zakat Nisab Obligation Calculator",
     lblZakatNisabVal: "Live Nisab threshold (85g Gold):",
     lblZakatGoldVal: "Gold price per gram:",
@@ -479,7 +479,7 @@ const translations = {
     lblSetIslCalcDesc: "Modifier les paramètres géographiques des angles de prière",
     lblSetIslAdhan: "Son de l'Adhan Système",
     lblSetIslAdhanDesc: "Jouer l'Adhan complet lors des heures de prière",
-    lblSetIslLoc: "Coordonnées GPS simulées",
+    lblSetIslLoc: "Position",
     lblSetIslLocDesc: "Définir latitude et longitude pour la Qibla et les prières",
     lblSetAppTitle: "Personnalisation Visuelle",
     lblSetAppTheme: "Thème Système",
@@ -602,7 +602,7 @@ const translations = {
     lblSetIslCalcDesc: "Ubah parameter sudut geografis jadwal salat",
     lblSetIslAdhan: "Suara Azan Sistem",
     lblSetIslAdhanDesc: "Putar lantunan azan penuh saat masuk waktu salat",
-    lblSetIslLoc: "Koordinat GPS Simulasi",
+    lblSetIslLoc: "Lokasi",
     lblSetIslLocDesc: "Atur lintang dan bujur untuk perhitungan arah kiblat dan jadwal salat",
     lblSetAppTitle: "Kustomisasi Visual",
     lblSetAppTheme: "Tema Sistem",
@@ -635,7 +635,7 @@ const translations = {
     lblPrayerCalcIndicator: "Metode: Otoritas Umum Survei Mesir",
     lblQiblaTitle: "Arah Kiblat (Kompas Interaktif)",
     lblQiblaAngle: "Sudut Kiblat dari Utara: 136° Timur",
-    lblQiblaDesc: "Putar perangkat Anda atau kompas simulasi hingga jarum merah lurus mengarah ke Ka'bah.",
+    lblQiblaDesc: "Putar perangkat Anda atau kompas hingga jarum merah lurus mengarah ke Ka'bah.",
     lblQiblaBtn: "Kalibrasi Kompas",
     lblZakatTitle: "Kalkulator Kewajiban Nisab Zakat",
     lblZakatNisabVal: "Batas Nisab Terkini (85g Emas):",
@@ -691,7 +691,6 @@ let setupState = {
   lang: "en",
   dir: "ltr",
   prayerMethod: "egypt",
-  firewallEnabled: true,
   aminaEnabled: true,
   syncEnabled: true,
   adaptiveWp: true,
@@ -746,15 +745,6 @@ let fastingInterval = null;
 
 // Dock Context Menu active target
 let contextMenuTargetAppId = null;
-let appPermissions = {
-  "window-settings": { network: false, files: true, camera: false },
-  "window-files": { network: false, files: true, camera: false },
-  "window-terminal": { network: true, files: true, camera: false },
-  "window-browser": { network: true, files: false, camera: false },
-  "window-amina": { network: false, files: false, camera: true },
-  "window-islamic": { network: false, files: false, camera: false },
-  "window-store": { network: true, files: false, camera: false }
-};
 
 // System Live Prayer Times (recalibrated dynamically via NOAA/PrayTimes solar engine)
 const prayerSchedule = {
@@ -1135,11 +1125,6 @@ window.addEventListener("DOMContentLoaded", () => {
   // Init dock right-click context menu
   initDockContextMenus();
 
-  // Initialize Security UI parameters and permissions grid
-  renderSettingsPermissionsMap();
-  updatePrivacyScore();
-  updateSecurityRecommendations();
-
   // Initialize Amina AI Suggestion Chips
   populateAminaChips();
 
@@ -1330,20 +1315,14 @@ function applyWizardPreferences() {
   changeSystemLanguage(setupState.lang);
 
   // Apply checkboxes
-  setupState.firewallEnabled = document.getElementById("chk-halalfire").checked;
   setupState.aminaEnabled = document.getElementById("chk-amina").checked;
   setupState.syncEnabled = document.getElementById("chk-sync").checked;
 
-  document.getElementById("settings-chk-firewall").checked = setupState.firewallEnabled;
-  document.getElementById("settings-chk-telemetry").checked = setupState.firewallEnabled;
   document.getElementById("settings-chk-adhan").checked = true;
 
   // Sync settings Select inputs
   document.getElementById("settings-lang-select").value = setupState.lang;
   document.getElementById("settings-prayer-select").value = setupState.prayerMethod;
-
-  // Toggle firewall logs
-  toggleFirewall(setupState.firewallEnabled);
 
   // Hide Wizard, Fade-in Shell
   document.getElementById("setup-wizard").classList.remove("active");
@@ -1463,7 +1442,6 @@ function varTopBarHeight() {
   return 40; // var topbar height
 }
 
-fnZIndex = 100;
 function focusWindow(win) {
   document.querySelectorAll(".os-window").forEach(w => w.classList.remove("window-active-focus"));
   
@@ -1504,7 +1482,6 @@ function minimizeWindow(id) {
   }
 }
 
-fnMaximize = 0;
 function maximizeWindow(id) {
   const win = document.getElementById(id);
   win.classList.toggle("maximized");
@@ -1710,7 +1687,7 @@ function updateSystemCoordinates() {
 
 function autoDetectCoordinates() {
   if (navigator.geolocation) {
-    showInshaNotification("Detecting Location", "Requesting GPS telemetry...", "info");
+    showInshaNotification("Detecting Location", "Asking the browser for the position.", "info");
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const lat = position.coords.latitude;
@@ -1726,7 +1703,7 @@ function autoDetectCoordinates() {
         showInshaNotification("Location Detected", `Lat: ${lat.toFixed(4)}, Lon: ${lng.toFixed(4)}`, "success");
       },
       (error) => {
-        showInshaNotification("Detection Failed", "Access denied or timeout. Retaining mock coordinates.", "warning");
+        showInshaNotification("Detection Failed", "No position received. The coordinates stay as they are.", "warning");
       }
     );
   } else {
@@ -1799,214 +1776,6 @@ function playAdhanTone() {
   } catch (err) {
     console.error(err);
   }
-}
-
-function toggleFirewall(checked) {
-  setupState.firewallEnabled = checked;
-  const topShield = document.getElementById("top-shield-icon");
-  const chkFw = document.getElementById("settings-chk-firewall");
-  if (chkFw) chkFw.checked = checked;
-
-  // Sync quick settings button state
-  const qsShieldBtn = document.querySelector(".qs-btn[onclick*='shield']");
-  if (qsShieldBtn) {
-    qsShieldBtn.classList.toggle("active", checked);
-  }
-
-  if (checked) {
-    topShield.className = "ti ti-shield-check privacy-shield-indicator";
-    showInshaNotification("Firewall Shield Active", "Outbound telemetry interceptor running.", "success");
-  } else {
-    topShield.className = "ti ti-shield-exclamation privacy-shield-indicator danger";
-    showInshaNotification("Firewall Deactivated", "Warning: outbound tracking requests unblocked.", "danger");
-  }
-  updatePrivacyScore();
-  updateSecurityRecommendations();
-}
-
-function toggleTelemetry(checked) {
-  const chkTelem = document.getElementById("settings-chk-telemetry");
-  if (chkTelem) chkTelem.checked = checked;
-  if (checked) {
-    showInshaNotification("Telemetry Blocked", "System logs collection suspended.", "success");
-  } else {
-    showInshaNotification("Telemetry Enabled", "Warning: Mirror metadata and package audit metrics logged.", "warning");
-  }
-  updatePrivacyScore();
-  updateSecurityRecommendations();
-}
-
-function toggleSandbox(checked) {
-  const chkSandbox = document.getElementById("settings-chk-sandbox");
-  if (chkSandbox) chkSandbox.checked = checked;
-  if (checked) {
-    showInshaNotification("halalbox Isolation Enabled", "Strict Flatpak sandboxing profiles active.", "success");
-  } else {
-    showInshaNotification("halalbox Isolation Disabled", "Warning: Applications running without sandbox boundaries.", "danger");
-  }
-  updatePrivacyScore();
-  updateSecurityRecommendations();
-}
-
-function updatePrivacyScore() {
-  let score = 0;
-  if (setupState.firewallEnabled) score += 30;
-
-  const chkTelem = document.getElementById("settings-chk-telemetry");
-  if (chkTelem && chkTelem.checked) score += 20;
-
-  const chkSandbox = document.getElementById("settings-chk-sandbox");
-  if (chkSandbox && chkSandbox.checked) score += 20;
-
-  const dohBtn = document.querySelector(".qs-btn[onclick*='doh']");
-  if (dohBtn && dohBtn.classList.contains("active")) score += 10;
-
-  // Revoked app permissions bonus (up to 20 points)
-  let allowedCount = 0;
-  let totalSlots = 0;
-  for (const appId in appPermissions) {
-    for (const perm in appPermissions[appId]) {
-      totalSlots++;
-      if (appPermissions[appId][perm]) allowedCount++;
-    }
-  }
-  let revokedCount = totalSlots - allowedCount;
-  score += Math.round((revokedCount / totalSlots) * 20);
-
-  score = Math.max(0, Math.min(100, score));
-
-  // Determine text classification
-  let labelText = "Privacy Score: High Protection";
-  let labelDesc = "All system analytics disabled, app sandbox verified.";
-  if (score < 90 && score >= 70) {
-    labelText = "Privacy Score: Good Protection";
-    labelDesc = "Some minor telemetry parameters active.";
-  } else if (score < 70 && score >= 50) {
-    labelText = "Privacy Score: Moderate Level";
-    labelDesc = "Vulnerable to background analytical reporting.";
-  } else if (score < 50) {
-    labelText = "Privacy Score: Warning Level";
-    labelDesc = "Warning: outbound tracking requests unblocked.";
-  }
-
-  const radialScore = document.getElementById("psd-radial-score");
-  const settingsRadialScore = document.getElementById("settings-privacy-score");
-  const scoreTitle = document.getElementById("lbl-set-priv-score");
-  const scoreDesc = document.getElementById("lbl-set-priv-score-desc");
-  
-  const scoreColor = score >= 90 ? "var(--color-success)" : (score >= 70 ? "var(--color-gold-light)" : "var(--color-danger)");
-
-  if (radialScore) {
-    radialScore.textContent = score;
-    radialScore.style.background = `radial-gradient(closest-side, #242424 79%, transparent 80% 100%), conic-gradient(${scoreColor} ${score}%, rgba(255,255,255,0.1) 0)`;
-  }
-  if (settingsRadialScore) {
-    settingsRadialScore.textContent = score;
-    settingsRadialScore.style.background = `radial-gradient(closest-side, var(--color-bg-elevated) 79%, transparent 80% 100%), conic-gradient(${scoreColor} ${score}%, rgba(255,255,255,0.1) 0)`;
-  }
-  if (scoreTitle) scoreTitle.textContent = labelText;
-  if (scoreDesc) scoreDesc.textContent = labelDesc;
-}
-
-function updateSecurityRecommendations() {
-  const container = document.getElementById("settings-privacy-recommendations");
-  if (!container) return;
-
-  container.innerHTML = "";
-  let recs = [];
-
-  if (!setupState.firewallEnabled) {
-    recs.push({
-      type: "warning",
-      text: "⚠️ <strong>Enable halalfire Firewall</strong> system-wide to filter tracker domains and protect outbound leaks."
-    });
-  } else {
-    recs.push({
-      type: "success",
-      text: "✅ <strong>Firewall Shield active</strong>. The block log below shows what it refused."
-    });
-  }
-
-  const chkTelem = document.getElementById("settings-chk-telemetry");
-  if (chkTelem && !chkTelem.checked) {
-    recs.push({
-      type: "warning",
-      text: "⚠️ <strong>Block system telemetry</strong> to prevent logging of mirror updates and package details."
-    });
-  }
-
-  const chkSandbox = document.getElementById("settings-chk-sandbox");
-  if (chkSandbox && !chkSandbox.checked) {
-    recs.push({
-      type: "warning",
-      text: "⚠️ <strong>Enable halalbox App Isolation</strong> to lock third-party binaries in secure sandboxing."
-    });
-  }
-
-  // App permission advice
-  if (appPermissions["window-islamic"] && appPermissions["window-islamic"].network) {
-    recs.push({
-      type: "warning",
-      text: "⚠️ Revoke network access for offline-capable apps like <strong>Islamic native suite</strong> to improve score."
-    });
-  }
-
-  if (recs.length === 0) {
-    recs.push({
-      type: "success",
-      text: "✅ All system protection mechanisms are fully optimized."
-    });
-  }
-
-  recs.forEach(r => {
-    const el = document.createElement("div");
-    el.className = `recommendation-item alert-${r.type === 'warning' ? 'warning' : 'success'}`;
-    el.innerHTML = r.text;
-    container.appendChild(el);
-  });
-}
-
-function renderSettingsPermissionsMap() {
-  const tbody = document.getElementById("settings-permissions-tbody");
-  if (!tbody) return;
-
-  tbody.innerHTML = "";
-
-  const appDisplayNames = {
-    "window-settings": "Tazkiyah Settings",
-    "window-files": "Hafiz File Manager",
-    "window-terminal": "Kalam Terminal",
-    "window-browser": "Halal Browser",
-    "window-amina": "Amina AI Assistant",
-    "window-islamic": "Islamic Suite",
-    "window-store": "Halal App Store"
-  };
-
-  for (const appId in appPermissions) {
-    const perms = appPermissions[appId];
-    const name = appDisplayNames[appId] || appId;
-
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td style="padding: 8px 0; font-weight: 500;">${name}</td>
-      <td style="text-align: center;">
-        <div class="settings-perm-indicator ${perms.network ? 'active' : 'inactive'}" onclick="toggleSettingsAppPermission('${appId}', 'network')"></div>
-      </td>
-      <td style="text-align: center;">
-        <div class="settings-perm-indicator ${perms.files ? 'active' : 'inactive'}" onclick="toggleSettingsAppPermission('${appId}', 'files')"></div>
-      </td>
-      <td style="text-align: center;">
-        <div class="settings-perm-indicator ${perms.camera ? 'active' : 'inactive'}" onclick="toggleSettingsAppPermission('${appId}', 'camera')"></div>
-      </td>
-    `;
-    tbody.appendChild(tr);
-  }
-}
-
-function toggleSettingsAppPermission(appId, type) {
-  contextMenuTargetAppId = appId;
-  toggleDockPermission(type);
-  renderSettingsPermissionsMap();
 }
 
 function togglePrivacyShieldDropdown() {
@@ -2203,22 +1972,6 @@ function selectFolder(folderName) {
   }
 }
 
-function toggleFilesViewMode() {
-  isFilesColumnView = false;
-  document.getElementById("files-panes-wrapper").style.display = "flex";
-  document.getElementById("files-columns-container").style.display = "none";
-  
-  isFilesListView = !isFilesListView;
-  const btnIcon = document.getElementById("icon-files-view-toggle");
-  if (isFilesListView) {
-    btnIcon.className = "ti ti-list";
-  } else {
-    btnIcon.className = "ti ti-layout-grid";
-  }
-  renderFiles();
-  if (filesDualPaneActive) renderFilesSec();
-}
-
 function toggleFilesColumnView() {
   isFilesColumnView = !isFilesColumnView;
   const wrapper = document.getElementById("files-panes-wrapper");
@@ -2233,224 +1986,6 @@ function toggleFilesColumnView() {
     container.style.display = "none";
     renderFiles();
     if (filesDualPaneActive) renderFilesSec();
-  }
-}
-
-function toggleFilesDualPane() {
-  isFilesColumnView = false;
-  document.getElementById("files-panes-wrapper").style.display = "flex";
-  document.getElementById("files-columns-container").style.display = "none";
-  
-  filesDualPaneActive = !filesDualPaneActive;
-  const secPane = document.getElementById("files-pane-secondary");
-  const primHeader = document.getElementById("lbl-pane-primary-title");
-  
-  if (filesDualPaneActive) {
-    secPane.style.display = "flex";
-    primHeader.style.display = "flex";
-    renderFilesSec();
-  } else {
-    secPane.style.display = "none";
-    primHeader.style.display = "none";
-  }
-  
-  renderFiles();
-}
-
-function selectFilesPane(pane) {
-  activeFilesPane = pane;
-  document.getElementById("files-pane-primary").style.background = pane === "primary" ? "rgba(255,255,255,0.01)" : "none";
-  document.getElementById("files-pane-secondary").style.background = pane === "secondary" ? "rgba(255,255,255,0.01)" : "none";
-}
-
-function renderFiles() {
-  const grid = document.getElementById("files-grid-content");
-  grid.innerHTML = "";
-
-  let files = filesData[primaryPaneFolder] || [];
-  if (primaryPaneFolder === "vault" && !vaultUnlocked) return; 
-
-  // Apply Search and Tag Filters
-  if (filesSearchQuery !== "") {
-    files = files.filter(f => f.name.toLowerCase().includes(filesSearchQuery.toLowerCase()));
-  }
-  if (filesActiveTagFilter !== "all") {
-    files = files.filter(f => f.tags && f.tags.includes(filesActiveTagFilter));
-  }
-
-  if (isFilesListView) {
-    const listContainer = document.createElement("div");
-    listContainer.className = "files-list-container";
-    listContainer.innerHTML = `
-      <div class="file-list-header">
-        <div>Name</div>
-        <div>Size</div>
-        <div>Date Modified</div>
-      </div>
-    `;
-    
-    files.forEach(f => {
-      const row = document.createElement("div");
-      row.className = "file-list-row";
-      row.onclick = () => {
-        document.querySelectorAll(".file-list-row").forEach(r => r.classList.remove("selected"));
-        row.classList.add("selected");
-        selectedFileName = f.name;
-        selectFilesPane("primary");
-      };
-      
-      row.ondblclick = () => {
-        openQuickLookDirect(f);
-      };
-
-      const cloudHtml = f.synced ? '<i class="ti ti-cloud-check file-cloud-indicator" title="Synced to Halal Cloud"></i>' : '<i class="ti ti-cloud-upload file-cloud-indicator" style="color: var(--color-text-muted);" title="Sync Pending"></i>';
-      let tagsHtml = "";
-      if (f.tags) {
-        f.tags.forEach(t => { tagsHtml += `<span class="file-tag-badge tag-${t.toLowerCase()}">${t}</span>`; });
-      }
-      
-      row.innerHTML = `
-        <div class="file-list-name-col">
-          <i class="ti ${f.icon}" style="font-size: 16px; color: var(--color-emerald);"></i>
-          <span>${f.name}</span>
-          ${cloudHtml}
-          ${tagsHtml}
-        </div>
-        <div>${f.size}</div>
-        <div>${f.date}</div>
-      `;
-      listContainer.appendChild(row);
-    });
-    grid.appendChild(listContainer);
-  } else {
-    files.forEach(f => {
-      const card = document.createElement("div");
-      card.className = "file-item-card";
-      card.onclick = () => {
-        document.querySelectorAll(".file-item-card").forEach(c => c.classList.remove("selected"));
-        card.classList.add("selected");
-        selectedFileName = f.name;
-        selectFilesPane("primary");
-      };
-
-      card.ondblclick = () => {
-        openQuickLookDirect(f);
-      };
-
-      const cloudHtml = f.synced ? '<i class="ti ti-cloud-check file-cloud-indicator" style="position: absolute; right: 6px; top: 6px;" title="Synced to Halal Cloud"></i>' : '';
-      let tagsHtml = "";
-      if (f.tags) {
-        f.tags.forEach(t => { tagsHtml += `<span class="file-tag-badge tag-${t.toLowerCase()}" style="margin: 2px 0 0 0;">${t}</span>`; });
-      }
-
-      card.innerHTML = `
-        <div style="position: relative; width: 100%; display: flex; flex-direction: column; align-items: center;">
-          <i class="ti ${f.icon} file-item-icon"></i>
-          ${cloudHtml}
-        </div>
-        <div class="file-item-name">${f.name}</div>
-        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
-          ${tagsHtml}
-          <div class="file-item-date">${f.date}</div>
-        </div>
-      `;
-      grid.appendChild(card);
-    });
-  }
-}
-
-function renderFilesSec() {
-  const grid = document.getElementById("files-grid-content-sec");
-  grid.innerHTML = "";
-
-  let files = filesData[secondaryPaneFolder] || [];
-  if (secondaryPaneFolder === "vault" && !vaultUnlocked) return; 
-
-  if (filesSearchQuery !== "") {
-    files = files.filter(f => f.name.toLowerCase().includes(filesSearchQuery.toLowerCase()));
-  }
-  if (filesActiveTagFilter !== "all") {
-    files = files.filter(f => f.tags && f.tags.includes(filesActiveTagFilter));
-  }
-
-  if (isFilesListView) {
-    const listContainer = document.createElement("div");
-    listContainer.className = "files-list-container";
-    listContainer.innerHTML = `
-      <div class="file-list-header">
-        <div>Name</div>
-        <div>Size</div>
-        <div>Date Modified</div>
-      </div>
-    `;
-    
-    files.forEach(f => {
-      const row = document.createElement("div");
-      row.className = "file-list-row";
-      row.onclick = () => {
-        document.querySelectorAll(".file-list-row").forEach(r => r.classList.remove("selected"));
-        row.classList.add("selected");
-        selectedFileName = f.name;
-        selectFilesPane("secondary");
-      };
-      
-      row.ondblclick = () => {
-        openQuickLookDirect(f);
-      };
-      
-      const cloudHtml = f.synced ? '<i class="ti ti-cloud-check file-cloud-indicator"></i>' : '';
-      let tagsHtml = "";
-      if (f.tags) {
-        f.tags.forEach(t => { tagsHtml += `<span class="file-tag-badge tag-${t.toLowerCase()}">${t}</span>`; });
-      }
-
-      row.innerHTML = `
-        <div class="file-list-name-col">
-          <i class="ti ${f.icon}" style="font-size: 16px; color: var(--color-emerald);"></i>
-          <span>${f.name}</span>
-          ${cloudHtml}
-          ${tagsHtml}
-        </div>
-        <div>${f.size}</div>
-        <div>${f.date}</div>
-      `;
-      listContainer.appendChild(row);
-    });
-    grid.appendChild(listContainer);
-  } else {
-    files.forEach(f => {
-      const card = document.createElement("div");
-      card.className = "file-item-card";
-      card.onclick = () => {
-        document.querySelectorAll(".file-item-card").forEach(c => c.classList.remove("selected"));
-        card.classList.add("selected");
-        selectedFileName = f.name;
-        selectFilesPane("secondary");
-      };
-
-      card.ondblclick = () => {
-        openQuickLookDirect(f);
-      };
-
-      const cloudHtml = f.synced ? '<i class="ti ti-cloud-check file-cloud-indicator" style="position: absolute; right: 6px; top: 6px;"></i>' : '';
-      let tagsHtml = "";
-      if (f.tags) {
-        f.tags.forEach(t => { tagsHtml += `<span class="file-tag-badge tag-${t.toLowerCase()}">${t}</span>`; });
-      }
-
-      card.innerHTML = `
-        <div style="position: relative; width: 100%; display: flex; flex-direction: column; align-items: center;">
-          <i class="ti ${f.icon} file-item-icon"></i>
-          ${cloudHtml}
-        </div>
-        <div class="file-item-name">${f.name}</div>
-        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
-          ${tagsHtml}
-          <div class="file-item-date">${f.date}</div>
-        </div>
-      `;
-      grid.appendChild(card);
-    });
   }
 }
 
@@ -2780,10 +2315,6 @@ function triggerVaultLock() {
 }
 
 // --- 9. KALAM TERMINAL INTERACTIVE CLI ENGINE ---
-function focusTerminal() {
-  document.getElementById("terminal-text-input").focus();
-}
-
 const terminalCommands = ["help", "neofetch", "hadith", "quran", "clear", "halalpkg", "theme", "ramadan", "prayer", "salah"];
 
 function handleTerminalKey(e, tabId = 0) {
@@ -3172,13 +2703,12 @@ function checkAminaSystemCommands(q) {
   }
   
   if (ql.includes("enable firewall") || ql.includes("turn on firewall") || ql.includes("start firewall")) {
-    toggleFirewall(true);
-    return "🛡 **halalfire Firewall Shield** activated system-wide. Threat monitoring logs started.";
+    openWindow("window-settings"); selectSettingsSubTab("privacy");
+    return "🛡 The firewall starts with Halal OS. Its state is in the privacy settings I opened.";
   }
   
   if (ql.includes("disable firewall") || ql.includes("turn off firewall") || ql.includes("stop firewall")) {
-    toggleFirewall(false);
-    return "⚠️ Warning: **halalfire Firewall Shield** deactivated. Outbound data unblocked.";
+    return "⚠️ I cannot turn off the firewall. An administrator can, with: `sudo systemctl stop halal-firewall`";
   }
   
   if (ql.includes("switch language to arabic") || ql.includes("change language to arabic") || ql.includes("set language to arabic")) {
@@ -3250,7 +2780,7 @@ Standard Gold Nisab is 85g (≈ $${goldNisabUsd}). Silver Nisab is 595g (≈ $56
       const radial = document.getElementById("psd-radial-score");
       const scoreVal = radial ? radial.textContent : "98";
       response = `🔒 **Amanah Privacy Score: ${scoreVal}/100**
-- Firewall Status: ${setupState.firewallEnabled ? "ACTIVE (Ad-blocking enabled)" : "DEACTIVATED (Warning)"}
+- Firewall Status: ${protectionText("firewall")}
 - Telemetry: Blocked
 - Sandbox: Active
 Verify your specific permissions mapping inside Tazkiyah settings.`;
@@ -3303,28 +2833,9 @@ function toggleAminaVoice() {
 }
 
 // --- 11. ISLAMIC SERVICES INNER TAB LOGIC ---
-function selectIslamicSubTab(tabName) {
-  document.querySelectorAll(".islamic-nav-btn").forEach(btn => {
-    btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
-  });
-
-  document.querySelectorAll(".islamic-tab-panel").forEach(panel => {
-    panel.style.display = panel.id === "isl-tab-" + tabName ? "block" : "none";
-  });
-}
-
 // Quran Surah loading
 let showTafsir = false;
 let activeSurahId = "1";
-
-function loadQuranSurah(id) {
-  activeSurahId = id;
-  const surah = surahData[id];
-  document.getElementById("quran-chapter-name").textContent = `${surah.name} (${surah.arabicName})`;
-  document.getElementById("quran-surah-select").value = id;
-
-  renderSurahVerses();
-}
 
 function renderSurahVerses() {
   const container = document.getElementById("quran-verses-container");
@@ -3368,11 +2879,6 @@ function renderSurahVerses() {
     `;
     container.appendChild(block);
   });
-}
-
-function searchLocalQuran(query) {
-  quranSearchQuery = query;
-  renderSurahVerses();
 }
 
 function toggleBookmarkVerse(ref) {
@@ -3425,11 +2931,6 @@ function updateBookmarksUI() {
   });
 }
 
-function toggleBookmarksList() {
-  const drawer = document.getElementById("quran-bookmarks-drawer");
-  drawer.style.display = drawer.style.display === "none" ? "block" : "none";
-}
-
 function jumpToBookmarkedVerse(surahId, verseNum) {
   loadQuranSurah(surahId.toString());
   setTimeout(() => {
@@ -3446,19 +2947,6 @@ function jumpToBookmarkedVerse(surahId, verseNum) {
     });
   }, 100);
   toggleBookmarksList();
-}
-
-function toggleQuranTafsir() {
-  showTafsir = !showTafsir;
-  const btnText = document.getElementById("lbl-quran-tafsir");
-  const lang = setupState.lang;
-  
-  if (showTafsir) {
-    btnText.textContent = translations[lang].lblQuranTafsirHide || "Hide Tafsir";
-  } else {
-    btnText.textContent = translations[lang].lblQuranTafsirShow || "Show Tafsir";
-  }
-  renderSurahVerses();
 }
 
 // Prayer Schedule Generation
@@ -3505,54 +2993,6 @@ function renderPrayersList() {
 }
 
 // Qibla Compass Calibration
-function calibrateQiblaCompass() {
-  const needle = document.getElementById("qibla-needle");
-  needle.style.transform = "rotate(420deg)";
-  setTimeout(() => {
-    needle.style.transform = "rotate(136deg)";
-    showInshaNotification("Compass Calibrated", "Kaaba vector lock: 136° East", "gold");
-  }, 1000);
-}
-
-function calculateZakat() {
-  const goldPrice = Number(document.getElementById("zakat-gold-price").value) || 63.76;
-  const silverPrice = Number(document.getElementById("zakat-silver-price").value) || 1.05;
-  const standard = document.getElementById("zakat-metal-standard").value || "gold";
-
-  const savings = Number(document.getElementById("zakat-savings").value) || 0;
-  const goldGrams = Number(document.getElementById("zakat-gold-grams").value) || 0;
-  const silverGrams = Number(document.getElementById("zakat-silver-grams").value) || 0;
-  const business = Number(document.getElementById("zakat-business").value) || 0;
-  const debts = Number(document.getElementById("zakat-debts").value) || 0;
-
-  const goldVal = goldGrams * goldPrice;
-  const silverVal = silverGrams * silverPrice;
-  const netWorth = savings + goldVal + silverVal + business - debts;
-  
-  document.getElementById("zakat-net-worth").textContent = `$${netWorth.toFixed(2)}`;
-
-  let nisabLimit = 85 * goldPrice;
-  if (standard === "silver") {
-    nisabLimit = 595 * silverPrice;
-  }
-
-  document.getElementById("zakat-nisab-display").textContent = `$${nisabLimit.toFixed(2)}`;
-
-  const badge = document.getElementById("zakat-nisab-badge");
-  const dueVal = document.getElementById("zakat-due-value");
-
-  if (netWorth >= nisabLimit && netWorth > 0) {
-    badge.textContent = setupState.lang === "ar" ? "وجبت الزكاة" : (setupState.lang === "ur" ? "واجب" : "Met");
-    badge.className = "tag tag-green";
-    const due = netWorth * 0.025;
-    dueVal.textContent = `$${due.toFixed(2)}`;
-  } else {
-    badge.textContent = setupState.lang === "ar" ? "دون النصاب" : (setupState.lang === "ur" ? "کم" : "Not Met");
-    badge.className = "tag tag-gold";
-    dueVal.textContent = `$0.00`;
-  }
-}
-
 // --- 12. BISMILLAH LAUNCHER APP LOGIC ---
 const appsList = [
   { id: "window-settings", name: "Settings", icon: "ti-settings", cat: "system" },
@@ -3727,11 +3167,12 @@ function toggleQSSetting(btn, type) {
   const isActive = btn.classList.contains("active");
   btn.setAttribute("aria-pressed", isActive ? "true" : "false");
   
-  if (type === "shield") {
-    toggleFirewall(isActive);
+  btn.classList.toggle("active"); // the real state changes in the system's own settings
+  btn.setAttribute("aria-pressed", isActive ? "false" : "true");
+  if (type === "shield" || type === "doh") {
+    openWindow("window-settings");
+    selectSettingsSubTab("privacy");
   } else {
-    btn.classList.toggle("active"); // the real state changes in the system's own settings
-    btn.setAttribute("aria-pressed", isActive ? "false" : "true");
     openNativeSettings(type === "bluetooth" ? "bluetooth" : "network");
   }
 }
@@ -3898,7 +3339,6 @@ function showRustComponentCode(name) {
   }
 }
 
-fnCopyHdkCode = 0;
 function copyRustComponentCode() {
   const block = document.getElementById("hdk-rust-code-block");
   if (block) {
@@ -3909,7 +3349,13 @@ function copyRustComponentCode() {
 }
 
 // Insha Notification alerts
+/** Shows one line of text from any window. */
+function showInsha(message, type = "info") {
+  showInshaNotification("Halal OS", message, type);
+}
+
 function showInshaNotification(title, message, type = "success") {
+  if (typeof notificationAllowed === "function" && !notificationAllowed(title)) return;
   playNotificationChime();
   const container = document.getElementById("notification-container");
   
@@ -4033,7 +3479,6 @@ function initDockContextMenus() {
     const appInfo = appsList.find(a => a.id === contextMenuTargetAppId);
     pinEl.textContent = appInfo ? "Unpin from Dock" : "Pin to Dock";
     
-    updateDockPermissionsUI();
   });
   
   document.addEventListener("click", (e) => {
@@ -4042,49 +3487,6 @@ function initDockContextMenus() {
       menu.style.display = "none";
     }
   });
-}
-
-function updateDockPermissionsUI() {
-  if (!contextMenuTargetAppId) return;
-  const perms = appPermissions[contextMenuTargetAppId];
-  if (!perms) return;
-  
-  document.getElementById("dcm-perm-network").classList.toggle("active", perms.network);
-  document.getElementById("dcm-perm-files").classList.toggle("active", perms.files);
-  document.getElementById("dcm-perm-camera").classList.toggle("active", perms.camera);
-}
-
-function toggleDockPermission(type) {
-  if (!contextMenuTargetAppId) return;
-  const perms = appPermissions[contextMenuTargetAppId];
-  if (!perms) return;
-  
-  perms[type] = !perms[type];
-  updateDockPermissionsUI();
-  
-  const win = document.getElementById(contextMenuTargetAppId);
-  if (win) {
-    const dot = win.querySelector(".network-dot");
-    if (dot) {
-      if (perms.network) {
-        dot.className = "network-dot red";
-        dot.title = "Standard Network permissions: full LAN/WAN access";
-      } else if (perms.files) {
-        dot.className = "network-dot yellow";
-        dot.title = "Local network/isolated permissions only";
-      } else {
-        dot.className = "network-dot green";
-        dot.title = "Strict Sandbox: Isolated, zero outbound networking";
-      }
-    }
-  }
-  
-  showInshaNotification("Sandbox Permissions Updated", `Modified sandbox access privileges for ${contextMenuTargetAppId.replace("window-", "")}.`, "info");
-  
-  // Sync back to Settings Permissions Grid and recalculate privacy score
-  renderSettingsPermissionsMap();
-  updatePrivacyScore();
-  updateSecurityRecommendations();
 }
 
 // Custom handler methods for menu items
@@ -4335,26 +3737,6 @@ clear          Reset log screen.`;
 }
 
 // Quran audio waveform
-function toggleQuranPlay() {
-  quranAudioPlaying = !quranAudioPlaying;
-  const btnIcon = document.getElementById("icon-quran-audio");
-  const playLbl = document.getElementById("lbl-quran-play");
-  const reciterSelect = document.getElementById("quran-reciter-select");
-  const reciterName = reciterSelect.options[reciterSelect.selectedIndex].text;
-  
-  if (quranAudioPlaying) {
-    btnIcon.className = "ti ti-player-pause";
-    playLbl.textContent = "Pause";
-    showInshaNotification("Recitation Started", `Playing audio recitation by ${reciterName}...`, "gold");
-    startWaveformAnimation();
-  } else {
-    btnIcon.className = "ti ti-player-play";
-    playLbl.textContent = "Listen";
-    showInshaNotification("Recitation Paused", "Audio stream paused.", "info");
-    stopWaveformAnimation();
-  }
-}
-
 function startWaveformAnimation() {
   const canvas = document.getElementById("quran-audio-wave");
   if (!canvas) return;
@@ -4409,63 +3791,6 @@ function stopWaveformAnimation() {
 }
 
 // Qibla Drag Rotator
-function initQiblaDragRotation() {
-  const knob = document.getElementById("qibla-drag-knob");
-  const wheel = document.getElementById("qibla-compass-wheel");
-  const needle = document.getElementById("qibla-needle");
-  
-  if (!knob || !wheel) return;
-  
-  let center = { x: 0, y: 0 };
-  
-  knob.addEventListener("mousedown", (e) => {
-    e.preventDefault();
-    isDraggingQibla = true;
-    
-    const rect = wheel.getBoundingClientRect();
-    center = {
-      x: rect.left + rect.width / 2,
-      y: rect.top + rect.height / 2
-    };
-    
-    document.body.style.cursor = "grabbing";
-  });
-  
-  document.addEventListener("mousemove", (e) => {
-    if (!isDraggingQibla) return;
-    
-    const angleRad = Math.atan2(e.clientY - center.y, e.clientX - center.x);
-    let angleDeg = Math.floor(angleRad * (180 / Math.PI)) + 90;
-    if (angleDeg < 0) angleDeg += 360;
-    
-    qiblaRotationAngle = angleDeg;
-    
-    wheel.style.transform = `rotate(${angleDeg}deg)`;
-    needle.style.transform = `rotate(${136 - angleDeg}deg)`;
-    
-    document.getElementById("lbl-qibla-angle").textContent = `Aligned Rotation Angle: ${angleDeg}°`;
-    
-    const targetAngle = 136;
-    if (Math.abs(angleDeg - targetAngle) < 3 || Math.abs(angleDeg - targetAngle) > 357) {
-      wheel.classList.add("active-lock");
-      document.getElementById("lbl-qibla-angle").innerHTML = `Kaaba Vector Lock achieved: <span style="color:var(--color-emerald-active); font-weight:700;">136° East</span> 🕋`;
-    } else {
-      wheel.classList.remove("active-lock");
-    }
-  });
-  
-  document.addEventListener("mouseup", () => {
-    if (isDraggingQibla) {
-      isDraggingQibla = false;
-      document.body.style.cursor = "default";
-      
-      if (wheel.classList.contains("active-lock")) {
-        showInshaNotification("Kaaba Locked", "Compass alignment locked directly towards Mecca. Prayers accepted.", "gold");
-      }
-    }
-  });
-}
-
 /* ==================== BRAND SYSTEM & DESIGN SYSTEM HANDLERS ==================== */
 
 // Motion Demo — replay animation on Replay button click
@@ -4681,29 +4006,13 @@ function initKeyboardNavigation() {
 
 
 // ===========================
-// SETTINGS TABS � New Handlers
+// SETTINGS TABS – New Handlers
 // ===========================
-function applyFontScale(val) { const l=document.getElementById('a11y-font-label'); if(l) l.textContent=val+'%'; showInsha(`?? Font: ${val}%`,'success'); }
-function toggleHighContrast(on) {
-  if(on) document.documentElement.setAttribute('data-contrast','high'); else document.documentElement.removeAttribute('data-contrast');
-  showInsha(on?'?? High Contrast ON':'?? High Contrast OFF', on?'success':'warning');
-}
-function applyColorFilter(val) {
-  document.body.style.filter = val==='achromatopsia'?'grayscale(100%)':'none';
-  showInsha(val!=='none'?`??? Filter: ${val}`:'??? Filter removed','success');
-}
-function toggleMagnifier(on) { showInsha(on?'?? Magnifier ON (Super+=)':'?? Magnifier OFF', on?'success':'warning'); }
-function testScreenReader() {
-  if('speechSynthesis' in window){ const u=new SpeechSynthesisUtterance('Halal OS Screen Reader active'); u.rate=0.9; window.speechSynthesis.speak(u); }
-  showInsha('?? Screen Reader test�','success');
-}
-function toggleScreenReader(on) { showInsha(on?'?? Screen Reader ON':'?? Screen Reader OFF', on?'success':'warning'); }
-function toggleDND(on) { showInsha(on?'?? DND � Prayer alerts active':'?? Notifications on', on?'warning':'success'); }
-function showLicense() { showInsha('?? MIT � Free open source software','success'); }
-function showPrivacyPolicy() { showInsha('?? No data. No telemetry. No tracking. Ever.','success'); }
-function showCredits() { showInsha('?? Linux, GTK4, Rust, Go, Ollama, AntiGravity AI','success'); }
+function showLicense() { showInsha('MIT – Free open source software','success'); }
+function showPrivacyPolicy() { showInsha('Nothing is sent without your choice. See SECURITY.md.','success'); }
+function showCredits() { showInsha('Linux, Debian, KDE Plasma, Chromium, Rust, Go, Python','success'); }
 // ================================================================
-// HALAL OS � COMPREHENSIVE KEYBOARD NAVIGATION, ARIA & A11Y ENGINE
+// HALAL OS – COMPREHENSIVE KEYBOARD NAVIGATION, ARIA & A11Y ENGINE
 // Phase: Accessibility 25?100%, Keyboard Nav 30?100%, Mobile 40?100%
 // ================================================================
 
@@ -4895,7 +4204,7 @@ function trapFocus(element) {
 }
 
 /* ---------------------------------------------------------------
-   ARIA LIVE REGION � Announce dynamic changes to screen readers
+   ARIA LIVE REGION – Announce dynamic changes to screen readers
    --------------------------------------------------------------- */
 function initAriaLiveRegion() {
   if (document.getElementById('aria-live-region')) return;
@@ -4916,7 +4225,7 @@ function announceToScreenReader(message, priority = 'polite') {
 }
 
 /* ---------------------------------------------------------------
-   ARIA ATTRIBUTES � Dynamically update interactive elements
+   ARIA ATTRIBUTES – Dynamically update interactive elements
    --------------------------------------------------------------- */
 function initDynamicARIA() {
   // Add ARIA labels to all dock items that don't have them
@@ -5105,7 +4414,7 @@ function initTouchEnhancements() {
 
 
 // ================================================================
-// HALAL CLOUD � Window Handler Functions
+// HALAL CLOUD – Window Handler Functions
 // ================================================================
 
 function selectCloudTab(tab) {
@@ -5133,7 +4442,7 @@ function initSyncAnimation() {
     if (pct >= 100) {
       clearInterval(interval);
       if (pctEl) pctEl.textContent = 'Complete';
-      showInsha('?? Family_Eid_2026.mp4 � Upload complete!', 'success');
+      showInsha('Family_Eid_2026.mp4 – Upload complete!', 'success');
     }
   }, 1800);
 }
@@ -5164,16 +4473,16 @@ async function uploadToCloud() {
 
 function createCloudFolder() {
   const name = prompt('New folder name:') || 'New Folder';
-  showInsha(`?? Folder "${name}" created in Halal Cloud`, 'success');
+  showInsha(`Folder "${name}" created in Halal Cloud`, 'success');
 }
 
 function cloudNavHome() {
   document.getElementById('cloud-path').textContent = 'My Drive';
-  showInsha('?? Navigated to root', 'success');
+  showInsha('Navigated to root', 'success');
 }
 
 function openCloudFile(name, type) {
-  showInsha(`?? Opening ${name} (${type}) from Halal Cloud�`, 'success');
+  showInsha(`Opening ${name} (${type}) from Halal Cloud–`, 'success');
 }
 
 function selectContact(el, name) {
@@ -5220,31 +4529,31 @@ async function sendCloudMessage() {
 
 function startBackup() {
   const btn = event.target.closest('button');
-  if (btn) { btn.innerHTML = '<i class="ti ti-loader"></i> Backing up�'; btn.disabled = true; }
+  if (btn) { btn.innerHTML = '<i class="ti ti-loader"></i> Backing up–'; btn.disabled = true; }
   setTimeout(() => {
     if (btn) { btn.innerHTML = '<i class="ti ti-refresh"></i> Backup Now'; btn.disabled = false; }
-    showInsha('?? Backup complete � 4.2 GB encrypted to Halal Cloud', 'success');
+    showInsha('Backup complete – 4.2 GB encrypted to Halal Cloud', 'success');
   }, 3000);
 }
 
 function restoreBackup(date) {
-  showInsha(`?? Restore from ${date} � feature available in full release`, 'warning');
+  showInsha(`Restore from ${date} – feature available in full release`, 'warning');
 }
 
 function revokeApp(app) {
-  showInsha(`?? ${app} � access revoked from Halal ID`, 'warning');
+  showInsha(`${app} – access revoked from Halal ID`, 'warning');
 }
 
 function exportEncryptionKey() {
-  showInsha('?? Encryption key export � requires 2FA verification in full release', 'warning');
+  showInsha('Encryption key export – requires 2FA verification in full release', 'warning');
 }
 
 function viewAuditLog() {
-  showInsha('?? Audit Log: 24 events this week � No unauthorized access detected', 'success');
+  showInsha('Audit Log: 24 events this week – No unauthorized access detected', 'success');
 }
 
 function upgradeCloudStorage() {
-  showInsha('?? Upgrade to Halal Cloud Pro � 2TB for $4.99/mo. Coming soon!', 'success');
+  showInsha('Upgrade to Halal Cloud Pro – 2TB for $4.99/mo. Coming soon!', 'success');
 }
 
 
@@ -5331,6 +4640,7 @@ function playWindowCloseSound() {
 }
 
 function playNotificationChime() {
+  if (typeof access !== "undefined" && !access.sound) return;
   try {
     const ctx = getAudioContext();
     const now = ctx.currentTime;
@@ -5984,7 +5294,11 @@ function changeQuranReciter(reciterId) {
 }
 
 function setQuranVolume(vol) {
-  quranPlayerState.volume = parseFloat(vol) || 0.8;
+  quranPlayerState.volume = Math.max(0, Math.min(1, Number(vol)));
+  for (const [id, scale] of [['quran-audio-volume', 1], ['qs-volume-slider', 100]]) {
+    const slider = document.getElementById(id);
+    if (slider) slider.value = quranPlayerState.volume * scale;
+  }
   if (quranPlayerState.audio) {
     quranPlayerState.audio.volume = quranPlayerState.volume;
   }
@@ -6467,24 +5781,24 @@ function initQiblaDragRotation() {
    3. BAYT AL-MAL: ZAKAT NISAB ENGINE & OBLIGATION LEDGER
    ================================================================ */
 const ZAKAT_RATES = {
-  USD: { symbol: "$", rateVsUsd: 1.0 },
-  EUR: { symbol: "€", rateVsUsd: 0.92 },
-  GBP: { symbol: "£", rateVsUsd: 0.79 },
-  SAR: { symbol: "﷼", rateVsUsd: 3.75 },
-  AED: { symbol: "د.إ", rateVsUsd: 3.67 },
-  EGP: { symbol: "ج.م", rateVsUsd: 48.50 },
-  TRY: { symbol: "₺", rateVsUsd: 34.10 },
-  PKR: { symbol: "₨", rateVsUsd: 278.50 },
-  MYR: { symbol: "RM", rateVsUsd: 4.42 }
+  USD: { symbol: "$" },
+  EUR: { symbol: "€" },
+  GBP: { symbol: "£" },
+  SAR: { symbol: "﷼" },
+  AED: { symbol: "د.إ" },
+  EGP: { symbol: "ج.م" },
+  TRY: { symbol: "₺" },
+  PKR: { symbol: "₨" },
+  MYR: { symbol: "RM" }
 };
 
 let zakatState = {
   currency: "USD",
   metalStandard: "gold", // 'gold' (85g) or 'silver' (595g)
-  goldPricePerGram: 63.76,
-  silverPricePerGram: 1.05,
+  goldPricePerGram: 0, // typed in by the person: there is no price feed
+  silverPricePerGram: 0,
   netZakatable: 0,
-  nisabLimit: 5419.60,
+  nisabLimit: 0,
   isNisabMet: false,
   zakatDue: 0,
   assetBreakdown: {}
@@ -6529,8 +5843,8 @@ function calculateZakat() {
   const standard = document.getElementById('zakat-metal-standard')?.value || zakatState.metalStandard;
   zakatState.metalStandard = standard;
 
-  const goldPrice = parseFloat(document.getElementById('zakat-gold-price')?.value) || 63.76;
-  const silverPrice = parseFloat(document.getElementById('zakat-silver-price')?.value) || 1.05;
+  const goldPrice = parseFloat(document.getElementById('zakat-gold-price')?.value) || 0;
+  const silverPrice = parseFloat(document.getElementById('zakat-silver-price')?.value) || 0;
   zakatState.goldPricePerGram = goldPrice;
   zakatState.silverPricePerGram = silverPrice;
 
@@ -6539,7 +5853,7 @@ function calculateZakat() {
   zakatState.nisabLimit = nisab;
 
   const nisabDisplay = document.getElementById('zakat-nisab-display');
-  if (nisabDisplay) nisabDisplay.textContent = `${sym}${nisab.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  if (nisabDisplay) nisabDisplay.textContent = nisab <= 0 ? '—' : `${sym}${nisab.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   // Read Asset Form inputs
   const savings = parseFloat(document.getElementById('zakat-savings')?.value) || 0;
@@ -6556,7 +5870,8 @@ function calculateZakat() {
   const netZakatable = Math.max(0, grossAssets - debts);
 
   zakatState.netZakatable = netZakatable;
-  zakatState.isNisabMet = netZakatable >= nisab;
+  const priceMissing = nisab <= 0 || (goldGrams > 0 && !goldPrice) || (silverGrams > 0 && !silverPrice);
+  zakatState.isNisabMet = !priceMissing && netZakatable >= nisab;
   zakatState.zakatDue = zakatState.isNisabMet ? (netZakatable * 0.025) : 0;
 
   zakatState.assetBreakdown = {
@@ -6576,7 +5891,10 @@ function calculateZakat() {
   if (netWorthEl) netWorthEl.textContent = `${sym}${netZakatable.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   if (badgeEl) {
-    if (zakatState.isNisabMet) {
+    if (priceMissing) {
+      badgeEl.className = 'tag tag-gold';
+      badgeEl.textContent = 'Enter today\'s price (أدخل سعر اليوم)';
+    } else if (zakatState.isNisabMet) {
       badgeEl.className = 'tag tag-green';
       badgeEl.textContent = 'Met (وجبت)';
     } else {
@@ -6768,6 +6086,14 @@ function renderZakatLedger() {
 }
 
 /* --- Official Zakat Certificate Generator --- */
+/** The same figures always give the same number, so a changed paper shows. */
+function certificateNumber(state, ledger) {
+  const text = JSON.stringify([state.currency, state.netZakatable, state.nisabLimit, state.zakatDue, ledger]);
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  return `HOS-ZKT-${hash.toString(16).padStart(8, '0').toUpperCase()}`;
+}
+
 function openZakatCertificate() {
   const modal = document.getElementById('modal-zakat-certificate');
   if (!modal) return;
@@ -6779,7 +6105,7 @@ function openZakatCertificate() {
 
   // Generate Reference ID
   const refEl = document.getElementById('cert-ref-number');
-  if (refEl) refEl.textContent = `HOS-ZKT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+  if (refEl) refEl.textContent = certificateNumber(zakatState, ledger);
 
   // Gregorian Date
   const gregEl = document.getElementById('cert-date-gregorian');
@@ -6787,7 +6113,7 @@ function openZakatCertificate() {
 
   // Hijri Date
   const hijriEl = document.getElementById('cert-date-hijri');
-  if (hijriEl) hijriEl.textContent = "1448-03-22 AH";
+  if (hijriEl) hijriEl.textContent = formatHijriDate(new Date());
 
   // Financial Table
   const assetsEl = document.getElementById('cert-total-assets');
@@ -6810,7 +6136,7 @@ function openZakatCertificate() {
       badgeEl.textContent = 'Partially Disbursed (أداء جزئي)';
     } else {
       badgeEl.className = 'cert-val tag tag-gold';
-      badgeEl.textContent = 'Assessment Verified (تم توثيق الوجوب)';
+      badgeEl.textContent = 'Not paid yet (لم تُدفع بعد)';
     }
   }
 
@@ -7263,7 +6589,6 @@ const FALLBACK_FOSS_CATALOG = [
 let storeCatalogCache = FALLBACK_FOSS_CATALOG.slice();
 let storeActiveCategory = 'all';
 let storeSearchQuery = '';
-let uiFontScaleStep = 1.0;
 
 function switchStoreTab(tab) {
   const catBtn = document.getElementById('store-tab-catalog');
@@ -7410,19 +6735,6 @@ async function submitDeveloperApp(event) {
   }
 }
 
-function toggleHighContrastMode(btn) {
-  const on = document.body.classList.toggle('high-contrast');
-  if (btn) {
-    btn.classList.toggle('active', on);
-    btn.setAttribute('aria-pressed', String(on));
-  }
-}
-
-function cycleUiFontScale() {
-  uiFontScaleStep = uiFontScaleStep >= 1.2 ? 1.0 : Math.round((uiFontScaleStep + 0.1) * 10) / 10;
-  document.documentElement.style.setProperty('--ui-font-scale', String(uiFontScaleStep));
-}
-
 function toggleDesktopTheme() {
   const root = document.documentElement;
   const current = root.dataset.theme === 'light' ? 'light' : 'dark';
@@ -7462,8 +6774,6 @@ window.filterStoreApps = filterStoreApps;
 window.installStoreApp = installStoreApp;
 window.removeStoreApp = removeStoreApp;
 window.submitDeveloperApp = submitDeveloperApp;
-window.toggleHighContrastMode = toggleHighContrastMode;
-window.cycleUiFontScale = cycleUiFontScale;
 window.toggleDesktopTheme = toggleDesktopTheme;
 window.snapFocusedWindow = snapFocusedWindow;
 

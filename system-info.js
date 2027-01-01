@@ -88,13 +88,34 @@ function blocked() {
   }
 }
 
+/** What protects this machine now. null: cannot be told from here. */
+async function protections() {
+  const active = async (unit) => { const out = await run('systemctl', ['show', '--value', '--property=ActiveState', unit]); return out === null ? null : out.trim() === 'active'; };
+  const [firewall, filter] = await Promise.all([active('halal-firewall'), active('halal-browser-proxy')]);
+  const linux = process.platform === 'linux';
+  const secureBoot = () => {
+    try {
+      const dir = '/sys/firmware/efi/efivars';
+      const name = fs.readdirSync(dir).find((f) => f.startsWith('SecureBoot-'));
+      return name ? fs.readFileSync(`${dir}/${name}`)[4] === 1 : false;
+    } catch { return linux && !fs.existsSync('/sys/firmware/efi') ? false : null; }
+  };
+  return {
+    firewall, filter,
+    kernel_module: linux ? fs.existsSync('/sys/module/lsm_halal') : null,
+    apparmor: linux ? (read('/sys/module/apparmor/parameters/enabled') || 'N').trim() === 'Y' : null,
+    secure_boot: secureBoot(),
+  };
+}
+
 async function systemInfo() {
   const release = read('/etc/os-release') || '';
-  const [wifi, btAll, btOn, vpn] = await Promise.all([
+  const [wifi, btAll, btOn, vpn, protection] = await Promise.all([
     run('nmcli', ['-t', '-f', 'IN-USE,SSID,SIGNAL,SECURITY', 'device', 'wifi', 'list', '--rescan', 'no']),
     run('bluetoothctl', ['devices']),
     run('bluetoothctl', ['devices', 'Connected']),
     run('nmcli', ['-t', '-f', 'NAME,TYPE', 'connection', 'show', '--active']),
+    protections(),
   ]);
   return {
     base: (release.match(/^PRETTY_NAME="?([^"\n]+)/m) || [])[1] || os.type(),
@@ -111,6 +132,7 @@ async function systemInfo() {
     vpn: vpn === null ? null : vpn.split('\n').filter(Boolean).map(nmcliFields).filter(([, type]) => type === 'vpn' || type === 'wireguard').map(([name]) => name),
     native_settings: fs.existsSync('/usr/local/bin/halal-settings'),
     blocked: blocked(),
+    protections: protection,
   };
 }
 

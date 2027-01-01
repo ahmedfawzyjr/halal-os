@@ -5,4 +5,4 @@ for _ in $(seq 1 60); do
     curl -fsS -o /dev/null "$URL" && break
     sleep 0.5
 done
-exec chromium --app="$URL" --start-maximized --no-first-run
+exec chromium --app="$URL" --start-maximized --no-first-run --enable-speech-dispatcher

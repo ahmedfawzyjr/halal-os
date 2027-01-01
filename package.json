@@ -21,6 +21,7 @@
     "test:go": "cd cloud && go test -v ./... && cd ../app-store && go test -v ./... && cd ../microservices && go test -v ./...",
     "test:rust": "cd browser && cargo test && cd ../display-manager && cargo test && cd ../security && cargo test && cd ../filesystems && cargo test && cd ../package-manager && cargo test && cd ../runtime && cargo test && cd ../desktop/hdk && cargo test",
     "test:widgets": "node tests/desktop_widgets.test.js && node tests/system_panels.test.js",
+    "test:browser": "node tests/browser_access.test.js",
     "test:editions": "node tests/editions_and_mobile.test.js",
     "test:overlays": "node tests/os_overlays_and_sdk.test.js",
     "test:e2e": "node tests/e2e_live.test.js",

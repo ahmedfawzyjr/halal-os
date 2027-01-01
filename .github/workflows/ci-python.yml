@@ -31,7 +31,7 @@ jobs:
           python-version: '3.12'
       - name: Syntax check
         run: |
-          python -m py_compile islamic/prayer_calc.py islamic/quran_hadith.py islamic/services.py ai/local_engine.py ai/voice_assistant.py ai/federated.py ai/image_guard.py security/yara_scanner.py editions/policy_engine.py sdk/halal_sdk.py
+          python -m compileall -q islamic ai security editions sdk tools app-store/registry infrastructure/iso_root/usr/local/bin/halal-browser-setup
       - name: Run Islamic Services unit tests
         run: python -m unittest discover -s islamic -v
       - name: Run Amina AI unit tests

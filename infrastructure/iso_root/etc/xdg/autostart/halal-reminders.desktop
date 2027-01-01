@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Halal OS prayer reminders
+Exec=python3 /usr/share/halalos/islamic/reminders.py --watch http://127.0.0.1:8088
+NoDisplay=true

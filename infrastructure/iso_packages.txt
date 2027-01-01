@@ -83,6 +83,12 @@ orca
 speech-dispatcher
 speech-dispatcher-espeak-ng
 espeak-ng
+alsa-utils
+libnotify-bin
+brightnessctl
+
+# School and company sign-in (editions/ldap_auth.py)
+ldap-utils
 
 # Apps and updates
 flatpak

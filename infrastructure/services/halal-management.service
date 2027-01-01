@@ -1,0 +1,20 @@
+[Unit]
+Description=Halal OS management server for schools and companies
+After=network.target
+
+# Not enabled by default. First: runuser -u halal -- python3 management_server.py --init-admin NAME
+[Service]
+User=halal
+Group=halal
+ExecStart=/usr/bin/python3 /usr/share/halalos/editions/management_server.py --host 127.0.0.1 --port 8095
+Restart=on-failure
+RestartSec=5s
+StateDirectory=halal-os/management
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

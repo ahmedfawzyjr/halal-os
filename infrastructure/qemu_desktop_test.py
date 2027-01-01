@@ -112,7 +112,7 @@ class Machine:
         argv = ["-c", command]
         path = "/bin/bash"
         if user:
-            path, argv = "/usr/sbin/runuser", ["-u", user, "--", "env", "DISPLAY=:0", f"XAUTHORITY=/home/{user}/.Xauthority",
+            path, argv = "/usr/sbin/runuser", ["-u", user, "--", "env", "DISPLAY=:0", "XDG_RUNTIME_DIR=/run/user/1000", f"XAUTHORITY=/home/{user}/.Xauthority",
                                                f"HOME=/home/{user}", "/bin/bash", "-c", command]
         pid = self.agent.call("guest-exec", {"path": path, "arg": argv, "capture-output": True})["pid"]
         deadline = time.time() + 60
@@ -214,6 +214,16 @@ def test_privacy_network(vm):
         nmcli connection delete halalvpn; rm /tmp/halalvpn.conf""")
     vm.wait("Chromium installed the signed Safa extension", lambda: vm.sh(
         "ID=$(grep -o '[a-p]\\{32\\}' /etc/halal-os/browser.env); [ -n \"$ID\" ] && ls -d /home/live/.config/chromium/Default/Extensions/$ID/*")[0] == 0, 90)
+
+
+def test_assistant(vm):
+    """Notifications and actions have to reach the desktop of the person, not only the service."""
+    vm.ok("prayer reminders wait in the session", "pgrep -u live -f 'reminders.py --watch'")
+    vm.ok("the volume follows a spoken command", "curl -fsS -d '{\"text\":\"set the volume to 40\",\"push_to_talk\":true}' http://127.0.0.1:8088/api/v1/voice/command | grep -q 'halal-settings:do/volume_set/40'")
+    vm.ok("the session carries the action out", "halal-settings halal-settings:do/volume_set/40 && wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q 0.40 && ! halal-settings halal-settings:do/reboot", "live")
+    vm.ok("speech becomes sound", "curl -fsS -d '{\"text\":\"السلام عليكم\"}' http://127.0.0.1:8088/api/v1/voice/synthesize | head -c 4 | grep -q RIFF")
+    vm.ok("the whole Quran is served", "curl -fsS 'http://127.0.0.1:8088/api/v1/quran/surah?id=114&lang=en' | grep -q '\"ayahs\"'")
+    vm.ok("the management server starts", "systemctl start halal-management && sleep 2 && curl -fsS http://127.0.0.1:8095/health | grep -q healthy; systemctl stop halal-management")
 
 
 def test_store(vm):
@@ -339,7 +349,7 @@ def main():
     disk = opts.out / "disk.qcow2"
     subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", str(disk), "24G"], check=True)
 
-    for name, iso, steps in (("live", opts.iso.resolve(), (test_live, test_privacy_network, test_store, test_update, install)), ("installed", None, (test_installed,))):
+    for name, iso, steps in (("live", opts.iso.resolve(), (test_live, test_privacy_network, test_assistant, test_store, test_update, install)), ("installed", None, (test_installed,))):
         print(f"▶ {opts.firmware}: {name} system", flush=True)
         vm = None
         try:

@@ -10,11 +10,12 @@ Halal OS Additional Islamic Native Services (halal-islamic):
 """
 
 import math
+import os
 import sqlite3
 from datetime import datetime, timedelta
 from typing import Dict, List, Optional
 
-from prayer_calc import EARTH_RADIUS_KM, PrayerCalculationEngine, WORLD_CITIES, resolve_city
+from prayer_calc import EARTH_RADIUS_KM, PrayerCalculationEngine, WORLD_CITIES, resolve_city, utc_offset
 
 # Complete 30-Juz mapping: (juz_id, start_surah, start_ayah, end_surah, end_ayah)
 QURAN_AJZAA: List[Dict[str, object]] = [
@@ -137,6 +138,10 @@ class QadaTracker:
             conn.execute("INSERT OR IGNORE INTO qada_counts (prayer, remaining) VALUES (?, 0)", (p,))
         conn.commit()
         conn.close()
+        try:
+            os.chmod(self.db_path, 0o600)
+        except OSError:
+            pass
 
     def _adjust(self, prayer: str, delta: int) -> Dict[str, int]:
         key = prayer.strip().capitalize()
@@ -166,7 +171,6 @@ class QadaTracker:
 def export_prayer_ics(city: str = "cairo", days: int = 7, start_date: Optional[datetime] = None) -> str:
     """Exports an RFC 5545 iCalendar (.ics) feed of astronomically computed prayer times."""
     cfg = resolve_city(city) or WORLD_CITIES["cairo"]
-    calc = PrayerCalculationEngine(cfg["lat"], cfg["lon"], cfg["tz"], method=str(cfg["method"]), quiet=True)
     start = start_date or datetime.now()
     lines = [
         "BEGIN:VCALENDAR",
@@ -176,6 +180,8 @@ def export_prayer_ics(city: str = "cairo", days: int = 7, start_date: Optional[d
     ]
     for d in range(max(1, min(31, days))):
         dt = start + timedelta(days=d)
+        offset = utc_offset(cfg.get("zone"), dt.date(), float(cfg["tz"]))
+        calc = PrayerCalculationEngine(cfg["lat"], cfg["lon"], offset, method=str(cfg["method"]), quiet=True)
         times = calc.get_prayer_times(dt)
         date_str = dt.strftime("%Y%m%d")
         for pname in ("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"):

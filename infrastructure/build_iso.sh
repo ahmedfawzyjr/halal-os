@@ -190,7 +190,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends system
 systemctl enable systemd-resolved.service
 systemctl disable tor.service
 
-systemctl enable halal-browser-setup.service halal-ai.service halal-firewall.service halal-store.service halal-cloud.service \
+systemctl enable halal-device-agent.service halal-browser-setup.service halal-ai.service halal-firewall.service halal-store.service halal-cloud.service \
     halal-microservices.service halal-shell.service halal-browser-proxy.service
 
 # Live desktop: installer icon, and no screen lock while someone tries the system

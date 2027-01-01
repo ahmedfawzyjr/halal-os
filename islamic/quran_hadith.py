@@ -9,10 +9,12 @@ Provides:
   - Arabic diacritic-insensitive normalization and offline search
 """
 
+import json
+import os
 import re
 from typing import Dict, List
 
-_ARABIC_DIACRITICS = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]")
+_ARABIC_DIACRITICS = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF]")
 
 
 def normalize_arabic(text: str) -> str:
@@ -158,51 +160,21 @@ QURAN_SURAHS: List[Dict[str, object]] = [
     for sid, ar, en, meaning, verses, rev in _RAW_SURAHS
 ]
 
-SURAH_VERSES: Dict[int, List[Dict[str, object]]] = {
-    1: [
-        {"ayah": 1, "ar": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", "en": "In the name of Allah, the Entirely Merciful, the Especially Merciful."},
-        {"ayah": 2, "ar": "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", "en": "All praise is due to Allah, Lord of the worlds."},
-        {"ayah": 3, "ar": "الرَّحْمَٰنِ الرَّحِيمِ", "en": "The Entirely Merciful, the Especially Merciful."},
-        {"ayah": 4, "ar": "مَالِكِ يَوْمِ الدِّينِ", "en": "Sovereign of the Day of Recompense."},
-        {"ayah": 5, "ar": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", "en": "It is You we worship and You we ask for help."},
-        {"ayah": 6, "ar": "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ", "en": "Guide us to the straight path."},
-        {"ayah": 7, "ar": "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ", "en": "The path of those upon whom You have bestowed favor, not of those who have evoked anger or of those who are astray."},
-    ],
-    2: [
-        {"ayah": 255, "ar": "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ", "en": "Allah - there is no deity except Him, the Ever-Living, the Sustainer of all existence. Neither drowsiness overtakes Him nor sleep. (Ayat al-Kursi)"},
-    ],
-    103: [
-        {"ayah": 1, "ar": "وَالْعَصْرِ", "en": "By time,"},
-        {"ayah": 2, "ar": "إِنَّ الْإِنسَانَ لَفِي خُسْرٍ", "en": "Indeed, mankind is in loss,"},
-        {"ayah": 3, "ar": "إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ", "en": "Except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience."},
-    ],
-    108: [
-        {"ayah": 1, "ar": "إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ", "en": "Indeed, We have granted you Al-Kawthar."},
-        {"ayah": 2, "ar": "فَصَلِّ لِرَبِّكَ وَانْحَرْ", "en": "So pray to your Lord and sacrifice."},
-        {"ayah": 3, "ar": "إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ", "en": "Indeed, your enemy is the one cut off."},
-    ],
-    112: [
-        {"ayah": 1, "ar": "قُلْ هُوَ اللَّهُ أَحَدٌ", "en": "Say, He is Allah, the One."},
-        {"ayah": 2, "ar": "اللَّهُ الصَّمَدُ", "en": "Allah, the Eternal Refuge."},
-        {"ayah": 3, "ar": "لَمْ يَلِدْ وَلَمْ يُولَدْ", "en": "He neither begets nor is born,"},
-        {"ayah": 4, "ar": "وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ", "en": "Nor is there to Him any equivalent."},
-    ],
-    113: [
-        {"ayah": 1, "ar": "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ", "en": "Say, I seek refuge in the Lord of daybreak"},
-        {"ayah": 2, "ar": "مِن شَرِّ مَا خَلَقَ", "en": "From the evil of that which He created"},
-        {"ayah": 3, "ar": "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ", "en": "And from the evil of darkness when it settles"},
-        {"ayah": 4, "ar": "وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ", "en": "And from the evil of the blowers in knots"},
-        {"ayah": 5, "ar": "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ", "en": "And from the evil of an envier when he envies."},
-    ],
-    114: [
-        {"ayah": 1, "ar": "قُلْ أَعُوذُ بِرَبِّ النَّاسِ", "en": "Say, I seek refuge in the Lord of mankind,"},
-        {"ayah": 2, "ar": "مَلِكِ النَّاسِ", "en": "The Sovereign of mankind,"},
-        {"ayah": 3, "ar": "إِلَٰهِ النَّاسِ", "en": "The God of mankind,"},
-        {"ayah": 4, "ar": "مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ", "en": "From the evil of the retreating whisperer"},
-        {"ayah": 5, "ar": "الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ", "en": "Who whispers into the breasts of mankind"},
-        {"ayah": 6, "ar": "مِنَ الْجِنَّةِ وَالنَّاسِ", "en": "From among the jinn and mankind."},
-    ],
-}
+# Verses offered with the surah metadata. The text itself comes from the verified data files.
+_SAMPLE_AYAHS = {1: [1, 2, 3, 4, 5, 6, 7], 2: [255], 103: [1, 2, 3], 108: [1, 2, 3], 112: [1, 2, 3, 4], 113: [1, 2, 3, 4, 5], 114: [1, 2, 3, 4, 5, 6]}
+
+
+def _sample_verses() -> Dict[int, List[Dict[str, object]]]:
+    folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "quran")
+    books = {}
+    for lang in ("ar", "en"):
+        with open(os.path.join(folder, f"{lang}.json"), encoding="utf-8") as f:
+            books[lang] = json.load(f)["surahs"]
+    return {s: [{"ayah": a, "ar": books["ar"][s - 1][a - 1], "en": books["en"][s - 1][a - 1]} for a in ayahs]
+            for s, ayahs in _SAMPLE_AYAHS.items()}
+
+
+SURAH_VERSES: Dict[int, List[Dict[str, object]]] = _sample_verses()
 
 HADITH_CORPUS: List[Dict[str, object]] = [
     {"id": 1, "title": "النية والإخلاص", "ar": "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى", "en": "Actions are judged only by intentions, and every person shall have only what they intended.", "book": "Sahih al-Bukhari", "book_ar": "صحيح البخاري", "ref": "1", "grade": "Sahih", "narrator": "Umar ibn al-Khattab", "tags": ["intention", "sincerity", "نية", "إخلاص", "أعمال"]},

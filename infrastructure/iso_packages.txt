@@ -126,6 +126,10 @@ os-prober
 grub2-common
 grub-pc-bin
 grub-efi-amd64-bin
+# Starting with Secure Boot on, in the live system and after installing
+shim-signed
+grub-efi-amd64-signed
+mokutil
 
 # On-screen keyboard, and sharing or seeing a screen by invitation (off until someone starts it)
 onboard

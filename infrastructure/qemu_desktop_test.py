@@ -25,8 +25,8 @@ USER, PASSWORD = "tester", "bismillah2026"
 SERVICES = ["halal-ai", "halal-firewall", "halal-store", "halal-cloud", "halal-microservices",
             "halal-shell", "halal-browser-proxy", "lightdm"]
 SHELL_TITLE = "Halal OS - Privacy First"
-OVMF = [("/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_VARS_4M.fd"),
-        ("/usr/share/OVMF/OVMF_CODE.fd", "/usr/share/OVMF/OVMF_VARS.fd")]
+# Firmware that refuses programs without a known signature, with Microsoft's keys as on a bought computer
+OVMF = ("/usr/share/OVMF/OVMF_CODE_4M.secboot.fd", "/usr/share/OVMF/OVMF_VARS_4M.ms.fd")
 
 
 class Failed(Exception):
@@ -80,10 +80,12 @@ class Machine:
         if os.access("/dev/kvm", os.R_OK | os.W_OK):
             args += ["-enable-kvm", "-cpu", "host"]
         if opts.firmware == "uefi":
-            code, variables = next(p for p in OVMF if os.path.exists(p[0]))
-            shutil.copy(variables, run / "vars.fd")
-            args += ["-machine", "q35", "-drive", f"if=pflash,format=raw,readonly=on,file={code}",
-                     "-drive", f"if=pflash,format=raw,file={run}/vars.fd"]
+            code, variables = OVMF
+            saved = opts.out / "uefi-vars.fd"
+            if iso:
+                shutil.copy(variables, saved)  # the installed system keeps the boot entry it wrote
+            args += ["-machine", "q35,smm=on", "-global", "driver=cfi.pflash01,property=secure,value=on",
+                     "-drive", f"if=pflash,format=raw,readonly=on,file={code}", "-drive", f"if=pflash,format=raw,file={saved}"]
         if iso:
             args += ["-cdrom", str(iso), "-boot", "d"]
         self.proc = subprocess.Popen(args)
@@ -164,10 +166,15 @@ class Machine:
             self.wait(f"{name} active", lambda: self.sh(f"systemctl is-active {name}")[1] == "active", 90)
         for port, path in ((3000, "/"), (8080, "/health"), (8082, "/health"), (8084, "/health"), (8088, "/health")):
             self.wait(f"port {port} answers", lambda: self.sh(f"curl -fsS -o /dev/null http://127.0.0.1:{port}{path}")[0] == 0, 60)
-        self.ok("the halal kernel module blocks an address",
-                "S=/sys/kernel/security/halal_lsm; ip addr add 10.99.99.1/32 dev lo; "
-                "B=$(grep -oP 'blocked_v4=\\K.*' $S/stats); echo 10.99.99.1 > $S/blocked_ips; "
-                "! curl -m 2 -s http://10.99.99.1:3000/ >/dev/null; [ $(grep -oP 'blocked_v4=\\K.*' $S/stats) -gt $B ]")
+        if self.opts.firmware == "uefi":
+            self.ok("started with Secure Boot", "mokutil --sb-state | grep -q 'SecureBoot enabled'")
+            # Secure Boot takes only modules signed with a key the computer knows; the firewall works without ours
+            self.ok("an unsigned kernel module is refused", "! grep -q '^lsm_halal' /proc/modules")
+        else:
+            self.ok("the halal kernel module blocks an address",
+                    "S=/sys/kernel/security/halal_lsm; ip addr add 10.99.99.1/32 dev lo; "
+                    "B=$(grep -oP 'blocked_v4=\\K.*' $S/stats); echo 10.99.99.1 > $S/blocked_ips; "
+                    "! curl -m 2 -s http://10.99.99.1:3000/ >/dev/null; [ $(grep -oP 'blocked_v4=\\K.*' $S/stats) -gt $B ]")
         self.ok("the firewall rules are loaded", "nft list table inet halal_filter | grep -q 'hook output'")
         self.ok("filtering proxy forwards requests", "curl -fsS -o /dev/null --noproxy '' -x http://127.0.0.1:8888 http://127.0.0.1:3000/")
 

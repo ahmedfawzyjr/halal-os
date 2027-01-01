@@ -47,7 +47,7 @@ suite('1. ISO Build Script (infrastructure/build_iso.sh)', () => {
     assert(content.includes('DEBIAN_RELEASE="bookworm"'), 'Targets Debian 12 Bookworm release');
     assert(content.includes('debootstrap'), 'Includes debootstrap stage');
     assert(content.includes('mksquashfs'), 'Generates compressed SquashFS live filesystem');
-    assert(content.includes('grub-mkrescue'), 'Produces hybrid bootable GRUB ISO');
+    assert(content.includes('./make_iso.sh'), 'Produces the hybrid ISO with the signed boot files');
     assert(content.includes('security=apparmor') && !content.includes('security=halal'), 'Keeps AppArmor on (security=halal names no LSM and would disable it)');
     assert(content.includes('Bismillah - Sovereign Mode'), 'Features Islamic sovereign GRUB boot menu entry');
     assert(content.includes('toram'), 'Supports transient 100% RAM live-boot mode');

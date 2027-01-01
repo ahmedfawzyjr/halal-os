@@ -20,7 +20,7 @@ echo "================================================================="
 
 # 1. Environment Verification
 echo "[1/8] Verifying build dependencies..."
-for cmd in debootstrap xorriso mksquashfs grub-mkrescue gcc make cargo go python3; do
+for cmd in debootstrap xorriso mksquashfs grub-mkimage mmd mkfs.vfat gcc make cargo go python3; do
     if ! command -v $cmd &> /dev/null; then
         echo "Error: Required build tool '$cmd' is not installed." >&2
         exit 1
@@ -259,8 +259,11 @@ menuentry "☪ Launch Halal OS v2.0 (Ramdisk - 100% In-Memory Transient)" {
 }
 EOF
 
-# Create bootable hybrid ISO
-grub-mkrescue -o "$OUTDIR/$ISO_NAME" "$WORKDIR/iso"
+# Create the bootable hybrid ISO with Debian's signed shim and GRUB from the image itself
+SIGNED="$WORKDIR/signed"
+mkdir -p "$SIGNED"
+cp "$WORKDIR"/chroot/usr/lib/shim/*.efi.signed "$WORKDIR"/chroot/usr/lib/grub/x86_64-efi-signed/gcdx64.efi.signed "$SIGNED/"
+./make_iso.sh "$WORKDIR/iso" "$OUTDIR/$ISO_NAME" "$SIGNED"
 
 echo "================================================================="
 echo "✅ Success: Bootable Halal OS ISO generated at $OUTDIR/$ISO_NAME"

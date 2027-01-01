@@ -2,6 +2,11 @@
 ---
 modules-search: [ local ]
 
+instances:
+- id: secureboot
+  module: shellprocess
+  config: shellprocess-secureboot.conf
+
 sequence:
   - show:
     - welcome
@@ -28,6 +33,7 @@ sequence:
     - initramfs
     - grubcfg
     - bootloader
+    - shellprocess@secureboot
     - umount
   - show:
     - finished

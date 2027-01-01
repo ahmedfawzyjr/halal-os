@@ -184,7 +184,7 @@ class Machine:
 
     def diagnose(self):
         for command in ("systemctl --failed --no-legend; cat /opt/halal-os/last-result.json", "journalctl -b -p warning --no-pager | tail -n 40",
-                        "tail -n 60 /home/live/.cache/calamares/session.log /root/.cache/calamares/session.log",
+                        "sfdisk -d /dev/vda; lsblk; free -m; grep -i -A3 'sfdisk' /home/live/.cache/calamares/session.log | tail -n 30", "tail -n 60 /home/live/.cache/calamares/session.log /root/.cache/calamares/session.log",
                         "tail -n 20 /var/log/lightdm/lightdm.log; tail -n 20 /home/*/.xsession-errors"):
             try:
                 print(f"--- {command}\n{self.sh(command)[1]}", file=sys.stderr)
@@ -324,6 +324,8 @@ def test_update(vm):
 
 
 def install(vm):
+    vm.check_desktop("live")
+    vm.ok("compressed swap is on", "swapon --show=NAME --noheadings | grep -q zram")
     # The shipped installer preselects nothing; only this test picks "erase disk" in advance
     vm.ok("test preselects the empty disk", "sed -i 's/^initialPartitioningChoice: .*/initialPartitioningChoice: erase/' /etc/calamares/modules/partition.conf")
     vm.sh("nohup /usr/local/bin/halal-install >/tmp/installer.log 2>&1 &", "live")
@@ -354,7 +356,14 @@ def install(vm):
     time.sleep(20)
     vm.screenshot("installing")
 
+    started = last = time.time()
+
     def finished():
+        nonlocal last
+        if time.time() - last > 30:
+            last = time.time()
+            load = " ".join(vm.sh("free -m | tail -n 2; cat /proc/loadavg")[1].split())
+            print(f"    {last - started:.0f}s: {load}", flush=True)
         if vm.sh(f"{log} | grep -q 'Installation failed'")[0] == 0:
             raise Failed("the installer reported a failure")
         return vm.sh("findmnt -rno TARGET | grep -q /tmp/calamares-root")[0] != 0
@@ -402,7 +411,7 @@ def main():
     subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", str(disk), "24G"], check=True)
 
     failures = []
-    for name, iso, steps in (("live", opts.iso.resolve(), (test_live, test_privacy_network, test_assistant, test_desktop_parts, test_protection, test_store, test_update, install)), ("installed", None, (test_installed,))):
+    for name, iso, steps in (("live", opts.iso.resolve(), (test_live, test_privacy_network, test_assistant, test_desktop_parts, test_protection, test_store, test_update)), ("installer", opts.iso.resolve(), (install,)), ("installed", None, (test_installed,))):
         print(f"▶ {opts.firmware}: {name} system", flush=True)
         vm = None
         try:
@@ -423,8 +432,7 @@ def main():
                 print(f"❌ {opts.firmware} {name}: {text}", file=sys.stderr)
             if vm:
                 vm.diagnose()
-            else:
-                os.system(f"tail -n 40 '{opts.out}/{name}/serial.log' >&2")
+            os.system(f"echo '--- serial console'; tail -n 40 '{opts.out}/{name}/serial.log' >&2")
             return 1
         finally:
             if vm and vm.proc.poll() is None:

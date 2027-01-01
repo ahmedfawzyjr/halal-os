@@ -138,3 +138,6 @@ krdc
 
 # The Today widget is placed through this
 qdbus-qt5
+
+# Compressed swap in memory (etc/systemd/zram-generator.conf)
+systemd-zram-generator

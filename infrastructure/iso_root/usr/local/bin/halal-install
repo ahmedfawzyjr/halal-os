@@ -1,3 +1,8 @@
 #!/bin/bash
 # Starts the disk installer from the live session.
-exec sudo -E calamares -D6 "$@"
+# udisks opens every partition the moment it appears. That can make the next
+# change of the partition table fail, so it rests while the installer runs.
+sudo systemctl --runtime mask --now udisks2.service
+trap 'sudo systemctl --runtime unmask udisks2.service' EXIT
+sudo udevadm settle --timeout=10
+sudo -E calamares -D6 "$@"

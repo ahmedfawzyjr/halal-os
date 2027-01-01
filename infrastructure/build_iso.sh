@@ -190,6 +190,10 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends system
 systemctl enable systemd-resolved.service
 systemctl disable tor.service
 
+# Scan what is written to /home and to new media, stop mass encryption, and look at everything once a week
+halal-security --protection-install /home
+halal-security --schedule-install /home --cron 'Mon 13:30'
+
 systemctl enable halal-device-agent.service halal-browser-setup.service halal-ai.service halal-firewall.service halal-store.service halal-cloud.service \
     halal-microservices.service halal-shell.service halal-browser-proxy.service
 

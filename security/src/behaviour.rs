@@ -272,6 +272,16 @@ fn signal(pid: i32, expected_exe: &str, sig: i32) -> Result<(), String> {
     Ok(())
 }
 
+/// Programs keep their caches, compressed or encrypted, in hidden folders. A
+/// browser fills those with hundreds of random-looking files within seconds.
+fn is_document(root: &Path, path: &Path) -> bool {
+    path.strip_prefix(root).is_ok_and(|rest| {
+        !rest
+            .components()
+            .any(|c| c.as_os_str().as_bytes().starts_with(b"."))
+    })
+}
+
 /// Uses fanotify, which reports the writing process and needs root.
 pub struct RansomwareGuard {
     fd: OwnedFd,
@@ -396,7 +406,7 @@ impl RansomwareGuard {
             let Ok(path) = fs::read_link(format!("/proc/self/fd/{}", file.as_raw_fd())) else {
                 continue;
             };
-            if !self.roots.iter().any(|r| path.starts_with(r)) {
+            if !self.roots.iter().any(|r| is_document(r, &path)) {
                 continue;
             }
             let mut data = Vec::new();

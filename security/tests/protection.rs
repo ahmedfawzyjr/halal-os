@@ -128,6 +128,14 @@ fn mass_encryption_is_stopped_and_normal_work_is_not() {
         docs
     )));
     assert!(normal.0.wait().unwrap().success());
+    // What a browser does: many random-looking files in a hidden folder.
+    let mut browser = Running(sh(format!(
+        "mkdir {0}/.cache; for i in $(seq 60); do head -c 4000 /dev/urandom > {0}/.cache/$i; done",
+        docs
+    )));
+    assert!(browser.0.wait().unwrap().success());
+    std::thread::sleep(std::time::Duration::from_millis(500));
+    assert!(!contains(&out, "mass-encryption"));
 
     // Replaces each file with random data, with a helper process per file.
     let bad = Running(sh(format!(

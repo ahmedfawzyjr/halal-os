@@ -68,7 +68,9 @@ cups
 network-manager
 # Safa can send its traffic through Tor; off until someone asks for it
 tor
+tor-geoipdb
 iproute2
+wireguard-tools
 apparmor
 wpasupplicant
 iptables
@@ -87,11 +89,19 @@ alsa-utils
 libnotify-bin
 brightnessctl
 
+# Security keys and fingerprints at sign-in, off until someone enrols one (halaldm --fido-enroll)
+fido2-tools
+fprintd
+
 # School and company sign-in (editions/ldap_auth.py)
 ldap-utils
 
 # Apps and updates
 flatpak
+# AppImages, and the sandbox of halal-security --launch
+libfuse2
+xdg-dbus-proxy
+xauth
 unattended-upgrades
 snapper
 

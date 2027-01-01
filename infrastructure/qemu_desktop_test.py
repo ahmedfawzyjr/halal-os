@@ -226,6 +226,19 @@ def test_assistant(vm):
     vm.ok("the management server starts", "systemctl start halal-management && sleep 2 && curl -fsS http://127.0.0.1:8095/health | grep -q healthy; systemctl stop halal-management")
 
 
+def test_protection(vm):
+    """Malware, mass encryption and sandboxed apps on the real kernel."""
+    vm.ok("the scanner and the ransomware guard run", "systemctl is-active halalguard-realtime halalguard-ransomware halalguard-scan.timer")
+    # The harmless EICAR test file, split here so that no scanner takes this script for it
+    vm.sh("printf '%s%s' 'X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-' 'ANTIVIRUS-TEST-FILE!$H+H*' > /home/live/eicar.com", "live")
+    vm.wait("malware is taken away as soon as it is written", lambda: vm.sh("[ ! -e /home/live/eicar.com ] && ls /var/lib/halal-security/quarantine | grep -q .")[0] == 0, 30)
+    vm.sh("mkdir /home/live/papers; (for i in $(seq 400); do head -c 4000 /dev/urandom > /home/live/papers/$i; sleep 0.02; done) >/dev/null 2>&1 &", "live")
+    vm.wait("a program that encrypts many files is stopped", lambda: "mass-encryption" in vm.sh("journalctl -u halalguard-ransomware -o cat")[1], 30)
+    vm.sh("pkill -KILL -u live -f 'seq 400|urandom'; kill -KILL $(ps -u live -o pid=,stat= | awk '$2 ~ /^T/ {print $1}'); rm -rf /home/live/papers")
+    vm.ok("the browser was left alone", "pgrep -u live chromium >/dev/null && ! ps -u live -o stat=,comm= | grep '^T.*chrom'")
+    vm.ok("apps can be isolated here", "halal-runtime --sandbox-probe", "live")
+
+
 def test_store(vm):
     """Installs and removes a real Debian package through the store's own service."""
     def job(action):
@@ -319,6 +332,7 @@ def test_installed(vm):
     vm.ok("the disk is Btrfs with compression and subvolumes", "findmnt -no FSTYPE,OPTIONS / | grep 'btrfs.*compress=zstd' | grep -q 'subvol=/@' && findmnt -no OPTIONS /home | grep -q 'subvol=/@home'")
     vm.ok("a snapshot can be made and its change undone", "set -e; echo before > /etc/halal-test; N=$(snapper --no-dbus -c root create -p); echo after > /etc/halal-test; "
           "snapper --no-dbus -c root undochange $N..0; grep -q before /etc/halal-test; snapper --no-dbus -c root delete $N; rm /etc/halal-test")
+    vm.ok("the homes are snapshotted every day", "systemctl is-active halalfs-snapshot.timer halalfs-scrub.timer && systemctl start halalfs-snapshot && halalfs btrfs snapshots /home | grep -q .")
     vm.ok("uses the chosen firmware", "[ -d /sys/firmware/efi ]" if vm.opts.firmware == "uefi" else "[ ! -d /sys/firmware/efi ]")
     vm.ok("the new user exists and may use sudo", f"id -nG {USER} | grep -qw sudo")
     vm.ok("the live user is gone", "! id live")
@@ -349,7 +363,7 @@ def main():
     disk = opts.out / "disk.qcow2"
     subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", str(disk), "24G"], check=True)
 
-    for name, iso, steps in (("live", opts.iso.resolve(), (test_live, test_privacy_network, test_assistant, test_store, test_update, install)), ("installed", None, (test_installed,))):
+    for name, iso, steps in (("live", opts.iso.resolve(), (test_live, test_privacy_network, test_assistant, test_protection, test_store, test_update, install)), ("installed", None, (test_installed,))):
         print(f"▶ {opts.firmware}: {name} system", flush=True)
         vm = None
         try:

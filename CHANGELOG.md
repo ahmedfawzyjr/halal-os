@@ -24,6 +24,7 @@ All notable changes to the Halal OS project are documented in this file.
 - `org.halalos.safa.json`, a native messaging host that Chromium could not load.
 
 ### Fixed
+- **Installing to disk**: on UEFI the root partition ran into the space that GPT reserves, the computer could fall asleep halfway, the new user had no administrator rights and another login screen took the place of ours. CI now installs the ISO on BIOS and UEFI, starts the result and logs in.
 - **Store window**: it never read the service's catalog and always showed a built-in list with invented versions, sizes and a "verified" mark.
 - **Invented content**: simulated terminal and browser windows, fake privacy scores, battery level, gold price and settings are gone.
 - **Safa proxy**: it dropped the bodies of forms, cut idle connections after 5 seconds and damaged compressed or chunked pages.

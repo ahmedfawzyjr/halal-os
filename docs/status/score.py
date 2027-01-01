@@ -9,7 +9,7 @@ import pathlib
 PARTIAL = {
     "kernel": ["Hardware compatibility", "Driver support", "Kernel telemetry blocking"],
     "desktop": ["Quran reader widget", "Halal app indicators", "Multi-monitor", "Touchscreen"],
-    "login": ["Face login", "FIDO2", "YubiKey", "Fingerprint", "Session management", "Quick user switching", "Remote desktop"],
+    "login": ["Face login", "FIDO2", "YubiKey", "Fingerprint", "Remote desktop"],
     "security": ["VPN", "Container integration"],
     "packages": [],
     "store": ["Family sharing"],
@@ -36,8 +36,7 @@ ABSENT = {
 }
 # Written, but the check that proves it in the built system has not passed yet.
 # Take a line out once the ISO test has shown it.
-PENDING = {
-}
+PENDING = {}
 MILESTONES = {
     "halaldm is the login screen": 0, "ISO in a public release": 0,
     "Tested on real hardware": 0, "Independent security audit": 0,

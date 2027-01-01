@@ -163,7 +163,7 @@
     {
      "name": "Session management",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Lock screen with prayer times",
@@ -178,7 +178,7 @@
     {
      "name": "Quick user switching",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Remote desktop",

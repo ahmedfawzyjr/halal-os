@@ -89,10 +89,16 @@ type JWTClaims struct {
 	JTI string `json:"jti"`
 	IAT int64  `json:"iat"`
 	EXP int64  `json:"exp"`
+	// Epoch ties the token to the account's current credentials; see UserRecord.TokenEpoch.
+	Epoch string `json:"epoch,omitempty"`
 }
 
 // SignJWT creates an HS256-signed JSON Web Token.
 func SignJWT(secret []byte, username string, now time.Time) (string, JWTClaims, error) {
+	return signSession(secret, username, "", now)
+}
+
+func signSession(secret []byte, username, epoch string, now time.Time) (string, JWTClaims, error) {
 	if len(secret) < 16 {
 		return "", JWTClaims{}, errors.New("jwt secret must be at least 16 bytes")
 	}
@@ -105,6 +111,8 @@ func SignJWT(secret []byte, username string, now time.Time) (string, JWTClaims, 
 		JTI: hex.EncodeToString(jtiBytes),
 		IAT: now.Unix(),
 		EXP: now.Add(jwtTTL).Unix(),
+
+		Epoch: epoch,
 	}
 	headerJSON, err := json.Marshal(jwtHeader{Alg: "HS256", Typ: "JWT"})
 	if err != nil {

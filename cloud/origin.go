@@ -25,6 +25,9 @@ func originAllowed(origin string) bool {
 			return true
 		}
 	}
+	if iss, err := url.Parse(issuerFromEnv()); err == nil && iss.Scheme+"://"+iss.Host == origin {
+		return true // the sign-in page served by this server posts back to itself
+	}
 	u, err := url.Parse(origin)
 	if err != nil {
 		return false
@@ -49,6 +52,7 @@ func guardOrigin(next http.Handler) http.Handler {
 				return
 			}
 			w.Header().Set("Access-Control-Allow-Origin", origin)
+			w.Header().Set("Access-Control-Expose-Headers", "ETag, Content-Range, Accept-Ranges, Content-Disposition, Retry-After")
 		}
 		next.ServeHTTP(w, r)
 	})

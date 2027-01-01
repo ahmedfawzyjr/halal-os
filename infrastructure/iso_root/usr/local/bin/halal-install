@@ -7,6 +7,11 @@ if [ ! -e /usr/sbin/sfdisk.real ]; then
 fi
 # udisks opens partitions as soon as they appear; it rests while the disk is divided
 sudo systemctl --runtime mask --now udisks2.service
-trap 'sudo systemctl --runtime unmask udisks2.service' EXIT
+finish() {
+    # Calamares leaves the new system mounted
+    findmnt -rno TARGET | grep '^/tmp/calamares-root-' | sort -r | while read -r mount; do sudo umount "$mount"; done
+    sudo systemctl --runtime unmask udisks2.service
+}
+trap finish EXIT
 # A computer that goes to sleep halfway is left without a system
 sudo -E systemd-inhibit --what=idle:sleep --who="Halal OS" --why="Installing" calamares -D6 "$@"

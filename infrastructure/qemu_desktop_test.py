@@ -321,7 +321,7 @@ def test_store(vm):
     vm.ok("KeePassXC is gone", "! command -v keepassxc")
     job("install", "beta")
     vm.ok("a test version comes from the backports", "set -e; keepassxc --version; P=$(apt-cache policy); echo \"$P\" | grep -q bookworm-backports; "
-          "I=$(dpkg-query -Wf '${Version}' keepassxc); N=$(apt-cache madison keepassxc | grep backports | head -1 | cut -d'|' -f2 | tr -d ' '); echo \"installed $I, backports $N\"; [ -z \"$N\" ] || [ \"$I\" = \"$N\" ]")
+          "I=$(dpkg-query -Wf '${Version}' keepassxc); N=$(apt-cache madison keepassxc | grep backports | head -1 | cut -d'|' -f2 | tr -d ' '); echo \"installed $I, backports $N\"; [ -z \"$N\" ] || [ \"$I\" = \"$N\" ]", "live")
     job("uninstall")
     vm.ok("the store may start no other unit", "! runuser -u halal -- systemctl --no-ask-password start ssh.service halal-store-install@..service 2>/dev/null")
 
@@ -399,12 +399,13 @@ def install(vm):
         if time.time() - changed > 300:
             print(vm.sh("ps axfww -o pid,stat,wchan:25,etime,args | grep -v ' \\[' | grep -A40 '[c]alamares'; findmnt -R /tmp/calamares-root*; cat /tmp/installer.log | tail -n 20")[1], file=sys.stderr)
             raise Failed(f"the installer stands still: {job}")
-        return vm.sh("findmnt -rno TARGET | grep -q /tmp/calamares-root")[0] != 0
+        return vm.sh(f"({log}) | grep -q 'completion: succeeded'")[0] == 0
 
     vm.wait("the installer to finish", finished, vm.opts.timeout * 2)
     time.sleep(5)
     vm.screenshot("finished")
-    finished()
+    vm.sh("pkill -x calamares")
+    vm.wait("the new system is let go", lambda: vm.sh("findmnt -rno TARGET | grep -q /tmp/calamares-root")[0] != 0, 30)
 
 
 def test_installed(vm):

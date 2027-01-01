@@ -18,7 +18,7 @@ const translations = {
     txtSetupPTitle: "Prayer Calculation Method",
     txtSetupPDesc: "Configure the calculation method used to compute daily prayer times according to local conventions.",
     txtSetupPrTitle: "Privacy & Protection Profile",
-    txtSetupPrDesc: "Halal OS is privacy-first by default. Fine-tune your security configuration here.",
+    txtSetupPrDesc: "This is how your data is treated from the start. You can change it later in Settings.",
     txtSetupFTitle: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
     txtSetupFDesc: "In the name of Allah, the Most Gracious, the Most Merciful",
     txtSetupFSub: "Your Halal OS desktop is configured and ready. Enjoy a secure, modern, and faith-integrated desktop environment.",
@@ -135,7 +135,7 @@ const translations = {
     txtSetupPTitle: "طريقة حساب أوقات الصلاة",
     txtSetupPDesc: "تكوين الطريقة المستخدمة لحساب أوقات الصلاة اليومية بناءً على المعايير المحلية.",
     txtSetupPrTitle: "ملف الخصوصية والحماية",
-    txtSetupPrDesc: "نظام الحلال يحمي خصوصيتك افتراضياً. قم بضبط تفضيلات الأمان والخصوصية هنا.",
+    txtSetupPrDesc: "هكذا تُعامَل بياناتك من البداية، ويمكنك تغيير ذلك لاحقًا من الإعدادات.",
     txtSetupFTitle: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
     txtSetupFDesc: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
     txtSetupFSub: "سطح مكتب نظام الحلال جاهز الآن للعمل. نتمنى لك تجربة آمنة ومتكاملة مع قيمك العقائدية.",
@@ -252,7 +252,7 @@ const translations = {
     txtSetupPTitle: "نماز کا حساب کتاب کا طریقہ",
     txtSetupPDesc: "مقامی رسوم و رواج کے مطابق روزانہ نماز کے اوقات کا حساب لگانے کے طریقے کو ترتیب دیں۔",
     txtSetupPrTitle: "رازداری اور تحفظ پروفائل",
-    txtSetupPrDesc: "حلال او ایس پہلے رازداری پر قائم ہے۔ اپنی سیکیورٹی ترتیبات یہاں ترتیب دیں۔",
+    txtSetupPrDesc: "شروع سے آپ کے ڈیٹا کے ساتھ یہی سلوک ہوتا ہے۔ آپ اسے بعد میں ترتیبات میں بدل سکتے ہیں۔",
     txtSetupFTitle: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
     txtSetupFDesc: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
     txtSetupFSub: "آپ کا حلال او ایس ڈیسک ٹاپ تیار ہے۔ ایک محفوظ اور اسلامی ڈیسک ٹاپ کا تجربہ حاصل کریں۔",
@@ -367,7 +367,7 @@ const translations = {
     txtSetupPTitle: "Méthode de Calcul des Prières",
     txtSetupPDesc: "Configurez la méthode de calcul astronomique selon les conventions locales.",
     txtSetupPrTitle: "Profil de Sécurité et Confidentialité",
-    txtSetupPrDesc: "Halal OS protège votre vie privée par défaut. Ajustez votre sécurité ici.",
+    txtSetupPrDesc: "Voici comment vos données sont traitées dès le départ. Vous pouvez le changer plus tard dans les réglages.",
     txtSetupFTitle: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
     txtSetupFDesc: "Au nom d'Allah, le Tout Miséricordieux, le Très Miséricordieux",
     txtSetupFSub: "Votre bureau Halal OS est configuré et prêt. Profitez d'un environnement moderne, souverain et conforme à vos valeurs.",
@@ -462,7 +462,7 @@ const translations = {
     txtSetupPTitle: "Metode Perhitungan Waktu Salat",
     txtSetupPDesc: "Konfigurasikan metode perhitungan astronomis untuk menentukan jadwal salat harian sesuai standar lokal.",
     txtSetupPrTitle: "Profil Privasi & Perlindungan",
-    txtSetupPrDesc: "Halal OS mengutamakan privasi secara bawaan. Sesuaikan pengaturan keamanan Anda di sini.",
+    txtSetupPrDesc: "Beginilah data Anda diperlakukan sejak awal. Anda dapat mengubahnya nanti di Pengaturan.",
     txtSetupFTitle: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
     txtSetupFDesc: "Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang",
     txtSetupFSub: "Desktop Halal OS Anda telah dikonfigurasi dan siap digunakan. Nikmati lingkungan kerja yang aman, modern, dan selaras dengan nilai Islam.",
@@ -551,8 +551,6 @@ let setupState = {
   lang: "en",
   dir: "ltr",
   prayerMethod: "egypt",
-  aminaEnabled: true,
-  syncEnabled: true,
   adaptiveWp: true,
   reducedMotion: false,
   theme: "dark"
@@ -588,10 +586,24 @@ const prayerSchedule = {
   Maghrib: "17:02",
   Isha: "18:24"
 };
+/** The choices that must survive a restart. */
+const SETUP_KEY = "halal_setup";
+const SETUP_SAVED = ["lang", "prayerMethod", "latitude", "longitude"];
+function saveSetup() {
+  localStorage.setItem(SETUP_KEY, JSON.stringify(Object.fromEntries(SETUP_SAVED.map((k) => [k, setupState[k]]))));
+}
+/** Says whether the first questions were already answered here. */
+function restoreSetup() {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(SETUP_KEY)); } catch { /* unreadable: ask again */ }
+  if (!saved || !Object.hasOwn(translations, saved.lang)) return false;
+  for (const key of SETUP_SAVED) if (saved[key] !== undefined && saved[key] !== null) setupState[key] = saved[key];
+  return true;
+}
 function syncLivePrayerSchedule() {
   try {
-    const lat = (typeof setupState !== "undefined" && setupState.latitude) || 30.0444;
-    const lng = (typeof setupState !== "undefined" && setupState.longitude) || 31.2357;
+    const lat = (typeof setupState !== "undefined" && setupState.latitude) ?? 30.0444;
+    const lng = (typeof setupState !== "undefined" && setupState.longitude) ?? 31.2357;
     const method = (typeof setupState !== "undefined" && setupState.prayerMethod) || "egyptian";
     const tzOffset = -(new Date().getTimezoneOffset() / 60);
     if (typeof calculateAstronomicalPrayerTimes === "function") {
@@ -804,26 +816,17 @@ function renderDaemonStatusList() {
 
 // --- 2. INITIALIZATION / BOOT PROCESS ---
 window.addEventListener("DOMContentLoaded", () => {
-  // Simulate system load
-  let bootFill = document.getElementById("boot-fill");
-  let progress = 0;
-  
-  let bootInterval = setInterval(() => {
-    progress += Math.floor(Math.random() * 20) + 5;
-    if (progress >= 100) {
-      progress = 100;
-      clearInterval(bootInterval);
-      setTimeout(() => {
-        // Transition Boot -> Setup
-        document.getElementById("boot-screen").style.opacity = "0";
-        setTimeout(() => {
-          document.getElementById("boot-screen").style.display = "none";
-          document.getElementById("setup-wizard").classList.add("active");
-        }, 800);
-      }, 300);
-    }
-    bootFill.style.width = progress + "%";
-  }, 120);
+  const boot = document.getElementById("boot-screen");
+  document.getElementById("boot-fill").style.width = "100%";
+  const known = restoreSetup();
+  setTimeout(() => {
+    boot.style.opacity = "0";
+    setTimeout(() => {
+      boot.style.display = "none";
+      if (!known) document.getElementById("setup-wizard").classList.add("active");
+    }, 800);
+  }, 300);
+  if (known) applySetup();
 
   // Initialize Clock & Date loop
   updateTopClock();
@@ -941,6 +944,8 @@ function computeNextPrayerCountdown(currHour, currMin) {
 function selectSetupLanguage(lang, dir) {
   setupState.lang = lang;
   setupState.dir = dir;
+  document.getElementById("setup-wizard").dir = dir;
+  translateSetupWizard();
 
   // Update selection style
   document.querySelectorAll("#slide-lang .setup-btn-option").forEach((btn, idx) => {
@@ -988,8 +993,8 @@ function nextSetupStep() {
     }
   } else {
     // Launch! Apply wizard config values to system settings UI
-    applyWizardPreferences();
-    showInshaNotification("Welcome to Halal OS", "All privacy shields are active and calibrated. Bismillah!", "success");
+    applySetup();
+    saveSetup();
   }
   
   translateSetupWizard();
@@ -1026,21 +1031,14 @@ function prevSetupStep() {
   translateSetupWizard();
 }
 
-function applyWizardPreferences() {
-  // Apply Lang & Dir
+/** Puts the saved or just chosen answers to use and shows the desktop. */
+function applySetup() {
   changeSystemLanguage(setupState.lang);
-
-  // Apply checkboxes
-  setupState.aminaEnabled = document.getElementById("chk-amina").checked;
-  setupState.syncEnabled = document.getElementById("chk-sync").checked;
-
-  document.getElementById("settings-chk-adhan").checked = true;
-
-  // Sync settings Select inputs
   document.getElementById("settings-lang-select").value = setupState.lang;
   document.getElementById("settings-prayer-select").value = setupState.prayerMethod;
-
-  // Hide Wizard, Fade-in Shell
+  document.getElementById("settings-lat").value = setupState.latitude ?? document.getElementById("settings-lat").value;
+  document.getElementById("settings-lng").value = setupState.longitude ?? document.getElementById("settings-lng").value;
+  updateSystemCoordinates();
   document.getElementById("setup-wizard").classList.remove("active");
   document.getElementById("desktop-shell").classList.add("active");
 }
@@ -1049,6 +1047,7 @@ function applyWizardPreferences() {
 function changeSystemLanguage(lang) {
   setupState.lang = lang;
   setupState.dir = translations[lang].dir;
+  if (localStorage.getItem(SETUP_KEY)) saveSetup();
 
   // Apply HTML Direction
   document.documentElement.setAttribute("dir", setupState.dir);
@@ -1093,7 +1092,16 @@ function changeSystemLanguage(lang) {
   renderHijriCalendar();
 }
 
+const SETUP_FACTS = {
+  en: ["Web filter", "Pages from the lists of adult, gambling and tracking sites are blocked on this computer.", "Amina", "What you ask is answered here. Nothing is sent to a company.", "Cloud", "Off until you sign in to a server that you choose."],
+  ar: ["تصفية الويب", "تُحجب على هذا الجهاز صفحات قوائم المواقع الإباحية والقمار والتتبع.", "أمينة", "تُجاب أسئلتك هنا، ولا يُرسل شيء إلى أي شركة.", "السحابة", "متوقفة حتى تسجّل الدخول إلى خادم تختاره بنفسك."],
+  ur: ["ویب فلٹر", "فحش، جوئے اور ٹریکنگ کی فہرستوں کی سائٹیں اسی کمپیوٹر پر روکی جاتی ہیں۔", "امینہ", "آپ کے سوالوں کا جواب یہیں ملتا ہے، کسی کمپنی کو کچھ نہیں بھیجا جاتا۔", "کلاؤڈ", "بند ہے جب تک آپ اپنے منتخب سرور میں سائن ان نہ کریں۔"],
+  fr: ["Filtre web", "Les sites des listes adultes, de jeux d'argent et de pistage sont bloqués sur cet ordinateur.", "Amina", "Vos questions reçoivent leur réponse ici. Rien n'est envoyé à une entreprise.", "Cloud", "Désactivé jusqu'à votre connexion à un serveur de votre choix."],
+  id: ["Filter web", "Situs dalam daftar dewasa, judi dan pelacak diblokir di komputer ini.", "Amina", "Pertanyaan Anda dijawab di sini. Tidak ada yang dikirim ke perusahaan.", "Cloud", "Mati sampai Anda masuk ke server pilihan Anda."],
+};
+
 function translateSetupWizard() {
+  SETUP_FACTS[setupState.lang].forEach((text, i) => { document.getElementById(`setup-fact-${i}`).textContent = text; });
   const dict = translations[setupState.lang];
   document.getElementById("lbl-setup-back").textContent = dict.lblSetupBack;
   
@@ -1360,6 +1368,7 @@ function calculateAstronomicalPrayerTimes(lat, lon, tzOffset, date = new Date(),
 function changePrayerMethod(method) {
   setupState.prayerMethod = method;
   
+  saveSetup();
   const indicator = document.getElementById("lbl-prayer-calc-indicator");
   let label = "Egyptian Survey";
   if (method === "mwl") label = "Muslim World League";
@@ -1376,8 +1385,8 @@ function changePrayerMethod(method) {
   
   if (indicator) indicator.textContent = "Method: " + label;
 
-  const lat = setupState.latitude || 30.0444;
-  const lng = setupState.longitude || 31.2357;
+  const lat = setupState.latitude ?? 30.0444;
+  const lng = setupState.longitude ?? 31.2357;
   const tzOffset = -(new Date().getTimezoneOffset() / 60);
   const computed = calculateAstronomicalPrayerTimes(lat, lng, tzOffset, new Date(), method);
   Object.assign(prayerSchedule, computed);
@@ -1393,6 +1402,7 @@ function updateSystemCoordinates() {
   
   setupState.latitude = lat;
   setupState.longitude = lng;
+  if (localStorage.getItem(SETUP_KEY)) saveSetup();
 
   const tzOffset = -(new Date().getTimezoneOffset() / 60);
   Object.assign(prayerSchedule, calculateAstronomicalPrayerTimes(lat, lng, tzOffset, new Date(), setupState.prayerMethod || "egyptian"));
@@ -1414,7 +1424,8 @@ function autoDetectCoordinates() {
         
         setupState.latitude = lat;
         setupState.longitude = lng;
-        
+        saveSetup();
+        updateSystemCoordinates();
         recalculateQibla(lat, lng);
         showInshaNotification("Location Detected", `Lat: ${lat.toFixed(4)}, Lon: ${lng.toFixed(4)}`, "success");
       },

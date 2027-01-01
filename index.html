@@ -59,9 +59,6 @@
             <button class="setup-btn-option" onclick="selectSetupLanguage('id', 'ltr')" aria-label="Choose Indonesian LTR">
               <span>🇮🇩</span> Bahasa Indonesia
             </button>
-            <button class="setup-btn-option" onclick="selectSetupLanguage('de', 'ltr')" aria-label="Choose German LTR">
-              <span>🇩🇪</span> Deutsch
-            </button>
           </div>
         </div>
 
@@ -119,28 +116,28 @@
         <div class="setup-slide" id="slide-privacy">
           <h2 style="font-size: 20px; font-weight: 700;" id="txt-setup-pr-title">Privacy & Protection</h2>
           <p style="font-size: 13px; color: var(--color-text-secondary);" id="txt-setup-pr-desc">Halal OS blocks tracking by default. Adjust your privacy preferences below.</p>
-          <div class="setup-checkbox-list" role="group" aria-label="Privacy and Protection Profiles">
-            <label class="setup-checkbox-item" role="checkbox" aria-checked="true" tabindex="0" aria-label="Enable halalfire Network Shield. App-level tracker block and secure DoH router.">
-              <input type="checkbox" checked id="chk-halalfire" tabindex="-1">
+          <div class="setup-checkbox-list">
+            <div class="setup-checkbox-item" style="cursor: default;">
+              <i class="ti ti-shield-check" aria-hidden="true"></i>
               <div>
-                <div style="font-size: 13px; font-weight: 600;">Enable halalfire Network Shield</div>
-                <div style="font-size: 11px; color: var(--color-text-muted);">App-level tracker block and secure DoH router.</div>
+                <div style="font-size: 13px; font-weight: 600;" id="setup-fact-0">Web filter</div>
+                <div style="font-size: 12px; color: var(--color-text-secondary);" id="setup-fact-1">Pages from the lists of adult, gambling and tracking sites are blocked on this computer.</div>
               </div>
-            </label>
-            <label class="setup-checkbox-item" role="checkbox" aria-checked="true" tabindex="0" aria-label="On-Device Amina AI Assistance. Processes commands locally. Zero cloud latency or telemetry.">
-              <input type="checkbox" checked id="chk-amina" tabindex="-1">
+            </div>
+            <div class="setup-checkbox-item" style="cursor: default;">
+              <i class="ti ti-sparkles" aria-hidden="true"></i>
               <div>
-                <div style="font-size: 13px; font-weight: 600;">On-Device Amina AI Assistance</div>
-                <div style="font-size: 11px; color: var(--color-text-muted);">Processes commands locally. Zero cloud latency or telemetry.</div>
+                <div style="font-size: 13px; font-weight: 600;" id="setup-fact-2">Amina</div>
+                <div style="font-size: 12px; color: var(--color-text-secondary);" id="setup-fact-3">What you ask is answered here. Nothing is sent to a company.</div>
               </div>
-            </label>
-            <label class="setup-checkbox-item" role="checkbox" aria-checked="true" tabindex="0" aria-label="End-to-End Encrypted Cloud Sync. Synch bookmarks and prayer logs to self-hosted Halal Cloud.">
-              <input type="checkbox" checked id="chk-sync" tabindex="-1">
+            </div>
+            <div class="setup-checkbox-item" style="cursor: default;">
+              <i class="ti ti-cloud-lock" aria-hidden="true"></i>
               <div>
-                <div style="font-size: 13px; font-weight: 600;">End-to-End Encrypted Cloud Sync</div>
-                <div style="font-size: 11px; color: var(--color-text-muted);">Synch bookmarks and prayer logs to self-hosted Halal Cloud.</div>
+                <div style="font-size: 13px; font-weight: 600;" id="setup-fact-4">Cloud</div>
+                <div style="font-size: 12px; color: var(--color-text-secondary);" id="setup-fact-5">Off until you sign in to a server that you choose.</div>
               </div>
-            </label>
+            </div>
           </div>
         </div>
 

@@ -37,13 +37,8 @@ ABSENT = {
 # Written, but the check that proves it in the built system has not passed yet.
 # Take a line out once the ISO test has shown it.
 PENDING = {
-    "login": ["Secure boot"],
-    "store": ["Beta programme"],
-    "storage": ["Btrfs copy-on-write", "Btrfs snapshots", "Btrfs compression", "Btrfs subvolumes", "RAID", "Self-healing"],
 }
 MILESTONES = {
-    "Installs to disk": 0,
-
     "halaldm is the login screen": 0, "ISO in a public release": 0,
     "Tested on real hardware": 0, "Independent security audit": 0,
 }

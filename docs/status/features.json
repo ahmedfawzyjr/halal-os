@@ -153,7 +153,7 @@
     {
      "name": "Secure boot",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Multi-user",
@@ -494,7 +494,7 @@
     {
      "name": "Beta programme",
      "baseline": 0.0,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Private analytics",
@@ -1254,32 +1254,32 @@
     {
      "name": "Btrfs copy-on-write",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Btrfs snapshots",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Btrfs compression",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Btrfs subvolumes",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "RAID",
      "baseline": 0.0,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Self-healing",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Mounted halalfs",
@@ -1646,7 +1646,7 @@
   {
    "name": "Installs to disk",
    "baseline": 0.0,
-   "now": 0.0
+   "now": 1.0
   },
   {
    "name": "halaldm is the login screen",

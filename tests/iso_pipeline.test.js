@@ -189,6 +189,8 @@ suite('8. Live desktop, browser & disk installer', () => {
     for (const f of liveOnly) {
         assert(fs.existsSync(path.join(rootfs, f)) && cleanup.includes(`/${f}`), `Installer removes live-only /${f}`);
     }
+    assert(/defaultGroups:[^]*- name: sudo\n/.test(read(INSTALLER_DIR, 'modules', 'users.conf')), 'The new user may administer the computer');
+    assert(cleanup.includes("/^greeter-session *=/d' /etc/lightdm/lightdm.conf"), 'The installed system keeps our login screen');
     assert(/^username: +live$/m.test(read(INSTALLER_DIR, 'modules', 'removeuser.conf')), 'Installer removes the live user');
 
     const settings = read(INSTALLER_DIR, 'calamares-config.yaml');

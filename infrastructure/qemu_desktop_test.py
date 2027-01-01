@@ -414,6 +414,11 @@ def test_installed(vm):
     vm.ok("a snapshot can be made and its change undone", "set -e; echo before > /etc/halal-test; N=$(snapper --no-dbus -c root create -p); echo after > /etc/halal-test; "
           "snapper --no-dbus -c root undochange $N..0; grep -q before /etc/halal-test; snapper --no-dbus -c root delete $N; rm /etc/halal-test")
     vm.ok("the homes are snapshotted every day", "systemctl is-active halalfs-snapshot.timer halalfs-scrub.timer && systemctl start halalfs-snapshot && halalfs btrfs snapshots /home | grep -q .")
+    vm.ok("a mirrored pair of disks repairs damage by itself", "set -e; mkdir -p /root/pair /mnt/pair; cd /root/pair; truncate -s 300M a b; A=$(losetup -f --show a); B=$(losetup -f --show b); "
+          "halalfs btrfs create $A $B --raid1; mount $A /mnt/pair; yes halal-os-mirror | head -c 20000000 > /mnt/pair/file; sync; sha256sum /mnt/pair/file > sum; umount /mnt/pair; "
+          "AT=$(grep -abo -m1 halal-os-mirror a | head -1 | cut -d: -f1); dd if=/dev/urandom of=$A bs=4096 seek=$((AT / 4096 + 1)) count=200 conv=notrunc,fsync 2>/dev/null; "
+          "btrfs device scan >/dev/null; mount $A /mnt/pair; halalfs btrfs scrub /mnt/pair; btrfs scrub status /mnt/pair | grep -i corrected; sha256sum -c sum; "
+          "umount /mnt/pair; grep -abo halal-os-mirror a | wc -l > now; [ $(cat now) -gt 1100000 ]; losetup -d $A $B; rm -r /root/pair")
     vm.ok("uses the chosen firmware", "[ -d /sys/firmware/efi ]" if vm.opts.firmware == "uefi" else "[ ! -d /sys/firmware/efi ]")
     vm.ok("the new user exists and may use sudo", f"id -nG {USER} | grep -qw sudo")
     vm.ok("the live user is gone", "! id live")

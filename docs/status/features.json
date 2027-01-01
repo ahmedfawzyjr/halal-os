@@ -29,7 +29,7 @@
     {
      "name": "Hardened kernel config",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Kernel sandboxing",
@@ -168,7 +168,7 @@
     {
      "name": "Lock screen with prayer times",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Islamic greetings",
@@ -255,12 +255,12 @@
     {
      "name": "USB scanning",
      "baseline": 0.0,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Scheduled scans",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Quarantine",
@@ -432,7 +432,7 @@
     {
      "name": "Update scheduling",
      "baseline": 0.0,
-     "now": 0.5
+     "now": 1.0
     }
    ]
   },
@@ -673,7 +673,7 @@
     {
      "name": "Speech to text",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Document analysis",
@@ -788,12 +788,12 @@
     {
      "name": "Multi-language voice",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Offline voice",
      "baseline": 0.5,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Voice customization",
@@ -1572,7 +1572,7 @@
     {
      "name": "Voice control",
      "baseline": 0.0,
-     "now": 0.5
+     "now": 1.0
     },
     {
      "name": "Eye tracking",

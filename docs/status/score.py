@@ -10,7 +10,7 @@ PARTIAL = {
     "kernel": ["Hardware compatibility", "Driver support", "Kernel telemetry blocking"],
     "desktop": ["Quran reader widget", "Halal app indicators", "Multi-monitor", "Touchscreen"],
     "login": ["Face login", "FIDO2", "YubiKey", "Fingerprint", "Session management", "Quick user switching", "Remote desktop"],
-    "security": ["USB scanning", "Scheduled scans", "VPN", "Container integration"],
+    "security": ["VPN", "Container integration"],
     "packages": [],
     "store": ["Family sharing"],
     "browser": ["Full browser build", "VPN"],
@@ -37,13 +37,9 @@ ABSENT = {
 # Written, but the check that proves it in the built system has not passed yet.
 # Take a line out once the ISO test has shown it.
 PENDING = {
-    "kernel": ["Hardened kernel config"],
-    "login": ["Secure boot", "Lock screen with prayer times"],
-    "packages": ["Update scheduling"],
+    "login": ["Secure boot"],
     "store": ["Beta programme"],
-    "ai": ["Speech to text", "Offline voice", "Multi-language voice"],
     "storage": ["Btrfs copy-on-write", "Btrfs snapshots", "Btrfs compression", "Btrfs subvolumes", "RAID", "Self-healing"],
-    "access": ["Voice control"],
 }
 MILESTONES = {
     "Installs to disk": 0,

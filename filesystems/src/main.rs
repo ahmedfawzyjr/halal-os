@@ -1,4 +1,4 @@
-//! AmanahFS - Sovereign Encrypted Vault Engine (halalfs v2.1)
+//! AmanahFS - Sovereign Encrypted Vault Engine (halalfs)
 //! Features:
 //!   - Dual AEAD cipher support: AES-256-GCM, ChaCha20-Poly1305 & hybrid-pqc (AES-256-GCM + PQC HKDF)
 //!   - Pure-Rust Post-Quantum WOTS+ (SHA-256, w=16) signatures (`--pqc-keygen`, `--pqc-sign`, `--pqc-verify`)
@@ -9,26 +9,35 @@
 //!   - Copy-on-Write snapshots & point-in-time rollback
 //!   - Secure shredding delete (zero-overwrite unreferenced chunks)
 //!   - Smart auto-categorization & tagging (`--tag`, `--search-tag`)
+//!   - History of every file with restore (`--versions`, `--restore-version`)
+//!   - Mounting as a normal folder through FUSE (`mount`)
+//!   - Btrfs volumes: subvolumes, snapshots, compression, RAID, repair (`btrfs`)
 //!   - Real measured AES-256-GCM throughput benchmark
 
+#[cfg(target_os = "linux")]
+mod btrfs;
+#[cfg(target_os = "linux")]
+mod mount;
+mod organize;
 mod pqc;
+mod store;
 
 use aes_gcm::aead::{Aead, KeyInit};
 use aes_gcm::{Aes256Gcm, Nonce as AesNonce};
 use chacha20poly1305::{ChaCha20Poly1305, Nonce as ChaNonce};
-use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
 use flate2::Compression;
 use hmac::{Hmac, Mac};
 use rand::RngCore;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::env;
-use std::fs::{self, OpenOptions};
+use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
+use store::{now_unix, write_atomic, FileVersion, Store};
 
 type HmacSha256 = Hmac<Sha256>;
 const PBKDF2_ITERS: u32 = 100_000;
@@ -145,7 +154,7 @@ fn auto_category_tag(name: &str) -> &'static str {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ChunkRef {
     pub id: String,
     pub cipher_sha256: String,
@@ -160,6 +169,30 @@ pub struct VaultEntry {
     pub tags: Vec<String>,
     #[serde(default)]
     pub compressed: bool,
+    #[serde(default)]
+    pub modified_unix: u64,
+    /// Unix permissions, for mounted vaults.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mode: Option<u16>,
+    /// Former contents, oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub versions: Vec<FileVersion>,
+}
+
+impl VaultEntry {
+    /// Chunks of the content and of all former contents.
+    pub fn all_chunks(&self) -> impl Iterator<Item = &ChunkRef> {
+        self.chunks
+            .iter()
+            .chain(self.versions.iter().flat_map(|v| &v.chunks))
+    }
+
+    pub fn version(&self, number: u64) -> Result<&FileVersion, String> {
+        self.versions
+            .iter()
+            .find(|v| v.number == number)
+            .ok_or_else(|| format!("There is no version {}", number))
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -173,9 +206,34 @@ pub struct VaultMeta {
     pub pqc_secret_hex: Option<String>,
     pub merkle_root: String,
     pub files: BTreeMap<String, VaultEntry>,
+    /// Folders of mounted vaults. Those that hold files need not be listed.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub directories: BTreeSet<String>,
+    /// Former contents to keep for each file, if not the default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub keep_versions: Option<usize>,
+}
+
+/// What an entry's place in the Merkle tree covers of its content.
+fn chunk_list(chunks: &[ChunkRef]) -> String {
+    chunks
+        .iter()
+        .map(|c| format!("{}:{}", c.id, c.cipher_sha256))
+        .collect::<Vec<_>>()
+        .join(",")
 }
 
 impl VaultMeta {
+    pub fn entry(&self, name: &str) -> Result<&VaultEntry, String> {
+        self.files
+            .get(name)
+            .ok_or_else(|| format!("Entry '{}' not found", name))
+    }
+
+    pub fn all_chunks(&self) -> impl Iterator<Item = &ChunkRef> {
+        self.files.values().flat_map(|e| e.all_chunks())
+    }
+
     fn compute_merkle_root(&self) -> String {
         if self.files.is_empty() {
             return sha256_hex(b"EMPTY_VAULT");
@@ -184,13 +242,11 @@ impl VaultMeta {
             .files
             .iter()
             .map(|(name, e)| {
-                let ids: String = e
-                    .chunks
-                    .iter()
-                    .map(|c| format!("{}:{}", c.id, c.cipher_sha256))
-                    .collect::<Vec<_>>()
-                    .join(",");
-                sha256_hex(format!("{}|{}|{}", name, e.cipher, ids).as_bytes())
+                let mut leaf = format!("{}|{}|{}", name, e.cipher, chunk_list(&e.chunks));
+                for v in &e.versions {
+                    leaf += &format!("|{}|{}|{}", v.number, v.cipher, chunk_list(&v.chunks));
+                }
+                sha256_hex(leaf.as_bytes())
             })
             .collect();
         while level.len() > 1 {
@@ -241,8 +297,23 @@ impl AmanahVault {
     fn chunks_dir(&self) -> PathBuf {
         self.root.join("chunks")
     }
+    fn chunk_path(&self, id: &str) -> PathBuf {
+        self.chunks_dir().join(format!("{}.chk", id))
+    }
     fn snapshots_dir(&self) -> PathBuf {
         self.root.join("snapshots")
+    }
+    fn snapshot_path(&self, name: &str) -> Result<PathBuf, String> {
+        let ok = !name.is_empty()
+            && name.len() <= 200
+            && !name.starts_with('.')
+            && name
+                .chars()
+                .all(|c| c.is_alphanumeric() || " ._-:".contains(c));
+        if !ok {
+            return Err(format!("'{}' is not a valid snapshot name", name));
+        }
+        Ok(self.snapshots_dir().join(format!("{}.json", name)))
     }
 
     fn load_meta(&self) -> Result<VaultMeta, String> {
@@ -252,11 +323,8 @@ impl AmanahVault {
     }
 
     fn save_meta(&self, meta: &VaultMeta) -> Result<(), String> {
-        fs::write(
-            self.meta_path(),
-            serde_json::to_string_pretty(meta).unwrap(),
-        )
-        .map_err(|e| e.to_string())
+        let data = serde_json::to_vec_pretty(meta).map_err(|e| e.to_string())?;
+        write_atomic(&self.meta_path(), &data)
     }
 
     fn unlock_key(&self, meta: &VaultMeta, passphrase: &str) -> Result<[u8; 32], String> {
@@ -280,6 +348,10 @@ impl AmanahVault {
             "hybrid-pqc" | "pqc" => "hybrid-pqc",
             _ => "aes256gcm",
         };
+        // A new salt would make everything in an existing vault unreadable.
+        if self.meta_path().exists() {
+            return Err(format!("{} already holds a vault", self.root.display()));
+        }
         fs::create_dir_all(self.chunks_dir()).map_err(|e| e.to_string())?;
         fs::create_dir_all(self.snapshots_dir()).map_err(|e| e.to_string())?;
         let mut salt = [0u8; 16];
@@ -296,6 +368,8 @@ impl AmanahVault {
             pqc_secret_hex: Some(hex_encode(&pqc_secret)),
             merkle_root: String::new(),
             files: BTreeMap::new(),
+            directories: BTreeSet::new(),
+            keep_versions: None,
         };
         meta.merkle_root = meta.compute_merkle_root();
         self.save_meta(&meta)
@@ -338,8 +412,7 @@ impl AmanahVault {
         cipher_override: Option<&str>,
         compress: bool,
     ) -> Result<Vec<ChunkRef>, String> {
-        let mut meta = self.load_meta()?;
-        let base_key = self.unlock_key(&meta, passphrase)?;
+        let mut store = Store::open(&self.root, passphrase)?;
         let cipher_name = cipher_override
             .map(|c| {
                 if c.eq_ignore_ascii_case("chacha20poly1305") || c.eq_ignore_ascii_case("chacha") {
@@ -350,10 +423,8 @@ impl AmanahVault {
                     "aes256gcm"
                 }
             })
-            .unwrap_or(&meta.default_cipher)
+            .unwrap_or(&store.meta.default_cipher)
             .to_string();
-        let key = Self::effective_key(&meta, &base_key, &cipher_name)?;
-
         let plaintext = fs::read(src).map_err(|e| format!("Read input: {}", e))?;
         let payload = if compress {
             let mut enc = GzEncoder::new(Vec::new(), Compression::default());
@@ -362,131 +433,58 @@ impl AmanahVault {
         } else {
             plaintext.clone()
         };
-        let mut refs = Vec::new();
-        for piece in payload.chunks(CHUNK_SIZE).chain(if payload.is_empty() {
-            Some(&[][..])
-        } else {
-            None
-        }) {
-            // Content-addressed HMAC chunk ID keyed by effective key + cipher
-            let mut id_mac = <HmacSha256 as Mac>::new_from_slice(&key).expect("HMAC key");
-            id_mac.update(cipher_name.as_bytes());
-            id_mac.update(b":");
-            id_mac.update(piece);
-            let chunk_id = hex_encode(&id_mac.finalize().into_bytes())[..32].to_string();
-            let chunk_path = self.chunks_dir().join(format!("{}.chk", chunk_id));
-
-            let cipher_sha256 = if chunk_path.exists() {
-                let existing = fs::read(&chunk_path).map_err(|e| e.to_string())?;
-                sha256_hex(&existing)
-            } else {
-                let blob = encrypt_chunk(&cipher_name, &key, piece)?;
-                let digest = sha256_hex(&blob);
-                fs::write(&chunk_path, &blob).map_err(|e| e.to_string())?;
-                digest
-            };
-            refs.push(ChunkRef {
-                id: chunk_id,
-                cipher_sha256,
-            });
+        let refs = store.put_all(&cipher_name, &payload)?;
+        let mut tags = vec![auto_category_tag(name).to_string()];
+        let old = store.meta.files.get(name);
+        for t in old.into_iter().flat_map(|e| &e.tags) {
+            if !tags.contains(t) {
+                tags.push(t.clone());
+            }
         }
-
-        let tags = vec![auto_category_tag(name).to_string()];
-        meta.files.insert(
-            name.to_string(),
-            VaultEntry {
-                original_size: plaintext.len(),
-                cipher: cipher_name,
-                chunks: refs.clone(),
-                tags,
-                compressed: compress,
-            },
-        );
-        meta.merkle_root = meta.compute_merkle_root();
-        self.save_meta(&meta)?;
+        let entry = VaultEntry {
+            original_size: plaintext.len(),
+            cipher: cipher_name,
+            chunks: refs.clone(),
+            tags,
+            compressed: compress,
+            modified_unix: now_unix(),
+            mode: old.and_then(|e| e.mode),
+            versions: Vec::new(),
+        };
+        store.replace(name, entry, true);
+        store.save_and_shred(&HashSet::new())?;
         Ok(refs)
     }
 
     pub fn decrypt_file(&self, name: &str, dst: &Path, passphrase: &str) -> Result<(), String> {
-        let meta = self.load_meta()?;
-        let base_key = self.unlock_key(&meta, passphrase)?;
-        let entry = meta
-            .files
-            .get(name)
-            .ok_or_else(|| format!("Entry '{}' not found", name))?;
-        let key = Self::effective_key(&meta, &base_key, &entry.cipher)?;
-        let mut raw_out = Vec::with_capacity(entry.original_size);
-        for cref in &entry.chunks {
-            let path = self.chunks_dir().join(format!("{}.chk", cref.id));
-            let blob = fs::read(&path).map_err(|e| format!("Missing chunk {}: {}", cref.id, e))?;
-            if sha256_hex(&blob) != cref.cipher_sha256 {
-                return Err(format!("Integrity mismatch on chunk {}", cref.id));
-            }
-            let pt = decrypt_chunk(&entry.cipher, &key, &blob)?;
-            raw_out.extend_from_slice(&pt);
-        }
-        let out = if entry.compressed {
-            let mut dec = GzDecoder::new(raw_out.as_slice());
-            let mut plain = Vec::with_capacity(entry.original_size);
-            dec.read_to_end(&mut plain).map_err(|e| e.to_string())?;
-            plain
-        } else {
-            raw_out
-        };
-        fs::write(dst, out).map_err(|e| e.to_string())
+        let store = Store::open(&self.root, passphrase)?;
+        let e = store.meta.entry(name)?;
+        let data = store.read_all(&e.cipher, &e.chunks, e.compressed, e.original_size)?;
+        fs::write(dst, data).map_err(|e| e.to_string())
+    }
+
+    /// Writes a former content to `dst` and leaves the vault as it is.
+    pub fn export_version(
+        &self,
+        name: &str,
+        number: u64,
+        dst: &Path,
+        passphrase: &str,
+    ) -> Result<(), String> {
+        let store = Store::open(&self.root, passphrase)?;
+        let v = store.meta.entry(name)?.version(number)?;
+        let data = store.read_all(&v.cipher, &v.chunks, v.compressed, v.original_size)?;
+        fs::write(dst, data).map_err(|e| e.to_string())
     }
 
     pub fn delete_and_shred(&self, name: &str, passphrase: &str) -> Result<usize, String> {
-        let mut meta = self.load_meta()?;
-        let _ = self.unlock_key(&meta, passphrase)?;
-        let removed = meta
-            .files
-            .remove(name)
-            .ok_or_else(|| format!("Entry '{}' not found", name))?;
-        meta.merkle_root = meta.compute_merkle_root();
-        self.save_meta(&meta)?;
-
-        // Collect all chunks still referenced by other entries
-        let mut live: HashSet<String> = HashSet::new();
-        for e in meta.files.values() {
-            for c in &e.chunks {
-                live.insert(c.id.clone());
-            }
-        }
-        // Also keep chunks referenced by snapshots so rollbacks remain intact
-        if let Ok(snaps) = fs::read_dir(self.snapshots_dir()) {
-            for s in snaps.flatten() {
-                if let Ok(raw) = fs::read_to_string(s.path()) {
-                    if let Ok(sm) = serde_json::from_str::<VaultMeta>(&raw) {
-                        for e in sm.files.values() {
-                            for c in &e.chunks {
-                                live.insert(c.id.clone());
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        let mut shredded = 0usize;
-        for c in removed.chunks {
-            if !live.contains(&c.id) {
-                let p = self.chunks_dir().join(format!("{}.chk", c.id));
-                if let Ok(meta_fs) = fs::metadata(&p) {
-                    let len = meta_fs.len() as usize;
-                    if let Ok(mut f) = OpenOptions::new().write(true).open(&p) {
-                        let _ = f.write_all(&vec![0u8; len]);
-                        let _ = f.sync_all();
-                    }
-                    let _ = fs::remove_file(&p);
-                    shredded += 1;
-                }
-            }
-        }
-        Ok(shredded)
+        let mut store = Store::open(&self.root, passphrase)?;
+        store.remove(name)?;
+        store.save_and_shred(&HashSet::new())
     }
 
     pub fn add_tag(&self, name: &str, tag: &str) -> Result<(), String> {
+        let _lock = store::lock(self)?;
         let mut meta = self.load_meta()?;
         let entry = meta
             .files
@@ -522,9 +520,9 @@ impl AmanahVault {
     pub fn verify(&self) -> Result<String, String> {
         let meta = self.load_meta()?;
         for (name, entry) in &meta.files {
-            for c in &entry.chunks {
-                let p = self.chunks_dir().join(format!("{}.chk", c.id));
-                let blob = fs::read(&p).map_err(|_| format!("Missing chunk for '{}'", name))?;
+            for c in entry.all_chunks() {
+                let blob = fs::read(self.chunk_path(&c.id))
+                    .map_err(|_| format!("Missing chunk for '{}'", name))?;
                 if sha256_hex(&blob) != c.cipher_sha256 {
                     return Err(format!("Tampered chunk detected for '{}'", name));
                 }
@@ -538,16 +536,14 @@ impl AmanahVault {
     }
 
     pub fn snapshot(&self, snap_name: &str) -> Result<(), String> {
-        let meta = self.load_meta()?;
-        fs::write(
-            self.snapshots_dir().join(format!("{}.json", snap_name)),
-            serde_json::to_string_pretty(&meta).unwrap(),
-        )
-        .map_err(|e| e.to_string())
+        let _lock = store::lock(self)?;
+        let data = serde_json::to_vec_pretty(&self.load_meta()?).map_err(|e| e.to_string())?;
+        write_atomic(&self.snapshot_path(snap_name)?, &data)
     }
 
     pub fn rollback(&self, snap_name: &str) -> Result<(), String> {
-        let raw = fs::read_to_string(self.snapshots_dir().join(format!("{}.json", snap_name)))
+        let _lock = store::lock(self)?;
+        let raw = fs::read_to_string(self.snapshot_path(snap_name)?)
             .map_err(|e| format!("Snapshot '{}' not found: {}", snap_name, e))?;
         let snap_meta: VaultMeta = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
         self.save_meta(&snap_meta)
@@ -590,13 +586,40 @@ fn flag_val(args: &[String], key: &str) -> Option<String> {
     args.windows(2).find(|w| w[0] == key).map(|w| w[1].clone())
 }
 
+/// From `--passphrase`, or from a file, where other users cannot see it in the
+/// process list. The file `-` is the standard input.
+fn read_passphrase(args: &[String]) -> Result<String, String> {
+    let Some(file) = flag_val(args, "--passphrase-file") else {
+        return Ok(flag_val(args, "--passphrase").unwrap_or_default());
+    };
+    let mut text = String::new();
+    if file == "-" {
+        std::io::stdin()
+            .read_line(&mut text)
+            .map_err(|e| e.to_string())?;
+    } else {
+        fs::File::open(&file)
+            .and_then(|mut f| f.read_to_string(&mut text))
+            .map_err(|e| format!("{}: {}", file, e))?;
+    }
+    Ok(text.trim_end_matches(['\n', '\r']).to_string())
+}
+
+fn number(text: &str) -> Result<u64, String> {
+    text.parse()
+        .map_err(|_| format!("'{}' is not a number", text))
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
-        println!("halalfs v2.1.0 — --init | --encrypt [--compress] | --decrypt | --delete | --tag | --search-tag | --list | --verify | --snapshot | --rollback | --status | --benchmark | --pqc-keygen | --pqc-sign | --pqc-verify");
+        println!("halalfs v2.2.0 — --init | --encrypt [--compress] | --decrypt | --delete | --tag | --search-tag | --list | --verify | --snapshot | --rollback | --versions | --restore-version | --export-version | --keep-versions | --gc | --status | mount VAULT DIR [--read-only] | unmount DIR | organize DIR [--dry-run|--undo] | btrfs | --benchmark | --pqc-keygen | --pqc-sign | --pqc-verify");
         return;
     }
-    let pass = flag_val(&args, "--passphrase").unwrap_or_default();
+    let pass = read_passphrase(&args).unwrap_or_else(|e| {
+        eprintln!("Error: {}", e);
+        std::process::exit(1);
+    });
     let cipher = flag_val(&args, "--cipher");
     let compress = args.iter().any(|a| a == "--compress");
 
@@ -715,6 +738,63 @@ fn main() {
         "--rollback" if args.len() >= 4 => AmanahVault::new(&args[2])
             .rollback(&args[3])
             .map(|_| println!("Rolled back to '{}'.", args[3])),
+        "--versions" if args.len() >= 4 => AmanahVault::new(&args[2])
+            .load_meta()
+            .and_then(|m| m.entry(&args[3]).cloned())
+            .map(|e| {
+                for v in &e.versions {
+                    println!(
+                        "  {}  {} bytes  written {}",
+                        v.number, v.original_size, v.modified_unix
+                    );
+                }
+                println!(
+                    "  current  {} bytes  written {}",
+                    e.original_size, e.modified_unix
+                );
+            }),
+        "--restore-version" if args.len() >= 5 => number(&args[4])
+            .and_then(|n| {
+                let mut store = Store::open(Path::new(&args[2]), &pass)?;
+                store.restore_version(&args[3], n)?;
+                store.save_and_shred(&HashSet::new())
+            })
+            .map(|_| println!("Restored version {} of '{}'", args[4], args[3])),
+        "--export-version" if args.len() >= 6 => number(&args[4])
+            .and_then(|n| {
+                AmanahVault::new(&args[2]).export_version(&args[3], n, Path::new(&args[5]), &pass)
+            })
+            .map(|_| println!("Wrote version {} to {}", args[4], args[5])),
+        "--keep-versions" if args.len() >= 4 => number(&args[3])
+            .and_then(|n| {
+                let mut store = Store::open(Path::new(&args[2]), &pass)?;
+                store.meta.keep_versions = Some(n as usize);
+                store.save(true)
+            })
+            .map(|_| println!("Files keep their last {} version(s)", args[3])),
+        "--gc" if args.len() >= 3 => Store::open(Path::new(&args[2]), &pass)
+            .and_then(|mut s| s.collect_garbage())
+            .map(|n| println!("Shredded {} unused chunk(s)", n)),
+        "organize" if args.len() >= 3 => {
+            let dir = Path::new(&args[2]);
+            if args.iter().any(|a| a == "--undo") {
+                organize::undo(dir).map(|n| println!("Moved {} file(s) back", n))
+            } else {
+                organize::organize(dir, args.iter().any(|a| a == "--dry-run"))
+                    .map(|m| println!("{}", serde_json::to_string_pretty(&m).unwrap()))
+            }
+        }
+        #[cfg(target_os = "linux")]
+        "mount" if args.len() >= 4 => mount::run(
+            Path::new(&args[2]),
+            Path::new(&args[3]),
+            &pass,
+            args.iter().any(|a| a == "--read-only"),
+        ),
+        #[cfg(target_os = "linux")]
+        "unmount" if args.len() >= 3 => mount::unmount(Path::new(&args[2])),
+        #[cfg(target_os = "linux")]
+        "btrfs" if args.len() >= 3 => btrfs::run(&args[2..]),
         "--status" if args.len() >= 3 => AmanahVault::new(&args[2])
             .status()
             .map(|s| println!("{}", s)),

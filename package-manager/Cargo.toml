@@ -1,9 +1,9 @@
 [package]
 name = "halalpkg"
-version = "2.0.0"
+version = "2.1.0"
 edition = "2021"
 authors = ["Halal OS contributors"]
-description = "Halal Package Manager (hpm): Real .hpkg gzipped-tar packaging, Ed25519 signing/verification, atomic staging swap installation, and snapshot rollback."
+description = "Halal Package Manager (hpm): signed .hpkg packaging, HTTPS repositories with mirror fallback, parallel rate-limited downloads, atomic install and rollback, and .deb/.flatpakref/.AppImage installation."
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
@@ -11,5 +11,11 @@ serde_json = "1.0"
 sha2 = "0.10"
 tar = "0.4"
 flate2 = "1.0"
-ed25519-dalek = { version = "2", features = ["rand_core"] }
-rand = "0.8"
+ed25519-dalek = "3"
+getrandom = "0.4"
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+
+[dev-dependencies]
+libc = "0.2"
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }

@@ -5,7 +5,7 @@ COPY *.go .
 RUN CGO_ENABLED=0 GOOS=linux go build -o /out/halal-microservices .
 
 FROM alpine:3.20
-RUN adduser -D -u 1000 halal
+RUN adduser -D -u 10001 halal && install -d -o halal /var/lib/halal-microservices
 WORKDIR /app
 COPY --from=builder /out/halal-microservices /app/halal-microservices
 USER halal

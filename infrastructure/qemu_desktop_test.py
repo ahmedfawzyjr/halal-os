@@ -287,6 +287,9 @@ def install(vm):
 
 def test_installed(vm):
     vm.ok("runs from the disk", "findmnt -no SOURCE / | grep -q ^/dev/vda && [ ! -e /run/live ]")
+    vm.ok("the disk is Btrfs with compression and subvolumes", "findmnt -no FSTYPE,OPTIONS / | grep 'btrfs.*compress=zstd' | grep -q 'subvol=/@' && findmnt -no OPTIONS /home | grep -q 'subvol=/@home'")
+    vm.ok("a snapshot can be made and its change undone", "set -e; echo before > /etc/halal-test; N=$(snapper --no-dbus -c root create -p); echo after > /etc/halal-test; "
+          "snapper --no-dbus -c root undochange $N..0; grep -q before /etc/halal-test; snapper --no-dbus -c root delete $N; rm /etc/halal-test")
     vm.ok("uses the chosen firmware", "[ -d /sys/firmware/efi ]" if vm.opts.firmware == "uefi" else "[ ! -d /sys/firmware/efi ]")
     vm.ok("the new user exists and may use sudo", f"id -nG {USER} | grep -qw sudo")
     vm.ok("the live user is gone", "! id live")

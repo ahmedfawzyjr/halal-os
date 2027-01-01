@@ -75,6 +75,7 @@ qemu-guest-agent
 # Apps and updates
 flatpak
 unattended-upgrades
+snapper
 
 # Installer and what it needs to install offline
 calamares

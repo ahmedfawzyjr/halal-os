@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: https://github.com/ahmedfawzyjr/halal-os.git
     targetRevision: main
-    path: infrastructure
+    path: infrastructure/k8s
   destination:
     server: https://kubernetes.default.svc
     namespace: halal-cloud

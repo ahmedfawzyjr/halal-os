@@ -13,6 +13,26 @@ variable "hcloud_token" {
   sensitive   = true
 }
 
+variable "domain" {
+  type        = string
+  description = "Name that points to the server, for its HTTPS certificate"
+}
+
+variable "ssh_keys" {
+  type        = list(string)
+  description = "Names of the SSH keys in Hetzner Cloud"
+}
+
+variable "ssh_from" {
+  type        = list(string)
+  description = "Networks that may open SSH"
+}
+
+variable "server_type" {
+  type    = string
+  default = "cx23"
+}
+
 provider "hcloud" {
   token = var.hcloud_token
 }
@@ -36,7 +56,7 @@ resource "hcloud_firewall" "halal_fw" {
     direction  = "in"
     protocol   = "tcp"
     port       = "22"
-    source_ips = ["0.0.0.0/0", "::/0"]
+    source_ips = var.ssh_from
   }
   rule {
     direction  = "in"
@@ -50,25 +70,13 @@ resource "hcloud_firewall" "halal_fw" {
     port       = "443"
     source_ips = ["0.0.0.0/0", "::/0"]
   }
-  rule {
-    direction  = "in"
-    protocol   = "tcp"
-    port       = "8080"
-    source_ips = ["10.10.0.0/16"]
-  }
-  rule {
-    direction  = "in"
-    protocol   = "tcp"
-    port       = "8082"
-    source_ips = ["10.10.0.0/16"]
-  }
 }
 
 resource "hcloud_volume" "cloud_backups" {
-  name      = "halal-cloud-backups"
-  size      = 50
-  location  = "fsn1"
-  format    = "ext4"
+  name     = "halal-cloud-backups"
+  size     = 50
+  location = "fsn1"
+  format   = "ext4"
   labels = {
     project = "halal-os"
     role    = "e2ee-backups"
@@ -77,8 +85,9 @@ resource "hcloud_volume" "cloud_backups" {
 
 resource "hcloud_server" "cloud_sync_master" {
   name         = "halal-cloud-sync-master"
-  image        = "debian-12"
-  server_type  = "cx21"
+  image        = "debian-13"
+  server_type  = var.server_type
+  ssh_keys     = var.ssh_keys
   location     = "fsn1"
   firewall_ids = [hcloud_firewall.halal_fw.id]
 
@@ -97,23 +106,18 @@ resource "hcloud_server" "cloud_sync_master" {
     ipv6_enabled = true
   }
 
-  user_data = <<-EOF
-              #!/bin/bash
-              set -e
-              apt-get update && apt-get install -y docker.io docker-compose ufw
-              ufw default deny incoming
-              ufw default allow outgoing
-              ufw allow 22/tcp
-              ufw allow 80/tcp
-              ufw allow 443/tcp
-              ufw --force enable
-              EOF
+  user_data = templatefile("${path.module}/../cloud-init.yaml.tftpl", {
+    domain = var.domain
+    device = "/dev/disk/by-id/scsi-0HC_Volume_${hcloud_volume.cloud_backups.id}"
+  })
+
+  depends_on = [hcloud_network_subnet.halal_services]
 }
 
 resource "hcloud_volume_attachment" "backups_attach" {
   volume_id = hcloud_volume.cloud_backups.id
   server_id = hcloud_server.cloud_sync_master.id
-  automount = true
+  automount = false # cloud-init mounts it
 }
 
 output "server_ipv4" {

@@ -6,7 +6,10 @@ metadata:
   labels:
     app: cloud-orchestrator
 spec:
-  replicas: 2
+  # State is in files on one volume, so exactly one instance may run
+  replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: cloud-orchestrator
@@ -15,6 +18,9 @@ spec:
       labels:
         app: cloud-orchestrator
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 10001
       containers:
         - name: orchestrator
           image: ghcr.io/ahmedfawzyjr/halal-cloud-orchestrator:latest
@@ -46,12 +52,35 @@ spec:
               cpu: "100m"
               memory: "128Mi"
           securityContext:
-            readOnlyRootFilesystem: false
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
             runAsNonRoot: true
             runAsUser: 10001
             capabilities:
               drop:
                 - ALL
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/halal-os/cloud
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: halal-cloud-data
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: halal-cloud-data
+  namespace: halal-cloud
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 20Gi
 ---
 apiVersion: v1
 kind: Service

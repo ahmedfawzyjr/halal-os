@@ -51,7 +51,9 @@ pub fn render_units(opts: &ScheduleOptions) -> Result<(String, String), String> 
         "[Unit]\n\
          Description=Halal OS package updates\n\
          Wants=network-online.target\n\
-         After=network-online.target\n\n\
+         After=network-online.target\n\
+         # Nothing to do until someone adds a repository\n\
+         ConditionPathExists={}\n\n\
          [Service]\n\
          Type=oneshot\n\
          ExecStart={} update --root {}{} --json\n\
@@ -60,7 +62,12 @@ pub fn render_units(opts: &ScheduleOptions) -> Result<(String, String), String> 
          NoNewPrivileges=yes\n\
          PrivateTmp=yes\n\
          ProtectHome=yes\n",
-        opts.binary, opts.target_root, limit
+        Path::new(&opts.target_root)
+            .join("etc/halalpkg/repos.json")
+            .display(),
+        opts.binary,
+        opts.target_root,
+        limit
     );
     let timer = format!(
         "[Unit]\n\

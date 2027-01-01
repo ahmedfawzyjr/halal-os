@@ -4,7 +4,7 @@ polkit.addRule(function (action, subject) {
   if (action.id === "org.freedesktop.systemd1.manage-units" &&
       subject.user === "halal" &&
       action.lookup("verb") === "start" &&
-      /^(halal-store-(install|remove)@[a-z0-9][a-z0-9-]{1,48}|halal-update@[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}|halal-update-rollback)\.service$/.test(action.lookup("unit"))) {
+      /^(halal-store-(install|beta|remove)@[a-z0-9][a-z0-9-]{1,48}|halal-update@[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}|halal-update-rollback)\.service$/.test(action.lookup("unit"))) {
     return polkit.Result.YES;
   }
 });

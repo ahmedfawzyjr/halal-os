@@ -1,0 +1,8 @@
+[Unit]
+Description=Halal Store: install the test version of %i
+# Started by halal-store.service through the rule in /etc/polkit-1/rules.d/50-halal.rules
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/app-store -package-action beta -slug %i
+TimeoutStartSec=30min

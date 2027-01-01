@@ -11,11 +11,21 @@ All notable changes to the Halal OS project are documented in this file.
 - **Halal Cloud service**: files, sharing, documents, accounts, sign-on, backups and encrypted sync (`docs/api-cloud.md`).
 - **Store and updates**: real package installs, and signed releases with rollback (`docs/releasing.md`).
 - **Installed system**: Btrfs with snapshots, and a Halal OS login screen.
+- **Desktop**: a Today widget and a lock screen with prayer times, an on-screen keyboard, screen sharing by invitation.
+- **Control by voice**: names, numbers, scrolling and typing in Arabic and English. Speech is recognised on the computer with whisper.cpp.
+- **Amina, My worship, Files and Cloud, Browser windows**: they now work with the real services.
+- **Secure Boot**: the image and the installed system start with it on.
+- **Protection**: on-access scanning, a ransomware guard, filter lists with 98,519 domains, private network card addresses, a hardened kernel command line.
+- **Store**: test versions from Debian backports and Flathub beta, and private statistics that are off until chosen.
+- **Management server**: devices, policies, classes and reports for schools and companies.
+- **Rust tools**: mounted vaults and versions (`halalfs`), signed repositories (`halalpkg`), isolation (`halal-runtime`), FIDO2 and fingerprint login (`halaldm`).
 
 ### Removed
 - `org.halalos.safa.json`, a native messaging host that Chromium could not load.
 
 ### Fixed
+- **Store window**: it never read the service's catalog and always showed a built-in list with invented versions, sizes and a "verified" mark.
+- **Invented content**: simulated terminal and browser windows, fake privacy scores, battery level, gold price and settings are gone.
 - **Safa proxy**: it dropped the bodies of forms, cut idle connections after 5 seconds and damaged compressed or chunked pages.
 - **Quran recitation**: a synthetic tone was played when the recitation could not be loaded. The reader now says so instead.
 - **Desktop prayer & date widgets**: they showed fixed sample values (15 Dhul-Hijjah 1447, 12 September 2026, Fajr 04:12). They now show today's computed prayer times, next prayer, Hijri and Gregorian dates.

@@ -28,7 +28,14 @@ var (
 	errBuiltin  = errors.New("this app is part of Halal OS and cannot be installed or removed separately")
 )
 
-const flathubRepo = "https://dl.flathub.org/repo/flathub.flatpakrepo"
+const (
+	flathubRepo     = "https://dl.flathub.org/repo/flathub.flatpakrepo"
+	flathubBetaRepo = "https://dl.flathub.org/beta-repo/flathub-beta.flatpakrepo"
+)
+
+// backportsList holds newer versions, rebuilt by Debian for this release. apt
+// takes nothing from it unless asked with -t.
+var backportsList = "/etc/apt/sources.list.d/halal-backports.list"
 
 func (s Source) check() error {
 	switch s.Type {
@@ -98,6 +105,14 @@ func packageCommands(action string, src Source) ([][]string, error) {
 	switch action + " " + src.Type {
 	case "install apt":
 		return [][]string{{"apt-get", "update"}, {"apt-get", "install", "-y", "--no-remove", "--", src.Package}}, nil
+	case "beta apt":
+		return [][]string{{"apt-get", "update"}, {"apt-get", "install", "-y", "--no-remove", "-t", "stable-backports", "--", src.Package}}, nil
+	case "beta flatpak":
+		return [][]string{
+			{"flatpak", "remote-add", "--system", "--if-not-exists", "flathub", flathubRepo},
+			{"flatpak", "remote-add", "--system", "--if-not-exists", "flathub-beta", flathubBetaRepo},
+			{"flatpak", "install", "--system", "--noninteractive", "flathub-beta", src.Package},
+		}, nil
 	case "remove apt":
 		return [][]string{{"apt-get", "remove", "-y", "--", src.Package}}, nil
 	case "install flatpak":
@@ -111,6 +126,16 @@ func packageCommands(action string, src Source) ([][]string, error) {
 	return nil, fmt.Errorf("unknown action %q", action)
 }
 
+// backportsSource names the backports of the Debian release in os-release.
+func backportsSource(release string) (string, error) {
+	for _, line := range strings.Split(release, "\n") {
+		if name, ok := strings.CutPrefix(line, "VERSION_CODENAME="); ok && slugRE.MatchString(strings.Trim(name, `"`)) {
+			return fmt.Sprintf("deb http://deb.debian.org/debian %s-backports main contrib\n", strings.Trim(name, `"`)), nil
+		}
+	}
+	return "", errors.New("this system has no test versions: its Debian release is unknown")
+}
+
 // runPackageAction is the root side, started by the systemd unit.
 func runPackageAction(action, slug string) error {
 	for _, app := range defaultCatalog() {
@@ -120,6 +145,20 @@ func runPackageAction(action, slug string) error {
 		commands, err := packageCommands(action, app.Source)
 		if err != nil {
 			return err
+		}
+		if action == "beta" && app.Source.Type == "apt" {
+			release, err := os.ReadFile("/etc/os-release")
+			if err != nil {
+				return err
+			}
+			list, err := backportsSource(string(release))
+			if err != nil {
+				return err
+			}
+			if err := os.WriteFile(backportsList, []byte(list), 0o644); err != nil {
+				return err
+			}
+			commands[1][5] = strings.Fields(list)[2]
 		}
 		for _, argv := range commands {
 			cmd := exec.Command(argv[0], argv[1:]...)
@@ -172,7 +211,7 @@ func (s *StoreServer) runJob(job *Job, app AppItem) {
 	cancel()
 	version := s.installer.Version(app.Source)
 	s.installLock.Unlock()
-	if err == nil && (version != "") != (job.Action == "install") {
+	if err == nil && (version != "") != (job.Action != "remove") {
 		err = errors.New("the package manager finished but the app's state did not change")
 	}
 
@@ -186,10 +225,10 @@ func (s *StoreServer) runJob(job *Job, app AppItem) {
 	}
 	for i := range s.catalog {
 		if s.catalog[i].Slug == job.Slug {
-			if err == nil && job.Action == "install" {
+			if err == nil && job.Action != "remove" {
 				s.catalog[i].Downloads++
 			}
-			s.catalog[i].Installed = version != ""
+			s.catalog[i].Installed, s.catalog[i].Version = version != "", version
 		}
 	}
 	_ = s.saveCatalogStateLocked()

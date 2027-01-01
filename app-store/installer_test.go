@@ -31,7 +31,7 @@ func (f *fakeInstaller) Apply(_ context.Context, action, slug string) error {
 	for _, app := range defaultCatalog() {
 		if app.Slug == slug {
 			delete(f.versions, app.Source.Package)
-			if action == "install" {
+			if action != "remove" {
 				f.versions[app.Source.Package] = "1.2.3"
 			}
 		}

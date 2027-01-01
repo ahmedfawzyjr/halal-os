@@ -134,7 +134,7 @@ func TestStoreDeveloperSubmitReviewsUpdatesFamilyAndMetrics(t *testing.T) {
 	}
 
 	// Update check
-	upd, _ := json.Marshal(map[string]map[string]string{"installed": {"quran-kareem": "1.0.0"}})
+	upd, _ := json.Marshal(map[string]map[string]string{"installed": {"hadith-companion": "0.9.0"}})
 	ur, err := http.Post(ts.URL+"/api/v1/updates/check", "application/json", bytes.NewReader(upd))
 	if err != nil {
 		t.Fatalf("updates check: %v", err)

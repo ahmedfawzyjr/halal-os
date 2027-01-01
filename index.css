@@ -4872,3 +4872,5 @@ label:focus-within:has(> .cloud-file-input) { outline: 2px solid var(--color-gol
 .safa-page .cloud-form { margin: 0; padding: 14px 0; }
 .access-number { position: fixed; z-index: 100000; pointer-events: none; padding: 1px 6px; border-radius: 4px; background: #ffd54a; color: #111; font: 700 13px/1.4 var(--font-mono); }
 #access-listening { position: fixed; z-index: 99999; inset-block-start: 52px; inset-inline-start: 50%; transform: translateX(-50%); padding: 8px 16px; border-radius: 20px; background: #0f5c50; color: #fff; font-size: 13px; max-width: 80vw; }
+.store-empty { grid-column: 1 / -1; padding: 32px; text-align: center; color: var(--color-text-secondary); }
+.store-analytics { font-size: 13px; line-height: 1.6; }

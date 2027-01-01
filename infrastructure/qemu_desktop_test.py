@@ -252,6 +252,7 @@ def test_desktop_parts(vm):
     time.sleep(8)
     vm.screenshot("lock")
     vm.ok("the lock screen has its prayer times", "! grep -i 'prayerwall.*error\\|error.*prayerwall' /tmp/lock.log; pkill -f kscreenlocker_greet")
+    vm.ok("updates are scheduled", "systemctl is-active halalpkg-update.timer apt-daily-upgrade.timer && systemctl start halalpkg-update.service")
     for page, program in (("screen-keyboard", "onboard"), ("share-screen", "krfb")):
         vm.sh(f"nohup halal-settings halal-settings:{page} >/dev/null 2>&1 &", "live")
         vm.wait(f"{program} starts", lambda p=program: vm.sh(f"pgrep -u live -f {p}")[0] == 0, 30)
@@ -275,8 +276,8 @@ def test_protection(vm):
 
 def test_store(vm):
     """Installs and removes a real Debian package through the store's own service."""
-    def job(action):
-        vm.ok(f"the store accepts {action}", f"curl -fsS -X POST -d '{{\"app_id\":\"keepassxc\"}}' "
+    def job(action, channel=""):
+        vm.ok(f"the store accepts {action} {channel}", f"curl -fsS -X POST -d '{{\"app_id\":\"keepassxc\",\"channel\":\"{channel}\"}}' "
               f"http://127.0.0.1:8080/api/v1/{action} | python3 -c 'import json,sys; print(json.load(sys.stdin)[\"data\"][\"id\"])' > /tmp/job")
 
         def ended():
@@ -291,6 +292,9 @@ def test_store(vm):
     vm.ok("KeePassXC runs", "keepassxc --version", "live")
     job("uninstall")
     vm.ok("KeePassXC is gone", "! command -v keepassxc")
+    job("install", "beta")
+    vm.ok("a test version comes from the backports", "apt-cache policy keepassxc | grep -q backports && keepassxc --version", "live")
+    job("uninstall")
     vm.ok("the store may start no other unit", "! runuser -u halal -- systemctl --no-ask-password start ssh.service halal-store-install@..service 2>/dev/null")
 
 

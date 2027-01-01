@@ -206,6 +206,9 @@ systemctl disable tor.service
 halal-security --protection-install /home
 halal-security --schedule-install /home --cron 'Mon 13:30'
 
+# Daily updates from the repositories that someone adds with halalpkg repo-add
+halalpkg schedule-install
+
 systemctl enable halal-device-agent.service halal-browser-setup.service halal-ai.service halal-firewall.service halal-store.service halal-cloud.service \
     halal-microservices.service halal-shell.service halal-browser-proxy.service
 

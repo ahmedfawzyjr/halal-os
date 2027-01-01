@@ -1562,13 +1562,13 @@
             <div class="store-toolbar">
               <div class="store-tabs" role="tablist" aria-label="Store Views">
                 <button type="button" class="store-tab-btn active" id="store-tab-catalog" onclick="switchStoreTab('catalog')">
-                  <i class="ti ti-apps"></i> Curated Catalog (<span id="store-total-count">24</span>)
+                  <i class="ti ti-apps"></i> Catalog (<span id="store-total-count">0</span>)
                 </button>
                 <button type="button" class="store-tab-btn" id="store-tab-developer" onclick="switchStoreTab('developer')">
                   <i class="ti ti-code-plus"></i> Developer Portal
                 </button>
               </div>
-              <input type="search" id="store-search-input" class="store-search-input" placeholder="Search verified FOSS & Islamic apps..." oninput="filterStoreApps(this.value)" aria-label="Search Halal Store">
+              <input type="search" id="store-search-input" class="store-search-input" placeholder="Search apps" oninput="filterStoreApps(this.value)" aria-label="Search Halal Store">
               <button type="button" class="btn btn-sm" onclick="loadHalalStoreCatalog()" aria-label="Refresh Store Catalog"><i class="ti ti-refresh"></i> Sync</button>
             </div>
             <div class="store-categories" id="store-categories-bar">
@@ -1583,7 +1583,7 @@
             </div>
             <div id="store-catalog-panel" class="store-grid"></div>
             <div id="store-developer-panel" class="store-dev-panel" style="display: none;">
-              <div class="store-sdk-box"># Scaffold, validate &amp; generate signed submission with Halal OS Developer SDK:
+              <div class="store-sdk-box"># Scaffold, validate &amp; prepare a submission with Halal OS Developer SDK:
 python sdk/halal_sdk.py init my-app --id org.example.app --name "My Halal App"
 python sdk/halal_sdk.py validate my-app
 python sdk/halal_sdk.py submission my-app</div>
@@ -1604,6 +1604,7 @@ python sdk/halal_sdk.py submission my-app</div>
                 <input class="store-search-input full-row" id="dev-perms" placeholder="Comma-separated permissions (e.g. local_storage,audio)" value="local_storage">
                 <button type="submit" class="btn btn-primary full-row" style="justify-content:center;"><i class="ti ti-upload"></i> Submit to Ed25519 Verification Gate</button>
               </form>
+              <div id="store-analytics" class="store-analytics"></div>
               <div id="dev-submit-status" style="font-size: 12px; color: var(--color-emerald-active);"></div>
             </div>
           </div>

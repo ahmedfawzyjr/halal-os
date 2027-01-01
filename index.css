@@ -5223,11 +5223,11 @@ html[dir="rtl"] .ilm-quick-link:hover {
 button.cloud-row { cursor: pointer; justify-content: flex-start; }
 .cloud-row > i { font-size: 20px; color: var(--color-emerald-active); }
 .cloud-row .settings-row-info { flex: 1; min-width: 0; }
-.cloud-row .settings-row-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; text-align: match-parent; }
+.cloud-row .settings-row-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cloud-row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .cloud-empty { padding: 32px 20px; text-align: center; color: var(--color-text-muted); font-size: 13px; }
 .cloud-form { display: flex; flex-direction: column; gap: 12px; padding: 20px; max-width: 460px; width: 100%; margin-inline: auto; overflow-y: auto; }
-.cloud-list .cloud-form { margin: 0; padding: 0 0 12px; }
+.cloud-list .cloud-form { flex-shrink: 0; margin: 0; padding: 0 0 12px; }
 .cloud-list h3 { font-size: 14px; margin-top: 8px; }
 .cloud-inline { flex-direction: row; flex-wrap: wrap; align-items: end; max-width: none; font-size: 12px; }
 .cloud-inline .cloud-field input { width: 90px; }

@@ -6,6 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { spawnSync } = require('child_process');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const INFRA_DIR = path.join(ROOT_DIR, 'infrastructure');
@@ -184,7 +185,7 @@ suite('8. Live desktop, browser & disk installer', () => {
     // No account with a known password may reach the installed system
     assert(/useradd --system [^\n]*halal$/m.test(script) && !/halal:\$?\{?[^"\n]*" \| chpasswd/.test(script), 'The halal service account has no password');
     const cleanup = read(INSTALLER_DIR, 'modules', 'shellprocess.conf');
-    const liveOnly = ['etc/lightdm/lightdm.conf.d/90-halal-live.conf', 'etc/sudoers.d/halal-live', 'usr/share/applications/halal-installer.desktop', 'usr/local/bin/halal-install'];
+    const liveOnly = ['etc/lightdm/lightdm.conf.d/90-halal-live.conf', 'etc/sudoers.d/halal-live', 'usr/share/applications/halal-installer.desktop', 'usr/local/bin/halal-install', 'usr/local/lib/halal-install'];
     for (const f of liveOnly) {
         assert(fs.existsSync(path.join(rootfs, f)) && cleanup.includes(`/${f}`), `Installer removes live-only /${f}`);
     }
@@ -196,6 +197,21 @@ suite('8. Live desktop, browser & disk installer', () => {
     assert(before('unpackfs', 'removeuser') && before('removeuser', 'users'), 'Live user is removed before the real user is created');
     assert(before('shellprocess', 'initramfs') && before('initramfs', 'bootloader'), 'Live packages go before the initramfs is built');
     assert(read(INSTALLER_DIR, 'modules', 'unpackfs.conf').includes('/run/live/medium/live/filesystem.squashfs'), 'Installer copies the live image');
+
+    // Calamares asks for a partition up to the last sector; GPT needs that space
+    if (spawnSync('sfdisk', ['--version']).status === 0) {
+        const disk = path.join(fs.mkdtempSync(path.join(require('os').tmpdir(), 'halal-disk-')), 'disk.img');
+        fs.writeFileSync(disk, '');
+        fs.truncateSync(disk, 1 << 30);
+        const real = spawnSync('sh', ['-c', 'command -v sfdisk'], { encoding: 'utf8' }).stdout.trim();
+        const sfdisk = (args, input) => spawnSync(path.join(rootfs, 'usr/local/lib/halal-install/sfdisk'), [...args, disk], { input, encoding: 'utf8', env: { ...process.env, HALAL_SFDISK: real } });
+        sfdisk(['--wipe=always'], 'label: gpt\nwrite\n');
+        assert(sfdisk(['--force', '--append'], 'start=4096 size=614400\nwrite\n').stdout.includes('Created a new partition 1'), 'A partition inside the disk is made as asked');
+        assert(sfdisk(['--force', '--append'], `start=618496 size=${(1 << 21) - 618496}\nwrite\n`).stdout.includes('Created a new partition 2'), 'A partition up to the end of the disk leaves room for GPT');
+        const table = sfdisk(['-d']).stdout;
+        assert(/disk.img1 : start= +4096, size= +614400,/.test(table) && table.includes(`size=${String((1 << 21) - 33 - 618496).padStart(12)}`), 'Only the last partition was shortened');
+        fs.rmSync(path.dirname(disk), { recursive: true });
+    }
 
     const branding = read(BRANDING_DIR, 'branding.desc');
     for (const key of ['sidebarBackground', 'sidebarText', 'sidebarTextSelect', 'sidebarTextHighlight']) {

@@ -320,7 +320,8 @@ def test_store(vm):
     job("uninstall")
     vm.ok("KeePassXC is gone", "! command -v keepassxc")
     job("install", "beta")
-    vm.ok("a test version comes from the backports", "apt-cache policy keepassxc | grep -q backports && keepassxc --version", "live")
+    vm.ok("a test version comes from the backports", "set -e; keepassxc --version; P=$(apt-cache policy); echo \"$P\" | grep -q bookworm-backports; "
+          "I=$(dpkg-query -Wf '${Version}' keepassxc); N=$(apt-cache madison keepassxc | grep backports | head -1 | cut -d'|' -f2 | tr -d ' '); echo \"installed $I, backports $N\"; [ -z \"$N\" ] || [ \"$I\" = \"$N\" ]")
     job("uninstall")
     vm.ok("the store may start no other unit", "! runuser -u halal -- systemctl --no-ask-password start ssh.service halal-store-install@..service 2>/dev/null")
 
@@ -384,16 +385,20 @@ def install(vm):
     time.sleep(20)
     vm.screenshot("installing")
 
-    started = last = time.time()
+    started = changed = time.time()
+    job = ""
 
     def finished():
-        nonlocal last
-        if time.time() - last > 30:
-            last = time.time()
-            load = " ".join(vm.sh("free -m | tail -n 2; cat /proc/loadavg")[1].split())
-            print(f"    {last - started:.0f}s: {load}", flush=True)
-        if vm.sh(f"{log} | grep -q 'Installation failed'")[0] == 0:
+        nonlocal changed, job
+        now = vm.sh(f"({log}) | grep -o 'Starting job.*' | tail -n 1")[1]
+        if now != job:
+            job, changed = now, time.time()
+            print(f"    {changed - started:.0f}s: {job}", flush=True)
+        if vm.sh(f"({log}) | grep -q 'Installation failed'")[0] == 0:
             raise Failed("the installer reported a failure")
+        if time.time() - changed > 300:
+            print(vm.sh("ps axfww -o pid,stat,wchan:25,etime,args | grep -v ' \\[' | grep -A40 '[c]alamares'; findmnt -R /tmp/calamares-root*; cat /tmp/installer.log | tail -n 20")[1], file=sys.stderr)
+            raise Failed(f"the installer stands still: {job}")
         return vm.sh("findmnt -rno TARGET | grep -q /tmp/calamares-root")[0] != 0
 
     vm.wait("the installer to finish", finished, vm.opts.timeout * 2)
@@ -411,7 +416,7 @@ def test_installed(vm):
     vm.ok("uses the chosen firmware", "[ -d /sys/firmware/efi ]" if vm.opts.firmware == "uefi" else "[ ! -d /sys/firmware/efi ]")
     vm.ok("the new user exists and may use sudo", f"id -nG {USER} | grep -qw sudo")
     vm.ok("the live user is gone", "! id live")
-    vm.ok("no live-only file is left", "! ls /etc/sudoers.d/halal-live /etc/lightdm/lightdm.conf.d/90-halal-live.conf /usr/local/bin/halal-install 2>/dev/null")
+    vm.ok("no live-only file is left", "! ls /etc/sudoers.d/halal-live /etc/lightdm/lightdm.conf.d/90-halal-live.conf /usr/local/bin/halal-install /usr/local/lib/halal-install /usr/sbin/sfdisk.real 2>/dev/null")
     vm.ok("live-boot and the installer are gone", "! dpkg -s live-boot 2>/dev/null | grep -q 'ok installed' && ! dpkg -s calamares 2>/dev/null | grep -q 'ok installed'")
     vm.ok("root and halal have no password", "! getent shadow root halal | grep -q ':\\$'")
     vm.check_services()

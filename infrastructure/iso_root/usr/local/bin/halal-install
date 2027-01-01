@@ -1,8 +1,12 @@
 #!/bin/bash
 # Starts the disk installer from the live session.
-# udisks opens every partition the moment it appears. That can make the next
-# change of the partition table fail, so it rests while the installer runs.
+if [ ! -e /usr/sbin/sfdisk.real ]; then
+    # Only the live session, which is in memory, gets the stand-in
+    sudo mv /usr/sbin/sfdisk /usr/sbin/sfdisk.real
+    sudo install -m 755 /usr/local/lib/halal-install/sfdisk /usr/sbin/sfdisk
+fi
+# udisks opens partitions as soon as they appear; it rests while the disk is divided
 sudo systemctl --runtime mask --now udisks2.service
 trap 'sudo systemctl --runtime unmask udisks2.service' EXIT
-sudo udevadm settle --timeout=10
-sudo -E calamares -D6 "$@"
+# A computer that goes to sleep halfway is left without a system
+sudo -E systemd-inhibit --what=idle:sleep --who="Halal OS" --why="Installing" calamares -D6 "$@"

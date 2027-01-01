@@ -55,7 +55,7 @@ async function runTestSuite() {
     const swContent = fs.readFileSync(swPath, 'utf8');
     assert(swContent.includes('halal-os-v2.0.0-core'), 'sw.js contains cache version definition');
     assert(swContent.includes('stale-while-revalidate') || swContent.includes('caches.open'), 'sw.js handles offline caching');
-    assert(swContent.includes('8080') && swContent.includes('8088'), 'sw.js bypasses local daemon microservice ports');
+    assert(swContent.includes('self.location.origin') && swContent.includes('api'), 'sw.js never caches other origins or service answers');
   }
 
   const htmlPath = path.join(ROOT_DIR, 'index.html');

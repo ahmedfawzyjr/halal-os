@@ -5778,7 +5778,6 @@ function escapeHtml(str) {
 document.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => {
     initQiblaDragRotation();
-    loadQuranSurah(1);
     updateQiblaDisplay(30.0444, 31.2357, "Cairo, Egypt");
     calculateZakat();
     renderZakatLedger();

@@ -16,7 +16,8 @@ const up = () => new Promise((resolve) => { http.get(`http://127.0.0.1:${PORT}/`
   const server = spawn(process.execPath, [path.join(__dirname, '..', 'desktop-shell.js'), '--port', String(PORT)], { stdio: 'ignore' });
   for (let i = 0; i < 50 && !(await up()); i++) await new Promise((r) => setTimeout(r, 100));
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  // A service worker would fetch the recitation past the route below
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
   page.setDefaultTimeout(15000);
   await page.route('https://everyayah.com/**', (route) => route.abort());
   const errors = [];
@@ -48,6 +49,12 @@ const up = () => new Promise((resolve) => { http.get(`http://127.0.0.1:${PORT}/`
     });
     assert.deepStrictEqual(shown, source);
     assert.ok(marks > 1000, String(marks));
+  });
+  await test('the last surah is kept when the page opens again', async () => {
+    await open();
+    await page.waitForSelector('#verse-card-2-286');
+    await page.waitForTimeout(700);
+    assert.strictEqual(await page.locator(`${list} article`).count(), 286);
   });
   await test('the translation changes with its credit and is kept', async () => {
     await page.selectOption('#quran-translation-select', 'fr');

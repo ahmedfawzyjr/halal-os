@@ -150,30 +150,25 @@ console.log('\n[Suite 2] Quran Audio Engine & Dataset Integrity');
 // Load Quran dataset and helpers from app.js
 const appJsContent = fs.readFileSync(path.join(ROOT_DIR, 'app.js'), 'utf8');
 
-runTest('app.js defines comprehensive SURAH_DATA with 11 Surahs', () => {
-  assert(appJsContent.includes('const SURAH_DATA ='), 'SURAH_DATA must be defined');
-  
-  // Extract and eval the dataset in a safe sandbox
-  const match = appJsContent.match(/const SURAH_DATA\s*=\s*(\{[\s\S]*?\n\s*\});/);
-  assert(match, 'SURAH_DATA declaration must be extracted');
-  const dataset = eval('(' + match[1] + ')');
-  
-  const expectedSurahs = [1, 2, 36, 55, 67, 103, 108, 109, 112, 113, 114];
-  expectedSurahs.forEach(id => {
-    assert(dataset[id], `Surah ${id} must exist in SURAH_DATA`);
-    assert(dataset[id].name_ar, `Surah ${id} must have Arabic name`);
-    assert(dataset[id].name_en, `Surah ${id} must have English name`);
-    assert(Array.isArray(dataset[id].verses), `Surah ${id} must have verses array`);
-    assert(dataset[id].verses.length > 0, `Surah ${id} must contain verses`);
-    
-    // Check verse properties
-    dataset[id].verses.forEach(v => {
-      assert(typeof v.number === 'number', `Verse in Surah ${id} must have numeric number`);
-      assert(typeof v.text_ar === 'string' && v.text_ar.length > 0, `Verse ${v.number} must have Arabic text`);
-      assert(typeof v.text_en === 'string' && v.text_en.length > 0, `Verse ${v.number} must have English translation`);
-      assert(typeof v.tafsir === 'string' && v.tafsir.length > 0, `Verse ${v.number} must have Tafsir`);
-    });
-  });
+runTest('The Quran data is complete: 114 surahs, 6236 verses in every edition, unchanged files', () => {
+  const zlib = require('zlib');
+  const crypto = require('crypto');
+  const dir = path.join(ROOT_DIR, 'islamic', 'data');
+  const read = (name) => {
+    const raw = fs.readFileSync(path.join(dir, name));
+    return JSON.parse(name.endsWith('.gz') ? zlib.gunzipSync(raw) : raw);
+  };
+  const meta = read('quran/meta.json');
+  assert.strictEqual(meta.surahs.length, 114);
+  for (const edition of ['ar', 'en', 'fr', 'id', 'ur']) {
+    const { surahs } = read(`quran/${edition}.json`);
+    assert.deepStrictEqual(surahs.map((s) => s.length), meta.surahs.map((s) => s.verses), edition);
+    assert(surahs.flat().length === 6236 && surahs.flat().every((v) => v.trim()), `${edition} has an empty verse`);
+  }
+  const { files } = read('manifest.json');
+  for (const [name, entry] of Object.entries(files)) {
+    assert.strictEqual(crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, name))).digest('hex'), entry.sha256 || entry, name);
+  }
 });
 
 runTest('RECITERS_MAP defines 4 prominent Qaris with valid EveryAyah directories', () => {
@@ -211,7 +206,7 @@ runTest('EveryAyah audio CDN URL formatting adheres to 3-digit zero-padding form
   assert.strictEqual(urlMulk10, 'https://everyayah.com/data/Husary_128kbps/067010.mp3');
 });
 
-runTest('Quran playback state machine supports all repeat modes, speeds, and synth fallback', () => {
+runTest('Quran playback supports all repeat modes and speeds, and never plays anything but a recitation', () => {
   assert(appJsContent.includes('function playAyahAudio('), 'playAyahAudio must be declared');
   assert(appJsContent.includes('function toggleQuranPlay()'), 'toggleQuranPlay must be declared');
   assert(appJsContent.includes('function nextQuranAyah()'), 'nextQuranAyah must be declared');
@@ -219,8 +214,8 @@ runTest('Quran playback state machine supports all repeat modes, speeds, and syn
   assert(appJsContent.includes('function stopQuranAudio()'), 'stopQuranAudio must be declared');
   assert(appJsContent.includes('function cycleQuranRepeatMode()'), 'cycleQuranRepeatMode must be declared');
   assert(appJsContent.includes('function changeQuranPlaybackSpeed('), 'changeQuranPlaybackSpeed must be declared');
-  assert(appJsContent.includes('function playOfflineAyahSynth()'), 'playOfflineAyahSynth must be declared');
-  assert(appJsContent.includes('function loadQuranSurah('), 'loadQuranSurah must be declared');
+  assert(!appJsContent.includes('Synth('), 'no synthetic sound may stand in for the Quran');
+  assert(appJsContent.includes('function reciteFailed()'), 'a failed recitation must be reported');
 });
 
 // -------------------------------------------------------------

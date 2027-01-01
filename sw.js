@@ -10,6 +10,7 @@ const STATIC_ASSETS = [
   './index.html',
   './index.css',
   './app.js',
+  './quran.js',
   './system.js',
   './access.js',
   './assets/icons/tabler/tabler-icons.css',

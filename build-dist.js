@@ -10,6 +10,7 @@ const filesToCopy = [
   'index.html',
   'index.css',
   'app.js',
+  'quran.js',
   'system.js',
   'access.js',
   'manifest.json',
@@ -35,6 +36,9 @@ dirsToCopy.forEach(dir => {
     console.log(`[build-dist] Copied ${dir}/ -> dist/${dir}/`);
   }
 });
+
+// The Quran and hadith texts, with their terms
+fs.cpSync(path.join(__dirname, 'islamic', 'data'), path.join(distDir, 'islamic', 'data'), { recursive: true });
 
 // Copy Mosque Edition kiosk
 const mosqueSrc = path.join(__dirname, 'editions', 'mosque');

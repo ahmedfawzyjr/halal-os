@@ -20,6 +20,7 @@ const up = () => new Promise((resolve) => { http.get(`http://127.0.0.1:${PORT}/`
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const open = async () => {
+    await page.route('https://**', (route) => route.abort());
     await page.goto(`http://127.0.0.1:${PORT}/`);
     await page.evaluate(() => {
       for (const id of ['boot-screen', 'setup-wizard']) document.getElementById(id).style.display = 'none';

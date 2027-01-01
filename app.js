@@ -776,45 +776,6 @@ const internalHadithDb = [
   { text: "\"A good word is charity.\" (Sahih al-Bukhari 2989)", grade: "Sahih" }
 ];
 
-// Quran Surahs local content data
-const surahData = {
-  1: {
-    name: "Surah Al-Fatiha",
-    arabicName: "سورة الفاتحة",
-    verses: [
-      { num: 1, ar: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ", en: "In the name of Allah, the Entirely Merciful, the Especially Merciful.", tafsir: "The opening Surah of the Quran, starting with Allah's name. Essential to recite in every prayer unit." },
-      { num: 2, ar: "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", en: "[All] praise is [due] to Allah, Lord of the worlds -", tafsir: "Expression of supreme gratitude for Allah's grace and sustainment of all creation." },
-      { num: 3, ar: "الرَّحْمَنِ الرَّحِيمِ", en: "The Entirely Merciful, the Especially Merciful,", tafsir: "Declaration of His mercy, which encompasses all creations and is specialized to the believers." },
-      { num: 4, ar: "مَالِكِ يَوْمِ الدِّينِ", en: "Sovereign of the Day of Recompense.", tafsir: "Signifies His absolute authority and judgment on the Day of Resurrection." }
-    ]
-  },
-  112: {
-    name: "Surah Al-Ikhlas",
-    arabicName: "سورة الإخلاص",
-    verses: [
-      { num: 1, ar: "قُلْ هُوَ اللَّهُ أَحَدٌ", en: "Say, \"He is Allah, [who is] One,", tafsir: "Declares Tawhid — absolute oneness and unique singularity of God." },
-      { num: 2, ar: "اللَّهُ الصَّمَدُ", en: "Allah, the Eternal Refuge.", tafsir: "He is self-sufficient, and all of creation depends on Him for their needs." },
-      { num: 3, ar: "لَمْ يَلِدْ وَلَمْ يُولَدْ", en: "He neither begets nor is born,", tafsir: "Denies any offspring or parental lineage, separating Him completely from created attributes." },
-      { num: 4, ar: "وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ", en: "Nor is there to Him any equivalent.\"", tafsir: "Nothing is equal, comparable, or rival to Allah in any manner." }
-    ]
-  },
-  113: {
-    name: "Surah Al-Falaq",
-    arabicName: "سورة الفلق",
-    verses: [
-      { num: 1, ar: "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ", en: "Say, \"I seek refuge in the Lord of daybreak", tafsir: "Seeking shelter in God who splits the darkness with the light of morning." },
-      { num: 2, ar: "مِن شَرِّ مَا خَلَقَ", en: "From the evil of that which He created", tafsir: "Refuge from any harm that created entities, human or unseen, might inflict." }
-    ]
-  },
-  114: {
-    name: "Surah An-Nas",
-    arabicName: "سورة الناس",
-    verses: [
-      { num: 1, ar: "قُل * أَعُوذُ بِرَبِّ النَّاسِ", en: "Say, \"I seek refuge in the Lord of mankind,", tafsir: "Refuge in the Creator who manages, guides, and owns all of humanity." },
-      { num: 2, ar: "مَلِكِ النَّاسِ", en: "The Sovereign of mankind,", tafsir: "Reaffirming His absolute dominion over human affairs." }
-    ]
-  }
-};
 
 // Files data system for Hafiz File Manager
 const filesData = {
@@ -1111,7 +1072,6 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   // Populate Quran initial surah
-  loadQuranSurah("1");
 
   // Populate Zakat default calculations
   calculateZakat();
@@ -1894,40 +1854,6 @@ function toggleBrowserShieldDropdown() {
   el.style.display = el.style.display === "none" ? "flex" : "none";
 }
 
-function searchBrowserQuran() {
-  const searchInput = document.getElementById("browser-search-input").value.trim().toLowerCase();
-  const resultsPane = document.getElementById("browser-quran-result-pane");
-  
-  if (searchInput === "") {
-    resultsPane.innerHTML = `
-      <div class="quran-verse-block">
-        <div class="quran-arabic-text" style="font-size: 22px;">اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ</div>
-        <div class="quran-translation-text" style="font-size: 12px;">"Read! In the name of your Lord who created" (Surah Al-Alaq 96:1)</div>
-      </div>`;
-    return;
-  }
-
-  let resultsHTML = "";
-  for (let sId in surahData) {
-    const surah = surahData[sId];
-    surah.verses.forEach(v => {
-      if (v.en.toLowerCase().includes(searchInput) || surah.name.toLowerCase().includes(searchInput)) {
-        resultsHTML += `
-          <div class="quran-verse-block">
-            <div style="font-size: 10px; color: var(--color-gold-light); margin-bottom:4px;">${surah.name} (${sId}:${v.num})</div>
-            <div class="quran-arabic-text" style="font-size: 20px;">${v.ar}</div>
-            <div class="quran-translation-text" style="font-size: 12px;">"${v.en}"</div>
-          </div>`;
-      }
-    });
-  }
-
-  if (resultsHTML === "") {
-    resultsPane.innerHTML = `<div style="font-size:12px; color:var(--color-text-muted); text-align:center; padding: 12px;">No matches found. Try searching 'Lord' or 'refuge'.</div>`;
-  } else {
-    resultsPane.innerHTML = resultsHTML;
-  }
-}
 
 // --- 8. HAFIZ FILE SYSTEM INTERACTIVE DIRECTORY ---
 function selectFolder(folderName) {
@@ -2833,121 +2759,6 @@ function toggleAminaVoice() {
 }
 
 // --- 11. ISLAMIC SERVICES INNER TAB LOGIC ---
-// Quran Surah loading
-let showTafsir = false;
-let activeSurahId = "1";
-
-function renderSurahVerses() {
-  const container = document.getElementById("quran-verses-container");
-  container.innerHTML = "";
-
-  const surah = surahData[activeSurahId];
-  let verses = surah.verses;
-
-  if (quranSearchQuery.trim() !== "") {
-    const q = quranSearchQuery.toLowerCase();
-    verses = verses.filter(v => v.ar.includes(q) || v.en.toLowerCase().includes(q) || v.tafsir.toLowerCase().includes(q));
-  }
-
-  if (verses.length === 0) {
-    container.innerHTML = `<div style="text-align: center; color: var(--color-text-muted); font-size: 13px; padding: 20px;">No verses found matching your query.</div>`;
-    return;
-  }
-
-  verses.forEach(v => {
-    const block = document.createElement("div");
-    block.className = "quran-verse-block";
-    block.style.position = "relative";
-    
-    let tafsirHTML = "";
-    if (showTafsir) {
-      tafsirHTML = `<div style="font-size:11px; color: var(--color-gold); background: rgba(255, 255, 255, 0.02); padding: 8px; border-radius: var(--r-small); border-left: 2px solid var(--color-gold); margin-top: 6px;">Tafsir: ${v.tafsir}</div>`;
-    }
-
-    const ref = `${activeSurahId}:${v.num}`;
-    const isBookmarked = quranBookmarks.includes(ref);
-    const bookmarkIcon = isBookmarked ? "ti-bookmark-filled" : "ti-bookmark";
-    const bookmarkColor = isBookmarked ? "var(--color-gold-light)" : "var(--color-text-muted)";
-
-    block.innerHTML = `
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
-        <div class="quran-arabic-text" style="flex: 1;">${v.ar} <span>(${v.num})</span></div>
-        <button class="btn btn-sm" onclick="toggleBookmarkVerse('${ref}')" style="background: none; border: none; padding: 4px; color: ${bookmarkColor}; cursor: pointer;" title="Toggle Bookmark"><i class="ti ${bookmarkIcon}" style="font-size: 16px;"></i></button>
-      </div>
-      <div class="quran-translation-text" style="margin-top: 6px; padding-right: 24px;">${v.en}</div>
-      ${tafsirHTML}
-    `;
-    container.appendChild(block);
-  });
-}
-
-function toggleBookmarkVerse(ref) {
-  const index = quranBookmarks.indexOf(ref);
-  if (index > -1) {
-    quranBookmarks.splice(index, 1);
-    showInshaNotification("Bookmark Removed", `Verse ${ref} removed.`, "info");
-  } else {
-    quranBookmarks.push(ref);
-    showInshaNotification("Bookmark Saved", `Verse ${ref} added to your library.`, "gold");
-  }
-  updateBookmarksUI();
-  renderSurahVerses();
-}
-
-function updateBookmarksUI() {
-  document.getElementById("quran-bookmarks-count").textContent = quranBookmarks.length;
-  const listEl = document.getElementById("quran-bookmarks-list");
-  listEl.innerHTML = "";
-
-  if (quranBookmarks.length === 0) {
-    listEl.innerHTML = `<div style="color: var(--color-text-muted);">No bookmarks saved yet. Click the bookmark icon next to a verse to save it.</div>`;
-    return;
-  }
-
-  quranBookmarks.forEach(ref => {
-    const [surahId, verseNum] = ref.split(":").map(Number);
-    const surahName = surahData[surahId]?.name || `Surah ${surahId}`;
-    const verseText = surahData[surahId]?.verses.find(v => v.num === verseNum)?.en || "";
-    const truncatedText = verseText.length > 50 ? verseText.substring(0, 50) + "..." : verseText;
-
-    const row = document.createElement("div");
-    row.style.display = "flex";
-    row.style.justify = "space-between";
-    row.style.alignItems = "center";
-    row.style.padding = "6px 8px";
-    row.style.background = "rgba(255,255,255,0.02)";
-    row.style.border = "1px solid var(--color-border)";
-    row.style.borderRadius = "4px";
-    row.style.gap = "8px";
-
-    row.innerHTML = `
-      <div style="cursor: pointer; flex: 1;" onclick="jumpToBookmarkedVerse(${surahId}, ${verseNum})">
-        <strong style="color: var(--color-gold-light); font-size: 11px;">${surahName} (${verseNum})</strong>
-        <div style="font-size: 10px; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px;">"${truncatedText}"</div>
-      </div>
-      <button class="btn btn-sm" onclick="toggleBookmarkVerse('${ref}')" style="background:none; border:none; padding:2px; color:var(--color-danger); cursor:pointer;"><i class="ti ti-trash" style="font-size:12px;"></i></button>
-    `;
-    listEl.appendChild(row);
-  });
-}
-
-function jumpToBookmarkedVerse(surahId, verseNum) {
-  loadQuranSurah(surahId.toString());
-  setTimeout(() => {
-    const container = document.getElementById("quran-verses-container");
-    const blocks = container.querySelectorAll(".quran-verse-block");
-    blocks.forEach(block => {
-      if (block.innerHTML.includes(`(${verseNum})`)) {
-        block.scrollIntoView({ behavior: "smooth", block: "center" });
-        block.style.background = "rgba(212, 160, 23, 0.08)";
-        setTimeout(() => {
-          block.style.background = "none";
-        }, 2000);
-      }
-    });
-  }, 100);
-  toggleBookmarksList();
-}
 
 // Prayer Schedule Generation
 function renderPrayersList() {
@@ -4728,196 +4539,6 @@ function initCustomCursor() {
 // 4. Prayer Times & Hijri Calendar Engine
 // ================================================================
 
-/* --- 1. QURAN SURAH DATASET (11 Surahs in Uthmani Script + Tafsir) --- */
-const SURAH_DATA = {
-  1: {
-    id: 1,
-    name_en: "Al-Fatiha",
-    name_ar: "الفاتحة",
-    title: "Surah Al-Fatiha (سورة الفاتحة)",
-    type: "Meccan",
-    total_verses: 7,
-    verses: [
-      { number: 1, text_ar: "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ", text_en: "In the name of Allah, the Entirely Merciful, the Especially Merciful.", tafsir: "The opening of the Quran and the greatest Surah, encapsulating all fundamental Islamic theology and servitude." },
-      { number: 2, text_ar: "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ", text_en: "[All] praise is [due] to Allah, Lord of the worlds.", tafsir: "Praise belongs unconditionally to the Creator and Sustainer of all existence." },
-      { number: 3, text_ar: "ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ", text_en: "The Entirely Merciful, the Especially Merciful.", tafsir: "Ar-Rahman is general mercy for all creation; Ar-Raheem is specific mercy for the believers." },
-      { number: 4, text_ar: "مَـٰلِكِ يَوْمِ ٱلدِّينِ", text_en: "Sovereign of the Day of Recompense.", tafsir: "Absolute ruler and judge on the Day of Resurrection where justice is fully rendered." },
-      { number: 5, text_ar: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", text_en: "It is You we worship and You we ask for help.", tafsir: "The core covenant of Tawhid: devotion exclusively to Allah and seeking assistance only from Him." },
-      { number: 6, text_ar: "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ", text_en: "Guide us to the straight path.", tafsir: "Supplication for steadfastness upon the upright way of divine truth." },
-      { number: 7, text_ar: "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ", text_en: "The path of those upon whom You have bestowed favor, not of those who have evoked [Your] anger or of those who are astray.", tafsir: "The path of prophets and the righteous, avoiding rebellion and misguidance." }
-    ]
-  },
-  2: {
-    id: 2,
-    name_en: "Al-Baqarah (Key Ayat)",
-    name_ar: "البقرة (آيات مختارة)",
-    title: "Surah Al-Baqarah - Ayat Al-Kursi & Amanar-Rasul (سورة البقرة)",
-    type: "Medinan",
-    total_verses: 3,
-    verses: [
-      { number: 255, text_ar: "اللَّهُ لَا إِلَـٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ", text_en: "Allah - there is no deity except Him, the Ever-Living, the Sustainer of [all] existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.", tafsir: "Ayat Al-Kursi (The Throne Verse) is the greatest verse in the Holy Quran, containing ten independent divine attributes of majesty." },
-      { number: 285, text_ar: "آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ ۚ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ ۚ وَقَالُوا سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ", text_en: "The Messenger has believed in what was revealed to him from his Lord, and [so have] the believers. All of them have believed in Allah and His angels and His books and His messengers, [saying], 'We make no distinction between any of His messengers.' And they say, 'We hear and we obey. [We seek] Your forgiveness, our Lord, and to You is the [final] destination.'", tafsir: "First of the two concluding verses of Al-Baqarah, declaring the complete articles of Islamic faith and obedience." },
-      { number: 286, text_ar: "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَا إِن نَّسِينَا أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ ۖ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا ۚ أَنتَ مَوْلَانَا فَانصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ", text_en: "Allah does not charge a soul except [with that within] its capacity. It will have [the consequence of] what [good] it gained, and it will bear [the consequence of] what [evil] it earned. 'Our Lord, do not impose blame upon us if we have forgotten or erred. Our Lord, and lay not upon us a burden like that which You laid upon those before us. Our Lord, and burden us not with that which we have no ability to bear. And pardon us; and forgive us; and have mercy upon us. You are our protector, so give us victory over the disbelieving people.'", tafsir: "The profound closing supplication affirming divine mercy, individual accountability, and seeking refuge and victory in Allah." }
-    ]
-  },
-  36: {
-    id: 36,
-    name_en: "Ya-Sin",
-    name_ar: "يس",
-    title: "Surah Ya-Sin - Verses 1-12 (سورة يس)",
-    type: "Meccan",
-    total_verses: 12,
-    verses: [
-      { number: 1, text_ar: "يسٓ", text_en: "Ya, Seen.", tafsir: "Disjointed letters (Al-Muqatta'at), Allah alone knows their definitive wisdom, pointing to the miraculous nature of the Quran." },
-      { number: 2, text_ar: "وَٱلْقُرْءَانِ ٱلْحَكِيمِ", text_en: "By the wise Qur'an.", tafsir: "An oath by the Quran which is filled with divine wisdom, clear legislation, and undeniable proof." },
-      { number: 3, text_ar: "إِنَّكَ لَمِنَ ٱلْمُرْسَلِينَ", text_en: "Indeed you, [O Muhammad], are from among the messengers,", tafsir: "Direct confirmation from Allah affirming the true prophethood of Muhammad (peace be upon him)." },
-      { number: 4, text_ar: "عَلَىٰ صِرَٰطٍ مَّسْتَقِيمٍ", text_en: "On a straight path.", tafsir: "Established upon the true religion and straight creed." },
-      { number: 5, text_ar: "تَنزِيلَ ٱلْعَزِيزِ ٱلرَّحِيمِ", text_en: "[This is] a revelation of the Exalted in Might, the Merciful,", tafsir: "The Quran descended from the Almighty in retribution and Merciful to His faithful servants." },
-      { number: 6, text_ar: "لِتُنذِرَ قَوْمًا مَّآ أُنذِرَ ءَابَآؤُهُمْ فَهُمْ غَـٰفِلُونَ", text_en: "That you may warn a people whose forefathers were not warned, so they are unaware.", tafsir: "Sent to warn the Arabs who had not received a recent prophet, living in heedlessness." },
-      { number: 7, text_ar: "لَقَدْ حَقَّ ٱلْقَوْلُ عَلَىٰٓ أَكْثَرِهِمْ فَهُمْ لَا يُؤْمِنُونَ", text_en: "Already the word has come into effect upon most of them, so they do not believe.", tafsir: "The divine decree of punishment became deserved due to their persistent rejection." },
-      { number: 8, text_ar: "إِنَّا جَعَلْنَا فِىٓ أَعْنَـٰقِهِمْ أَغْلَـٰلًا فَهِىَ إِلَى ٱلْأَذْقَانِ فَهُم مُّقْمَحُونَ", text_en: "Indeed, We have put shackles on their necks, and they are to their chins, so their heads are held up.", tafsir: "A vivid depiction of spiritual blindness and arrogance that impedes bowing to truth." },
-      { number: 9, text_ar: "وَجَعَلْنَا مِنۢ بَيْنِ أَيْدِيهِمْ سَدًّا وَمِنْ خَلْفِهِمْ سَدًّا فَأَغْشَيْنَـٰهُمْ فَهُمْ لَا يُبْصِرُونَ", text_en: "And We have put before them a barrier and behind them a barrier and covered them, so they do not see.", tafsir: "Spiritual barrier and covering preventing stubborn deniers from observing divine signs." },
-      { number: 10, text_ar: "وَسَوَآءٌ عَلَيْهِمْ ءَأَنذَرْتَهُمْ أَمْ لَمْ تُنذِرْهُمْ لَا يُؤْمِنُونَ", text_en: "And it is all the same for them whether you warn them or do not warn them - they will not believe.", tafsir: "Warning will only benefit those who have an open heart to divine revelation." },
-      { number: 11, text_ar: "إِنَّمَا تُنذِرُ مَنِ ٱتَّبَعَ ٱلذِّكْرَ وَخَشِىَ ٱلرَّحْمَـٰنَ بِٱلْغَيْبِ ۖ فَبَشِّرْهُ بِمَغْفِرَةٍ وَأَجْرٍ كَرِيمٍ", text_en: "You can only warn one who follows the message and fears the Most Merciful unseen. So give him good tidings of forgiveness and noble reward.", tafsir: "Rejoice those who follow the Quran and fear Allah inwardly with glad tidings of paradise." },
-      { number: 12, text_ar: "إِنَّا نَحْنُ نُحْىِ ٱلْمَوْتَىٰ وَنَكْتُبُ مَا قَدَّمُوا۟ وَءَاثَـٰرَهُمْ ۚ وَكُلَّ شَىْءٍ أَحْصَيْنَـٰهُ فِىٓ إِمَامٍ مُّبِينٍ", text_en: "Indeed, it is We who bring the dead to life and record what they have put forth and what they left behind, and all things We have enumerated in a clear register.", tafsir: "Affirmation of resurrection and the preservation of every deed and legacy in the Preserved Tablet." }
-    ]
-  },
-  55: {
-    id: 55,
-    name_en: "Ar-Rahman",
-    name_ar: "الرحمن",
-    title: "Surah Ar-Rahman - Verses 1-16 (سورة الرحمن)",
-    type: "Medinan",
-    total_verses: 16,
-    verses: [
-      { number: 1, text_ar: "ٱلرَّحْمَـٰنُ", text_en: "The Most Merciful", tafsir: "Allah opens with His great name expressing boundless grace." },
-      { number: 2, text_ar: "عَلَّمَ ٱلْقُرْءَانَ", text_en: "Taught the Qur'an,", tafsir: "The greatest gift to mankind is teaching them the Noble Quran." },
-      { number: 3, text_ar: "خَلَقَ ٱلْإِنسَـٰنَ", text_en: "Created man,", tafsir: "Brought human beings into existence with perfect design." },
-      { number: 4, text_ar: "عَلَّمَهُ ٱلْبَيَانَ", text_en: "[And] taught him eloquence.", tafsir: "Endowed humanity with clear speech, intellect, and expression." },
-      { number: 5, text_ar: "ٱلشَّمْسُ وَٱلْقَمَرُ بِحُسْبَانٍ", text_en: "The sun and the moon [move] by precise calculation,", tafsir: "Celestial precision running in ordained mathematical orbits." },
-      { number: 6, text_ar: "وَٱلنَّجْمُ وَٱلشَّجَرُ يَسْجُدَانِ", text_en: "And the stars and trees prostrate.", tafsir: "All creation submits obediently to their Lord." },
-      { number: 7, text_ar: "وَٱلسَّمَآءَ رَفَعَهَا وَوَضَعَ ٱلْمِيزَانَ", text_en: "And the heaven He raised and imposed the balance", tafsir: "Elevated the cosmos and instituted balance and justice." },
-      { number: 8, text_ar: "أَلَّا تَطْغَوْا۟ فِى ٱلْمِيزَانِ", text_en: "That you not transgress within the balance.", tafsir: "Ordering fair dealings and prohibiting injustice." },
-      { number: 9, text_ar: "وَأَقِيمُوا۟ ٱلْوَزْنَ بِٱلْقِسْطِ وَلَا تُخْسِرُوا۟ ٱلْمِيزَانَ", text_en: "And establish weight in justice and do not make deficient the balance.", tafsir: "Maintain equity in all transactions." },
-      { number: 10, text_ar: "وَٱلْأَرْضَ وَضَعَهَا لِلْأَنَامِ", text_en: "And the earth He laid [out] for the creatures.", tafsir: "Made the earth habitable and fertile for all living creatures." },
-      { number: 11, text_ar: "فِيهَا فَـٰكِهَةٌ وَٱلنَّخْلُ ذَاتُ ٱلْأَكْمَامِ", text_en: "Therein is fruit and palm trees having sheaths [of dates]", tafsir: "Providing diverse fruits, dates, and nourishment." },
-      { number: 12, text_ar: "وَٱلْحَبُّ ذُو ٱلْعَصْفِ وَٱلرَّيْحَانُ", text_en: "And grain having husks and scented plants.", tafsir: "Grains for food and sweet-scented plants for joy." },
-      { number: 13, text_ar: "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ", text_en: "So which of the favors of your Lord would you deny?", tafsir: "The profound refrain addressed to mankind and jinn reminding them of countless divine blessings." },
-      { number: 14, text_ar: "خَلَقَ ٱلْإِنسَـٰنَ مِن صَلْصَـٰلٍ كَٱلْفَخَّارِ", text_en: "He created man from clay like [that of] pottery.", tafsir: "Describing the physical origin of humanity from dried clay." },
-      { number: 15, text_ar: "وَخَلَقَ ٱلْجَآنَّ مِن مَّارِجٍ مِّن نَّارٍ", text_en: "And He created the jinn from a smokeless flame of fire.", tafsir: "Describing the creation of the jinn world from smokeless fire." },
-      { number: 16, text_ar: "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ", text_en: "So which of the favors of your Lord would you deny?", tafsir: "Reiterating acknowledgment of divine mastery and grace." }
-    ]
-  },
-  67: {
-    id: 67,
-    name_en: "Al-Mulk",
-    name_ar: "الملك",
-    title: "Surah Al-Mulk - Verses 1-10 (سورة الملك)",
-    type: "Meccan",
-    total_verses: 10,
-    verses: [
-      { number: 1, text_ar: "تَبَـٰرَكَ ٱلَّذِى بِيَدِهِ ٱلْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَىْءٍ قَدِيرٌ", text_en: "Blessed is He in whose hand is dominion, and He is over all things competent -", tafsir: "Exalted is Allah, the Absolute Sovereign of the universe possessing complete omnipotence." },
-      { number: 2, text_ar: "ٱلَّذِى خَلَقَ ٱلْمَوْتَ وَٱلْحَيَوٰةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًا ۚ وَهُوَ ٱلْعَزِيزُ ٱلْغَفُورُ", text_en: "[He] who created death and life to test you [as to] which of you is best in deed - and He is the Exalted in Might, the Forgiving -", tafsir: "Life and death are ordained to test moral sincerity and devotion in action." },
-      { number: 3, text_ar: "ٱلَّذِى خَلَقَ سَبْعَ سَمَـٰوَٰتٍ طِبَاقًا ۖ مَّا تَرَىٰ فِى خَلْقِ ٱلرَّحْمَـٰنِ مِن تَفَـٰوُتٍ ۖ فَٱرْجِعِ ٱلْبَصَرَ هَلْ تَرَىٰ مِن فُطُورٍ", text_en: "[And] who created seven heavens in layers. You do not see in the creation of the Most Merciful any inconsistency. So return [your] vision [to the sky]; do you see any breaks?", tafsir: "The cosmos is created with supreme flawlessness and harmony without cracks or defects." },
-      { number: 4, text_ar: "ثُمَّ ٱرْجِعِ ٱلْبَصَرَ كَرَّتَيْنِ يَنقَلِبْ إِلَيْكَ ٱلْبَصَرُ خَاسِئًا وَهُوَ حَسِيرٌ", text_en: "Then return [your] vision twice again. [Your] vision will return to you humbled while it is fatigued.", tafsir: "Even if scrutinized repeatedly, the observer finds only awe-inspiring perfection." },
-      { number: 5, text_ar: "وَلَقَدْ زَيَّنَّا ٱلسَّمَآءَ ٱلدُّنْيَا بِمَصَـٰبِيحَ وَجَعَلْنَـٰهَا رُجُومًا لِّلشَّيَـٰطِينِ ۖ وَأَعْتَدْنَا لَهُمْ عَذَابَ ٱلسَّعِيرِ", text_en: "And We have certainly beautified the nearest heaven with stars and have made [from] them missiles to drive away the devils and have prepared for them the punishment of the Blaze.", tafsir: "Stars serve as celestial beauty, navigation guidance, and protection." },
-      { number: 6, text_ar: "وَلِلَّذِينَ كَفَرُوا۟ بِرَبِّهِمْ عَذَابُ جَهَنَّمَ ۖ وَبِئْسَ ٱلْمَصِيرُ", text_en: "And for those who disbelieved in their Lord is the punishment of Hell, and wretched is the destination.", tafsir: "Consequence awaiting those who obstinately reject their Creator." },
-      { number: 7, text_ar: "إِذَآ أُلْقُوا۟ فِيهَا سَمِعُوا۟ لَهَا شَهِيقًا وَهِىَ تَفُورُ", text_en: "When they are thrown into it, they hear from it a [dreadful] inhaling while it boils up.", tafsir: "Depiction of the terrifying roar of Hellfire." },
-      { number: 8, text_ar: "تَكَادُ تَمَيَّزُ مِنَ ٱلْغَيْظِ ۖ كُلَّمَآ أُلْقِىَ فِيهَا فَوْجٌ سَأَلَهُمْ خَزَنَتُهَآ أَلَمْ يَأْتِكُمْ نَذِيرٌ", text_en: "It almost bursts with rage. Every time a company is thrown into it, its keepers ask them, 'Did there not come to you a warner?'", tafsir: "Angels question inmates confirming that clear divine messengers had indeed arrived." },
-      { number: 9, text_ar: "قَالُوا۟ بَلَىٰ قَدْ جَآءَنَا نَذِيرٌ فَكَذَّبْنَا وَقُلْنَا مَا نَزَّلَ ٱللَّهُ مِن شَىْءٍ إِنْ أَنتُمْ إِلَّا فِى ضَلَـٰلٍ كَبِيرٍ", text_en: "They will say, 'Yes, a warner had come to us, but we denied and said, \"Allah has not sent down anything. You are not except in great error.\"'", tafsir: "Honest admission of past arrogance and denial of truth in worldly life." },
-      { number: 10, text_ar: "وَقَالُوا۟ لَوْ كُنَّا نَسْمَعُ أَوْ نَعْقِلُ مَا كُنَّا فِىٓ أَصْحَـٰبِ ٱلسَّعِيرِ", text_en: "And they will say, 'If only we had been listening or reasoning, we would not be among the companions of the Blaze.'", tafsir: "Expressing remorse over not applying rational thought and sincere listening to divine guidance." }
-    ]
-  },
-  103: {
-    id: 103,
-    name_en: "Al-Asr",
-    name_ar: "العصر",
-    title: "Surah Al-Asr (سورة العصر)",
-    type: "Meccan",
-    total_verses: 3,
-    verses: [
-      { number: 1, text_ar: "وَٱلْعَصْرِ", text_en: "By time,", tafsir: "An oath by the passage of time which witnesses the deeds of mankind." },
-      { number: 2, text_ar: "إِنَّ ٱلْإِنسَـٰنَ لَفِى خُسْرٍ", text_en: "Indeed, mankind is in loss,", tafsir: "Every human is inherently in loss and depletion of life capital." },
-      { number: 3, text_ar: "إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّـٰلِحَـٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ", text_en: "Except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience.", tafsir: "The four pillars of salvation: sound faith, righteous action, mutual counsel to truth, and patient perseverance." }
-    ]
-  },
-  108: {
-    id: 108,
-    name_en: "Al-Kawthar",
-    name_ar: "الكوثر",
-    title: "Surah Al-Kawthar (سورة الكوثر)",
-    type: "Meccan",
-    total_verses: 3,
-    verses: [
-      { number: 1, text_ar: "إِنَّآ أَعْطَيْنَـٰكَ ٱلْكَوْثَرَ", text_en: "Indeed, We have granted you, [O Muhammad], al-Kawthar.", tafsir: "Al-Kawthar represents immense goodness and the blessed celestial river in Paradise granted to the Prophet." },
-      { number: 2, text_ar: "فَصَلِّ لِرَبِّكَ وَٱنْحَرْ", text_en: "So pray to your Lord and sacrifice [to Him alone].", tafsir: "Direct command to offer prayer and sacrifice exclusively to Allah in gratitude." },
-      { number: 3, text_ar: "إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ", text_en: "Indeed, your enemy is the one cut off.", tafsir: "Those who hate the Prophet are the ones truly severed from divine mercy and noble legacy." }
-    ]
-  },
-  109: {
-    id: 109,
-    name_en: "Al-Kafirun",
-    name_ar: "الكافرون",
-    title: "Surah Al-Kafirun (سورة الكافرون)",
-    type: "Meccan",
-    total_verses: 6,
-    verses: [
-      { number: 1, text_ar: "قُلْ يَـٰٓأَيُّهَا ٱلْكَـٰفِرُونَ", text_en: "Say, 'O disbelievers,", tafsir: "Direct address distinguishing the monotheistic creed from falsehood." },
-      { number: 2, text_ar: "لَآ أَعْبُدُ مَا تَعْبُدُونَ", text_en: "I do not worship what you worship.", tafsir: "Complete disavowal of idol worship and compromise in faith." },
-      { number: 3, text_ar: "وَلَآ أَنتُمْ عَـٰبِدُونَ مَآ أَعْبُدُ", text_en: "Nor are you worshippers of what I worship.", tafsir: "Clarifying the fundamental divergence in true worship." },
-      { number: 4, text_ar: "وَلَآ أَنَا۠ عَابِدٌۭ مَّا عَبَدتُّمْ", text_en: "Nor will I be a worshipper of what you worship.", tafsir: "Reaffirming unwavering commitment to Islamic monotheism." },
-      { number: 5, text_ar: "وَلَآ أَنتُمْ عَـٰبِدُونَ مَآ أَعْبُدُ", text_en: "Nor will you be worshippers of what I worship.", tafsir: "Reiterating complete spiritual distinction." },
-      { number: 6, text_ar: "لَكُمْ دِينُكُمْ وَلِىَ دِينِ", text_en: "For you is your religion, and for me is my religion.'", tafsir: "Declaration of freedom of conscience and firm adherence to the divine religion." }
-    ]
-  },
-  112: {
-    id: 112,
-    name_en: "Al-Ikhlas",
-    name_ar: "الإخلاص",
-    title: "Surah Al-Ikhlas (سورة الإخلاص)",
-    type: "Meccan",
-    total_verses: 4,
-    verses: [
-      { number: 1, text_ar: "قُلْ هُوَ ٱللَّهُ أَحَدٌ", text_en: "Say, 'He is Allah, [who is] One,", tafsir: "Declaration of absolute uniqueness, singularity, and indivisibility of God." },
-      { number: 2, text_ar: "ٱللَّهُ ٱلصَّمَدُ", text_en: "Allah, the Eternal Refuge.", tafsir: "As-Samad: the Self-Sufficient Master upon whom all creation depends while He depends on none." },
-      { number: 3, text_ar: "لَمْ يَلِدْ وَلَمْ يُولَدْ", text_en: "He neither begets nor is born,", tafsir: "Transcendent above reproduction, physical ancestry, or offspring." },
-      { number: 4, text_ar: "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ", text_en: "Nor is there to Him any equivalent.'", tafsir: "Nothing in creation is comparable or equal to Allah in essence, attributes, or actions." }
-    ]
-  },
-  113: {
-    id: 113,
-    name_en: "Al-Falaq",
-    name_ar: "الفلق",
-    title: "Surah Al-Falaq (سورة الفلق)",
-    type: "Meccan",
-    total_verses: 5,
-    verses: [
-      { number: 1, text_ar: "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ", text_en: "Say, 'I seek refuge in the Lord of daybreak", tafsir: "Seeking protection with the Lord who cleaves the dawn from the dark night." },
-      { number: 2, text_ar: "مِن شَرِّ مَا خَلَقَ", text_en: "From the evil of that which He created", tafsir: "Refuge from all perils and harms existing among creations." },
-      { number: 3, text_ar: "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ", text_en: "And from the evil of darkness when it settles", tafsir: "Refuge from nocturnal evils and hidden dangers of the night." },
-      { number: 4, text_ar: "وَمِن شَرِّ ٱلنَّفَّـٰثَـٰتِ فِى ٱلْعُقَدِ", text_en: "And from the evil of the blowers in knots", tafsir: "Protection from witchcraft, sorcery, and divisive malice." },
-      { number: 5, text_ar: "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ", text_en: "And from the evil of an envier when he envies.'", tafsir: "Protection from jealousy, the evil eye, and destructive envy." }
-    ]
-  },
-  114: {
-    id: 114,
-    name_en: "An-Nas",
-    name_ar: "الناس",
-    title: "Surah An-Nas (سورة الناس)",
-    type: "Meccan",
-    total_verses: 6,
-    verses: [
-      { number: 1, text_ar: "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ", text_en: "Say, 'I seek refuge in the Lord of mankind,", tafsir: "Seeking sanctuary in the Cherisher and Guardian of all humanity." },
-      { number: 2, text_ar: "مَلِكِ ٱلنَّاسِ", text_en: "The Sovereign of mankind,", tafsir: "The True Sovereign King who exercises supreme authority over humanity." },
-      { number: 3, text_ar: "إِلَـٰهِ ٱلنَّاسِ", text_en: "The God of mankind,", tafsir: "The only Deity worthy of worship by all people." },
-      { number: 4, text_ar: "مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ", text_en: "From the evil of the retreating whisperer -", tafsir: "Protection from Satan who whispers suggestions and withdraws when Allah is remembered." },
-      { number: 5, text_ar: "ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ", text_en: "Who whispers into the breasts of mankind -", tafsir: "Targeting the hearts and souls with doubt, desire, and confusion." },
-      { number: 6, text_ar: "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ", text_en: "From among the jinn and mankind.'", tafsir: "Warning against corrupting whisperers among both spiritual jinn and human companions." }
-    ]
-  }
-};
-
-/* --- Reciter CDN Mapping for EveryAyah CDN --- */
 const RECITERS_MAP = {
   alafasy: { name: "Mishary Alafasy", dir: "Alafasy_128kbps" },
   abdulbasit: { name: "Abdul Basit (Murattal)", dir: "Abdul_Basit_Murattal_192kbps" },
@@ -4965,10 +4586,19 @@ function initQuranAudioElement() {
     });
 
     quranPlayerState.audio.addEventListener('error', (e) => {
-      console.warn("EveryAyah CDN stream error/offline, activating WebAudio harmonic synth fallback:", e);
-      playOfflineAyahSynth();
+      console.warn("Recitation could not be loaded:", e);
+      reciteFailed();
     });
   }
+}
+
+/** Nothing but a real recitation is ever played: without one, say so. */
+function reciteFailed() {
+  quranPlayerState.isPlaying = false;
+  updateQuranPlayerControls();
+  renderQuranVerses();
+  stopQuranWaveform();
+  showInsha("This recitation is not stored on the computer yet. Connect to the internet to hear it once; after that it also plays offline.", "warning");
 }
 
 function formatAudioTime(seconds) {
@@ -4983,26 +4613,6 @@ function getAyahAudioUrl(surahId, verseNumber, reciterKey) {
   const sStr = String(surahId).padStart(3, '0');
   const vStr = String(verseNumber).padStart(3, '0');
   return `https://everyayah.com/data/${reciter.dir}/${sStr}${vStr}.mp3`;
-}
-
-/* --- Tajweed Highlighting Rules Engine --- */
-function renderTajweedText(text) {
-  if (!text) return '';
-  if (text.includes('class="tajweed-')) return text;
-  
-  let formatted = text;
-  // 1. Madd (Letters with Maddah: ٓ or آ)
-  formatted = formatted.replace(/([^\s\u064B-\u0652]?[\u0653]|[\u0622])/g, '<span class="tajweed-madd">$1</span>');
-  // 2. Ghunnah (Noon/Meem with Shaddah)
-  formatted = formatted.replace(/([\u0646\u0645]\u0651)/g, '<span class="tajweed-ghunnah">$1</span>');
-  // 3. Qalqalah (ق، ط، ب، ج، د with Sukoon: ْ)
-  formatted = formatted.replace(/([\u0642\u0637\u0628\u062c\u062f]\u0652)/g, '<span class="tajweed-qalqalah">$1</span>');
-  // 4. Iqlab (Noon/Tanween followed by Baa)
-  formatted = formatted.replace(/([\u0646\u064B-\u064D][\u06E2\u06E8]?\s*[\u0628])/g, '<span class="tajweed-iqlab">$1</span>');
-  // 5. Idgham (Tanween or Noon before Yarmaloon with Shaddah)
-  formatted = formatted.replace(/([\u0646\u0652]?\s*[\u064A\u0631\u0645\u0644\u0648\u0646]\u0651)/g, '<span class="tajweed-idgham">$1</span>');
-
-  return formatted;
 }
 
 /* --- Quran Audio Offline Proactive Cache --- */
@@ -5053,6 +4663,8 @@ function selectIslamicSubTab(tab) {
     if (!document.getElementById('quran-verses-container').children.length) {
       loadQuranSurah(quranPlayerState.currentSurahId);
     }
+  } else if (tab === 'hadith') {
+    renderHadith();
   } else if (tab === 'prayer') {
     renderPrayerTimes();
   } else if (tab === 'qibla') {
@@ -5068,88 +4680,8 @@ function selectIslamicSubTab(tab) {
   announceToScreenReader && announceToScreenReader(`Islamic Suite: ${tab} view active`);
 }
 
-function loadQuranSurah(surahId) {
-  surahId = parseInt(surahId) || 1;
-  const surah = SURAH_DATA[surahId] || SURAH_DATA[1];
-  quranPlayerState.currentSurahId = surahId;
-  quranPlayerState.currentVerseIndex = 0;
-
-  const titleEl = document.getElementById('quran-chapter-name');
-  if (titleEl) titleEl.textContent = surah.title;
-
-  const selectEl = document.getElementById('quran-surah-select');
-  if (selectEl && selectEl.value !== String(surahId)) selectEl.value = String(surahId);
-
-  renderQuranVerses();
-  updateQuranPlayerControls();
-}
-
-function renderQuranVerses(filterText = '') {
-  const container = document.getElementById('quran-verses-container');
-  if (!container) return;
-
-  const surah = SURAH_DATA[quranPlayerState.currentSurahId] || SURAH_DATA[1];
-  const query = filterText.toLowerCase().trim();
-  const bookmarks = getSavedBookmarks();
-
-  let html = '';
-  surah.verses.forEach((v, idx) => {
-    const matches = !query || 
-      v.text_ar.includes(query) || 
-      v.text_en.toLowerCase().includes(query) || 
-      v.tafsir.toLowerCase().includes(query);
-
-    if (!matches) return;
-
-    const isPlayingThis = (quranPlayerState.isPlaying && quranPlayerState.currentVerseIndex === idx);
-    const isBookmarked = bookmarks.some(b => b.surah === surah.id && b.ayah === v.number);
-    const activeClass = isPlayingThis ? 'active-verse-playing' : '';
-
-    html += `
-      <div class="quran-verse-card ${activeClass}" id="verse-card-${surah.id}-${v.number}" data-index="${idx}" style="margin-bottom: 12px; padding: 12px; border-radius: var(--r-small); background: rgba(255,255,255,0.02); border: 1px solid ${isPlayingThis ? 'var(--color-gold)' : 'rgba(255,255,255,0.06)'}; transition: all 0.25s ease;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.04); padding-bottom: 6px;">
-          <div style="display: flex; align-items: center; gap: 6px;">
-            <span class="tag tag-gold" style="font-family: var(--font-mono); font-size: 10px; font-weight: 700;">${surah.id}:${v.number}</span>
-            <span style="font-size: 11px; color: var(--color-text-muted);">${surah.name_en} (${surah.type})</span>
-          </div>
-          <div style="display: flex; gap: 6px;">
-            <button class="btn btn-sm btn-icon" onclick="playAyahAudio(${idx})" title="Listen to this verse" style="padding: 2px 6px; font-size: 11px; color: ${isPlayingThis ? 'var(--color-gold-light)' : 'var(--color-text-primary)'};">
-              <i class="ti ${isPlayingThis ? 'ti-player-pause' : 'ti-volume'}"></i>
-            </button>
-            <button class="btn btn-sm btn-icon" onclick="toggleVerseBookmark(${surah.id}, ${v.number})" title="${isBookmarked ? 'Remove Bookmark' : 'Bookmark Verse'}" style="padding: 2px 6px; font-size: 11px; color: ${isBookmarked ? 'var(--color-gold)' : 'var(--color-text-muted)'};">
-              <i class="ti ${isBookmarked ? 'ti-bookmark-filled' : 'ti-bookmark'}"></i>
-            </button>
-            <button class="btn btn-sm btn-icon" onclick="copyAyahText(${surah.id}, ${v.number})" title="Copy Verse" style="padding: 2px 6px; font-size: 11px; color: var(--color-text-muted);">
-              <i class="ti ti-copy"></i>
-            </button>
-          </div>
-        </div>
-        
-        <div class="quran-verse-arabic" style="font-family: 'Amiri', 'Traditional Arabic', serif; font-size: 21px; line-height: 2.2; text-align: right; direction: rtl; color: var(--color-text-primary); margin-bottom: 8px;">
-          ${renderTajweedText(v.text_ar)} <span style="font-size: 15px; color: var(--color-gold); font-family: var(--font-mono); margin: 0 4px;">﴿${v.number}﴾</span>
-        </div>
-        
-        <div class="quran-verse-english" style="font-size: 13px; line-height: 1.5; color: rgba(255,255,255,0.85); margin-bottom: 6px;">
-          ${v.text_en}
-        </div>
-
-        <div class="quran-verse-tafsir" style="display: ${quranPlayerState.showTafsir ? 'block' : 'none'}; font-size: 11px; line-height: 1.4; color: var(--color-gold-light); background: rgba(212, 160, 23, 0.07); border-right: 3px solid var(--color-gold); padding: 6px 10px; border-radius: 2px; margin-top: 6px;">
-          <strong>Tafsir / Explanation:</strong> ${v.tafsir}
-        </div>
-      </div>
-    `;
-  });
-
-  if (!html) {
-    html = `<div style="text-align: center; padding: 24px; color: var(--color-text-muted); font-size: 13px;">No matching verses found for "${escapeHtml(query)}".</div>`;
-  }
-
-  container.innerHTML = html;
-  updateBookmarksBadge();
-}
-
 function updateQuranPlayerControls() {
-  const surah = SURAH_DATA[quranPlayerState.currentSurahId] || SURAH_DATA[1];
+  const surah = SURAH_DATA[quranPlayerState.currentSurahId];
   const total = surah.verses.length;
   const currentNum = surah.verses[quranPlayerState.currentVerseIndex]?.number || 1;
 
@@ -5179,7 +4711,7 @@ function updateQuranPlayerControls() {
 
 function playAyahAudio(index = 0) {
   initQuranAudioElement();
-  const surah = SURAH_DATA[quranPlayerState.currentSurahId] || SURAH_DATA[1];
+  const surah = SURAH_DATA[quranPlayerState.currentSurahId];
   if (index < 0 || index >= surah.verses.length) index = 0;
 
   quranPlayerState.currentVerseIndex = index;
@@ -5199,17 +4731,17 @@ function playAyahAudio(index = 0) {
       playPromise.then(() => {
         quranPlayerState.isPlaying = true;
         updateQuranPlayerControls();
-        renderQuranVerses(quranPlayerState.searchFilter);
+        renderQuranVerses();
         startQuranWaveform();
         scrollVerseIntoView(surah.id, verse.number);
       }).catch(err => {
         console.warn("Direct play interrupted or blocked by browser autoplay policy / offline:", err);
         // Fallback to offline harmonic synth
-        playOfflineAyahSynth();
+        reciteFailed();
       });
     }
   } catch(e) {
-    playOfflineAyahSynth();
+    reciteFailed();
   }
 }
 
@@ -5219,23 +4751,21 @@ function toggleQuranPlay() {
     if (quranPlayerState.audio) quranPlayerState.audio.pause();
     quranPlayerState.isPlaying = false;
     updateQuranPlayerControls();
-    renderQuranVerses(quranPlayerState.searchFilter);
+    renderQuranVerses();
     stopQuranWaveform();
   } else {
     playAyahAudio(quranPlayerState.currentVerseIndex);
   }
 }
 
-function nextQuranAyah() {
-  const surah = SURAH_DATA[quranPlayerState.currentSurahId] || SURAH_DATA[1];
+async function nextQuranAyah() {
+  const surah = SURAH_DATA[quranPlayerState.currentSurahId];
   if (quranPlayerState.currentVerseIndex + 1 < surah.verses.length) {
     playAyahAudio(quranPlayerState.currentVerseIndex + 1);
   } else {
     // Cycle to next Surah if available
-    const surahKeys = Object.keys(SURAH_DATA).map(Number).sort((a,b) => a - b);
-    const currIdx = surahKeys.indexOf(quranPlayerState.currentSurahId);
-    if (currIdx !== -1 && currIdx + 1 < surahKeys.length) {
-      loadQuranSurah(surahKeys[currIdx + 1]);
+    if (quranPlayerState.currentSurahId < 114) {
+      await loadQuranSurah(quranPlayerState.currentSurahId + 1);
       playAyahAudio(0);
     } else {
       stopQuranAudio();
@@ -5258,7 +4788,7 @@ function stopQuranAudio() {
   }
   quranPlayerState.isPlaying = false;
   updateQuranPlayerControls();
-  renderQuranVerses(quranPlayerState.searchFilter);
+  renderQuranVerses();
   stopQuranWaveform();
 }
 
@@ -5305,7 +4835,7 @@ function setQuranVolume(vol) {
 }
 
 function onQuranAyahEnded() {
-  const surah = SURAH_DATA[quranPlayerState.currentSurahId] || SURAH_DATA[1];
+  const surah = SURAH_DATA[quranPlayerState.currentSurahId];
   
   if (quranPlayerState.repeatMode === 'ayah') {
     playAyahAudio(quranPlayerState.currentVerseIndex);
@@ -5333,12 +4863,7 @@ function toggleQuranTafsir() {
   quranPlayerState.showTafsir = !quranPlayerState.showTafsir;
   const lbl = document.getElementById('lbl-quran-tafsir');
   if (lbl) lbl.textContent = quranPlayerState.showTafsir ? 'Hide Tafsir' : 'Show Tafsir';
-  renderQuranVerses(quranPlayerState.searchFilter);
-}
-
-function searchLocalQuran(query) {
-  quranPlayerState.searchFilter = query;
-  renderQuranVerses(query);
+  renderQuranVerses();
 }
 
 function copyAyahText(surahId, verseNum) {
@@ -5385,7 +4910,7 @@ function toggleVerseBookmark(surahId, ayahNum) {
   }
 
   localStorage.setItem('halal_quran_bookmarks', JSON.stringify(bookmarks));
-  renderQuranVerses(quranPlayerState.searchFilter);
+  renderQuranVerses();
   renderBookmarksList();
 }
 
@@ -5427,55 +4952,9 @@ function renderBookmarksList() {
 }
 
 function jumpToBookmark(surahId, ayahNum) {
-  loadQuranSurah(surahId);
-  const surah = SURAH_DATA[surahId];
-  if (surah) {
-    const idx = surah.verses.findIndex(v => v.number === ayahNum);
-    if (idx !== -1) {
-      quranPlayerState.currentVerseIndex = idx;
-      scrollVerseIntoView(surahId, ayahNum);
-    }
-  }
+  loadQuranSurah(surahId, ayahNum);
 }
 
-/* --- WebAudio Fallback Synth for Headless/Offline Ayah Audition --- */
-function playOfflineAyahSynth() {
-  try {
-    const ctx = getAudioContext();
-    const now = ctx.currentTime;
-    
-    // Maqam Rast acoustic intervals
-    const freqs = [261.63, 293.66, 320.00, 349.23, 392.00];
-    const baseFreq = freqs[quranPlayerState.currentVerseIndex % freqs.length];
-
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(baseFreq, now);
-    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.5, now + 1.2);
-
-    gain.gain.setValueAtTime(0.08, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + 1.2);
-
-    quranPlayerState.isPlaying = true;
-    updateQuranPlayerControls();
-    startQuranWaveform();
-
-    setTimeout(() => {
-      onQuranAyahEnded();
-    }, 1300);
-  } catch(e) {
-    quranPlayerState.isPlaying = false;
-    updateQuranPlayerControls();
-  }
-}
 
 /* --- Waveform Visualizer --- */
 function startQuranWaveform() {
@@ -5484,6 +4963,7 @@ function startQuranWaveform() {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
+  canvas.classList.add('playing');
   canvas.width = canvas.parentElement.clientWidth || 300;
   canvas.height = 36;
   let phase = 0;
@@ -5524,6 +5004,7 @@ function stopQuranWaveform() {
   if (canvas) {
     const ctx = canvas.getContext('2d');
     if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.classList.remove('playing');
   }
 }
 
@@ -6349,7 +5830,7 @@ function toggleAthanMute() {
 
 function testAdhanAudio() {
   if (typeof playOfflineAyahSynth === 'function') {
-    playOfflineAyahSynth();
+    reciteFailed();
   }
   if (typeof showInshaNotification === 'function') {
     showInshaNotification("Adhan Audio Test", "Sovereign sound synthesized successfully", "gold");
@@ -6497,7 +5978,6 @@ window.openApp = openApp;
 window.toggleQuranPlay = typeof toggleQuranPlay === 'function' ? toggleQuranPlay : () => {};
 window.toggleAthanMute = toggleAthanMute;
 window.testAdhanAudio = testAdhanAudio;
-window.renderTajweedText = renderTajweedText;
 window.cacheQuranAudio = cacheQuranAudio;
 window.updateDesktopWidgets = updateDesktopWidgets;
 window.initDesktopWidgets = initDesktopWidgets;
@@ -6550,7 +6030,6 @@ if (typeof module !== 'undefined' && module.exports) {
     toggleAthanMute,
     initTauriBridge,
     testAdhanAudio,
-    renderTajweedText,
     cacheQuranAudio,
     updateDesktopWidgets,
     initDesktopWidgets

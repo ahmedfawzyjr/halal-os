@@ -1446,6 +1446,9 @@ LAN status: sandbox Isolated
               <div class="islamic-nav-btn active" data-tab="quran" onclick="selectIslamicSubTab('quran')" role="tab" tabindex="0" aria-selected="true">
                 <i class="ti ti-book-2"></i> <span id="lbl-isl-nav-quran">Quran Reader</span>
               </div>
+              <div class="islamic-nav-btn" data-tab="hadith" onclick="selectIslamicSubTab('hadith')" role="tab" tabindex="0" aria-selected="false">
+                <i class="ti ti-quote"></i> <span>Hadith</span>
+              </div>
               <div class="islamic-nav-btn" data-tab="prayer" onclick="selectIslamicSubTab('prayer')" role="tab" tabindex="0" aria-selected="false">
                 <i class="ti ti-clock"></i> <span id="lbl-isl-nav-prayer">Prayer Times</span>
               </div>
@@ -1473,19 +1476,12 @@ LAN status: sandbox Isolated
                       <option value="alghamdi">Saad Al-Ghamdi (سعد الغامدي)</option>
                       <option value="husary">Mahmoud Khalil Al-Husary (محمود خليل الحصري)</option>
                     </select>
-                    <select id="quran-surah-select" aria-label="Surah" onchange="loadQuranSurah(this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: var(--color-text-primary); padding: 4px 8px; border-radius: var(--r-small); outline: none; font-size: 12px;">
-                      <option value="1">1. Al-Fatiha (الفاتحة)</option>
-                      <option value="2">2. Al-Baqarah - Key Ayat (البقرة)</option>
-                      <option value="36">36. Ya-Sin (يس)</option>
-                      <option value="55">55. Ar-Rahman (الرحمن)</option>
-                      <option value="67">67. Al-Mulk (الملك)</option>
-                      <option value="103">103. Al-Asr (العصر)</option>
-                      <option value="108">108. Al-Kawthar (الكوثر)</option>
-                      <option value="109">109. Al-Kafirun (الكافرون)</option>
-                      <option value="112">112. Al-Ikhlas (الإخلاص)</option>
-                      <option value="113">113. Al-Falaq (الفلق)</option>
-                      <option value="114">114. An-Nas (الناس)</option>
+                    <select id="quran-translation-select" aria-label="Translation" onchange="changeQuranTranslation(this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: var(--color-text-primary); padding: 4px 8px; border-radius: var(--r-small); font-size: 12px;">
+                      <option value="en">English</option><option value="fr">Français</option><option value="id">Indonesia</option><option value="ur">اردو</option>
                     </select>
+                    <label style="font-size:11px">Page <input type="number" min="1" max="604" aria-label="Go to page" onchange="goToQuranPart('page', this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: var(--color-text-primary); padding: 4px 8px; border-radius: var(--r-small); font-size: 12px; width: 64px;"></label>
+                    <label style="font-size:11px">Juz <input type="number" min="1" max="30" aria-label="Go to juz" onchange="goToQuranPart('juz', this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: var(--color-text-primary); padding: 4px 8px; border-radius: var(--r-small); font-size: 12px; width: 52px;"></label>
+                    <select id="quran-surah-select" aria-label="Surah" onchange="loadQuranSurah(this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: var(--color-text-primary); padding: 4px 8px; border-radius: var(--r-small); outline: none; font-size: 12px;"></select>
                   </div>
                 </div>
 
@@ -1511,10 +1507,10 @@ LAN status: sandbox Isolated
                     </button>
                     <select id="quran-audio-speed" aria-label="Playback speed" onchange="changeQuranPlaybackSpeed(this.value)" title="Playback Speed" style="font-size: 11px; padding: 2px 4px; background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: white; border-radius: var(--r-small); outline: none;">
                       <option value="0.75">0.75x</option>
-                      <option value="1.0" selected>1.0x</option>
+                      <option value="1" selected>1x</option>
                       <option value="1.25">1.25x</option>
                       <option value="1.5">1.5x</option>
-                      <option value="2.0">2.0x</option>
+                      <option value="2">2x</option>
                     </select>
                     <div style="display: flex; align-items: center; gap: 4px;" title="Volume">
                       <i class="ti ti-volume" style="font-size: 13px; color: var(--color-text-muted);"></i>
@@ -1526,7 +1522,7 @@ LAN status: sandbox Isolated
                 <div class="quran-search-bar-row" style="display: flex; gap: 10px; margin-top: 8px; align-items: center;">
                   <div style="position: relative; flex: 1;">
                     <i class="ti ti-search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--color-text-muted); font-size: 14px;"></i>
-                    <input type="text" id="quran-local-search" aria-label="Search this surah" placeholder="Search current surah verses..." class="files-search-bar" style="padding-left: 32px; width: 100%; border-radius: var(--r-small); background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: white;" oninput="searchLocalQuran(this.value)">
+                    <input type="text" id="quran-local-search" aria-label="Search the Quran" placeholder="Search the whole Quran, in Arabic or the translation, or 2:255" class="files-search-bar" style="padding-left: 32px; width: 100%; border-radius: var(--r-small); background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: white;" oninput="searchLocalQuran(this.value)">
                   </div>
                   <button class="btn btn-sm" onclick="toggleBookmarksList()" id="btn-quran-bookmarks" style="display: flex; align-items: center; gap: 4px; border-color: var(--color-gold); color: var(--color-gold-light);"><i class="ti ti-bookmark"></i> Bookmarks (<span id="quran-bookmarks-count">0</span>)</button>
                 </div>
@@ -1546,6 +1542,16 @@ LAN status: sandbox Isolated
                     <!-- Verses will load via JavaScript -->
                   </div>
                 </div>
+              </div>
+
+              <!-- Tab: Hadith -->
+              <div class="islamic-tab-panel" id="isl-tab-hadith" style="display: none;">
+                <div class="quran-meta-bar" style="flex-wrap: wrap; gap: 8px;">
+                  <select id="hadith-book" aria-label="Book" onchange="setHadithView('book', this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: var(--color-text-primary); padding: 4px 8px; border-radius: var(--r-small); font-size: 12px;"><option value="bukhari">صحيح البخاري</option><option value="muslim">صحيح مسلم</option></select>
+                  <select id="hadith-section" aria-label="Chapter" onchange="setHadithView('section', this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: var(--color-text-primary); padding: 4px 8px; border-radius: var(--r-small); font-size: 12px; max-width: 220px;"></select>
+                  <input type="search" aria-label="Search hadith" placeholder="ابحث بكلمة أو برقم الحديث" class="files-search-bar" style="flex: 1; min-width: 140px;" oninput="setHadithView('query', this.value)">
+                </div>
+                <div id="hadith-list" class="quran-reader-pane" style="margin-top: 10px;"></div>
               </div>
 
               <!-- Tab: Prayer Times -->
@@ -1943,8 +1949,7 @@ python sdk/halal_sdk.py submission my-app</div>
           <!-- Mini Quran Verse Card -->
           <div class="ilm-card">
             <div class="ilm-card-title"><i class="ti ti-book-2"></i> <span id="lbl-ilm-verse">Verse of the Day</span></div>
-            <div class="quran-arabic-text" style="font-size: 16px; line-height: 1.8; margin-top: 6px;">إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ</div>
-            <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">"It is You we worship and You we ask for help." (1:5)</div>
+            <div id="ilm-daily-verse"></div>
           </div>
           <!-- Daily Hadith Card -->
           <div class="ilm-card">
@@ -2267,6 +2272,7 @@ python sdk/halal_sdk.py submission my-app</div>
   <div id="custom-cursor-ring" class="custom-cursor-ring"></div>
 
   <script src="app.js"></script>
+  <script src="quran.js"></script>
   <script src="system.js"></script>
   <script src="access.js"></script>
   <script>

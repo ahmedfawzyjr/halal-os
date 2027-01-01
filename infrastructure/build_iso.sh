@@ -62,17 +62,20 @@ useradd -m -s /bin/bash -G sudo,audio,video,plugdev,netdev live
 echo "live:$1" | chpasswd
 EOF
 
-# 3. Compile Custom Kernel LSM Security Module (only when Linux kernel headers exist)
-echo "[3/8] Checking Linux kernel headers for LSM module (lsm_halal.c)..."
-if [ -d "/lib/modules/$(uname -r)/build" ]; then
-    (cd ../kernel && make KDIR="/lib/modules/$(uname -r)/build")
-    if [ -f ../kernel/lsm_halal.ko ]; then
-        sudo mkdir -p "$WORKDIR/chroot/lib/modules/halal/"
-        sudo cp ../kernel/lsm_halal.ko "$WORKDIR/chroot/lib/modules/halal/"
-    fi
-else
-    echo "Notice: Kernel headers not present in builder; skipping out-of-tree LSM build."
-fi
+# 3. Compile the Halal kernel module against the kernel that ships in the ISO
+echo "[3/8] Building the halal kernel module (lsm_halal.c)..."
+sudo cp -r ../kernel "$WORKDIR/chroot/tmp/halal-kernel"
+sudo chroot "$WORKDIR/chroot" /bin/bash -e <<'EOF'
+export DEBIAN_FRONTEND=noninteractive
+apt-get install -y --no-install-recommends linux-headers-amd64 make < /dev/null
+KVER="$(basename /boot/vmlinuz-* | sed 's/^vmlinuz-//')"
+make -C /tmp/halal-kernel KDIR="/lib/modules/$KVER/build"
+install -D -m 644 /tmp/halal-kernel/lsm_halal.ko "/lib/modules/$KVER/updates/lsm_halal.ko"
+depmod "$KVER"
+echo lsm_halal > /etc/modules-load.d/halal.conf
+rm -rf /tmp/halal-kernel
+apt-get purge -y --autoremove linux-headers-amd64 make < /dev/null
+EOF
 
 # 4. Build Rust-based System Daemons (fail build if any daemon fails to compile)
 echo "[4/8] Compiling Rust Daemons (halaldm, halalpkg, halal-security, safa-browser, halalfs, halal-runtime)..."
@@ -184,17 +187,17 @@ set default=0
 set timeout=5
 
 menuentry "☪ Launch Halal OS v2.0 (Bismillah - Sovereign Mode)" {
-    linux /boot/vmlinuz boot=live quiet splash security=halal console=ttyS0,115200 console=tty0
+    linux /boot/vmlinuz boot=live quiet splash apparmor=1 security=apparmor console=ttyS0,115200 console=tty0
     initrd /boot/initrd
 }
 
 menuentry "☪ Launch Halal OS v2.0 (Safe Mode - Fail-Safe Graphics)" {
-    linux /boot/vmlinuz boot=live nomodeset security=halal console=ttyS0,115200 console=tty0
+    linux /boot/vmlinuz boot=live nomodeset apparmor=1 security=apparmor console=ttyS0,115200 console=tty0
     initrd /boot/initrd
 }
 
 menuentry "☪ Launch Halal OS v2.0 (Ramdisk - 100% In-Memory Transient)" {
-    linux /boot/vmlinuz boot=live toram quiet splash security=halal console=ttyS0,115200 console=tty0
+    linux /boot/vmlinuz boot=live toram quiet splash apparmor=1 security=apparmor console=ttyS0,115200 console=tty0
     initrd /boot/initrd
 }
 EOF

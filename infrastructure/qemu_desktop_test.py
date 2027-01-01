@@ -136,7 +136,10 @@ class Machine:
     def screenshot(self, label):
         self.shots += 1
         path = self.run / f"{self.shots:02d}-{label}.png"
-        self.qmp.call("screendump", {"filename": str(path), "format": "png"})
+        ppm = path.with_suffix(".ppm")
+        self.qmp.call("screendump", {"filename": str(ppm)})  # QEMU before 7.1 writes only PPM
+        subprocess.run(["convert", str(ppm), str(path)], check=True)
+        ppm.unlink()
         if self.opts.log_screenshots:
             jpg = subprocess.run(["convert", str(path), "-resize", "1000x", "-quality", "45", "jpg:-"],
                                  stdout=subprocess.PIPE, check=True).stdout
@@ -155,6 +158,11 @@ class Machine:
             self.wait(f"{name} active", lambda: self.sh(f"systemctl is-active {name}")[1] == "active", 90)
         for port, path in ((3000, "/"), (8080, "/health"), (8082, "/health"), (8084, "/health"), (8088, "/health")):
             self.wait(f"port {port} answers", lambda: self.sh(f"curl -fsS -o /dev/null http://127.0.0.1:{port}{path}")[0] == 0, 60)
+        self.ok("the halal kernel module blocks an address",
+                "S=/sys/kernel/security/halal_lsm; ip addr add 10.99.99.1/32 dev lo; "
+                "B=$(grep -oP 'blocked_v4=\\K.*' $S/stats); echo 10.99.99.1 > $S/blocked_ips; "
+                "! curl -m 2 -s http://10.99.99.1:3000/ >/dev/null; [ $(grep -oP 'blocked_v4=\\K.*' $S/stats) -gt $B ]")
+        self.ok("the firewall rules are loaded", "nft list table inet halal_filter | grep -q 'hook output'")
         self.ok("filtering proxy forwards requests", "curl -fsS -o /dev/null --noproxy '' -x http://127.0.0.1:8888 http://127.0.0.1:3000/")
 
     def check_desktop(self, user):

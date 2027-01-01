@@ -48,7 +48,7 @@ suite('1. ISO Build Script (infrastructure/build_iso.sh)', () => {
     assert(content.includes('debootstrap'), 'Includes debootstrap stage');
     assert(content.includes('mksquashfs'), 'Generates compressed SquashFS live filesystem');
     assert(content.includes('grub-mkrescue'), 'Produces hybrid bootable GRUB ISO');
-    assert(content.includes('security=halal'), 'Applies custom kernel security parameter (security=halal)');
+    assert(content.includes('security=apparmor') && !content.includes('security=halal'), 'Keeps AppArmor on (security=halal names no LSM and would disable it)');
     assert(content.includes('Bismillah - Sovereign Mode'), 'Features Islamic sovereign GRUB boot menu entry');
     assert(content.includes('toram'), 'Supports transient 100% RAM live-boot mode');
     assert(content.includes('umount'), 'Cleans up chroot mounts (/dev, /proc, /sys)');
@@ -63,7 +63,7 @@ suite('2. Containerized ISO Builder (Dockerfile.builder & Runner Scripts)', () =
     assert(dockerContent.includes('FROM debian:bookworm-slim'), 'Uses official Debian Bookworm base');
     assert(dockerContent.includes('debootstrap') && dockerContent.includes('xorriso'), 'Installs core ISO authoring packages');
     assert(dockerContent.includes('rustup') || dockerContent.includes('cargo'), 'Installs Rust build toolchain');
-    assert(dockerContent.includes('go1.22') || dockerContent.includes('golang'), 'Installs Go toolchain');
+    assert(dockerContent.includes('go1.27.5') || dockerContent.includes('golang'), 'Installs Go toolchain');
     assert(dockerContent.includes('build_iso.sh'), 'Configures build_iso.sh as container entrypoint');
 
     const bashRunner = path.join(INFRA_DIR, 'build_iso_docker.sh');

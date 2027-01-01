@@ -1,0 +1,1682 @@
+{
+ "baseline_commit": "96369d4",
+ "areas": [
+  {
+   "id": "kernel",
+   "name": "kernel",
+   "name_ar": "النواة",
+   "features": [
+    {
+     "name": "Debian LTS base",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Security patches",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Hardware compatibility",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Driver support",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Hardened kernel config",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Kernel sandboxing",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Kernel telemetry blocking",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Custom security module",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Privacy networking stack",
+     "baseline": 0.0,
+     "now": 0.0
+    }
+   ]
+  },
+  {
+   "id": "desktop",
+   "name": "desktop",
+   "name_ar": "سطح المكتب",
+   "features": [
+    {
+     "name": "Custom compositor",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Islamic themed UI",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Privacy settings",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "AI widgets",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Prayer notifications",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Quran reader widget",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Halal app indicators",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Window management",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Dark and light themes",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Multi-monitor",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Touchscreen",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Accessibility",
+     "baseline": 0.5,
+     "now": 0.5
+    }
+   ]
+  },
+  {
+   "id": "login",
+   "name": "login",
+   "name_ar": "مدير الدخول halaldm",
+   "features": [
+    {
+     "name": "Face login",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Password login",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "FIDO2",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "YubiKey",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Fingerprint",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Secure boot",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Multi-user",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Session management",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Lock screen with prayer times",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Islamic greetings",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Quick user switching",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Remote desktop",
+     "baseline": 0.0,
+     "now": 0.0
+    }
+   ]
+  },
+  {
+   "id": "security",
+   "name": "security",
+   "name_ar": "الأمان",
+   "features": [
+    {
+     "name": "Application firewall",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Traffic monitoring",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Outbound blocking",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Geo-blocking",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "AI threat detection",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Automatic rules",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "VPN",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Tor",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Real-time scanning",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Behavioural analysis",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Malware detection",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Phishing protection",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "USB scanning",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Scheduled scans",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Quarantine",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "AI threat intelligence",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "App isolation",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Filesystem sandbox",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Network sandbox",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Permission-based access",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Container integration",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Snap support",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Flatpak compatibility",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Granular permissions",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Permission review",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Privacy dashboard",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Permission auditing",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Temporary permissions",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Location control",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Camera and mic blocking",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Clipboard control",
+     "baseline": 0.5,
+     "now": 0.5
+    }
+   ]
+  },
+  {
+   "id": "packages",
+   "name": "packages",
+   "name_ar": "مدير الحزم halalpkg",
+   "features": [
+    {
+     "name": ".deb",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": ".flatpak",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": ".appimage",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": ".hpkg",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Dependency resolution",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Atomic updates",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Rollback",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Delta updates",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Offline install",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Package verification",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Signature checking",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Repository management",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Mirror selection",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Bandwidth limiting",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Parallel downloads",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Update scheduling",
+     "baseline": 0.0,
+     "now": 0.0
+    }
+   ]
+  },
+  {
+   "id": "store",
+   "name": "store",
+   "name_ar": "المتجر",
+   "features": [
+    {
+     "name": "Real app installation",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Curated apps",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Ratings and reviews",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Developer portal",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "In-app purchases",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "App verification",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Content filtering",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Family sharing",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Gift cards",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Subscriptions",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Beta programme",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Private analytics",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Open source highlighting",
+     "baseline": 1.0,
+     "now": 1.0
+    }
+   ]
+  },
+  {
+   "id": "browser",
+   "name": "browser",
+   "name_ar": "المتصفح Safa",
+   "features": [
+    {
+     "name": "Full browser build",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Privacy browsing",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Ad blocking",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Tracker blocking",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Content filtering",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Prayer reminders",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Quran search",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Hadith search",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "News aggregator",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "DoH and DoT",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Tor",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "VPN",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Password manager",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Bookmark sync",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Reader mode",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "PDF viewer",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Filtered extensions",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Parental controls",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Screen time",
+     "baseline": 0.5,
+     "now": 0.5
+    }
+   ]
+  },
+  {
+   "id": "ai",
+   "name": "ai",
+   "name_ar": "الذكاء الاصطناعي والصوت",
+   "features": [
+    {
+     "name": "Voice assistant",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "System control",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Coding assistant",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Translation",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Summarization",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Quran search",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Hadith search",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Islamic Q&A",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Content moderation",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Image recognition",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Text to speech",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Speech to text",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Document analysis",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Email assistant",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Smart replies",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "On-device processing",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Model management",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Custom training",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Developer API",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Model marketplace",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Private inference",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Federated learning",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Quantization",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "GPU acceleration",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "NPU support",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Wake word",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Natural language understanding",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Voice system control",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Islamic knowledge by voice",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Quran recitation",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Prayer reminders by voice",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Weather",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "News summaries",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Smart home",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Multi-language voice",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Offline voice",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Voice customization",
+     "baseline": 0.0,
+     "now": 0.0
+    }
+   ]
+  },
+  {
+   "id": "islamic",
+   "name": "islamic",
+   "name_ar": "الخدمات الإسلامية",
+   "features": [
+    {
+     "name": "Prayer calculation",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Calculation methods",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Location-based times",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Adhan notifications",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Iqama timer",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Prayer tracking",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Missed prayer log",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Mosque finder",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Full Quran text",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Quran translations",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Tafsir",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Recitation audio",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Quran bookmarks",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Quran search",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Word-by-word",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Tajweed rules",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Memorization tools",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Reading plans",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Hadith collections",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Hadith search and filter",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Authenticity grading",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Hadith translation",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Hadith bookmarks",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Daily hadith",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Qibla direction",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Compass integration",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "AR Qibla",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Location-based Qibla",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Zakat assets",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Nisab",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Zakat amount",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Multiple currencies",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Gold and silver prices",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Zakat history",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Charity finder",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Hijri calendar",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Date conversion",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Islamic holidays",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Important dates",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Ramadan countdown",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Eid notifications",
+     "baseline": 0.5,
+     "now": 0.5
+    }
+   ]
+  },
+  {
+   "id": "cloud",
+   "name": "cloud",
+   "name_ar": "السحابة والهوية",
+   "features": [
+    {
+     "name": "File sync",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Settings sync",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Bookmark sync",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Password sync",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "App data sync",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "End-to-end encryption",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Selective sync",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Version history",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Automatic backup",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Incremental backup",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Full system backup",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "File-level backup",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Cloud storage integration",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Local backup",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Backup scheduling",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Recovery tools",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Single sign-on",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "MFA",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Passwordless",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Identity verification",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Account recovery",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Family accounts",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Organization accounts",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Cloud storage",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "File sharing",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Collaboration",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Document editing",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Media streaming",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Storage quotas",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Storage deduplication",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Instant messaging",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Video calls",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Voice calls",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Group chats",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "E2E messaging",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Message file sharing",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Screen sharing",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Community channels",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Universal authentication",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Profile management",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Privacy controls",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Data portability",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Account deletion",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "GDPR tools",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Islamic privacy principles",
+     "baseline": 0.5,
+     "now": 0.5
+    }
+   ]
+  },
+  {
+   "id": "storage",
+   "name": "storage",
+   "name_ar": "نظام الملفات",
+   "features": [
+    {
+     "name": "Btrfs copy-on-write",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Btrfs snapshots",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Btrfs compression",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Btrfs subvolumes",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "RAID",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Self-healing",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Mounted halalfs",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "halalfs copy-on-write",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Native encryption",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Auto organization",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Deduplication",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Compression",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Snapshots",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Versioning",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Integrity checking",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Quantum-resistant crypto",
+     "baseline": 0.5,
+     "now": 0.5
+    }
+   ]
+  },
+  {
+   "id": "services",
+   "name": "services",
+   "name_ar": "الخدمات المصغرة",
+   "features": [
+    {
+     "name": "halal-auth",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "halal-sync",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "halal-storage",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "halal-search",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "halal-telemetry",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "halal-ai gateway",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "halal-update",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "halal-store",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "halal-notification",
+     "baseline": 1.0,
+     "now": 1.0
+    }
+   ]
+  },
+  {
+   "id": "infra",
+   "name": "infra",
+   "name_ar": "البنية التحتية",
+   "features": [
+    {
+     "name": "GitHub",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "GitHub Actions",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Docker",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Podman",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "ArgoCD",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Kubernetes",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Prometheus",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Grafana",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Loki",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "OpenTelemetry",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Hetzner",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "DigitalOcean",
+     "baseline": 0.0,
+     "now": 0.0
+    }
+   ]
+  },
+  {
+   "id": "editions",
+   "name": "editions",
+   "name_ar": "الإصدارات المتخصصة",
+   "features": [
+    {
+     "name": "Active Directory",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Group policy",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Remote management",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Deployment tools",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "License management",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Audit logging",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Compliance reporting",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Custom branding",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Classroom management",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Student monitoring",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Education content filtering",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Exam mode",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Education collaboration",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "LMS integration",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Islamic curriculum",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Mosque kiosk",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Mobile companion",
+     "baseline": 0.5,
+     "now": 0.5
+    }
+   ]
+  },
+  {
+   "id": "access",
+   "name": "access",
+   "name_ar": "الوصول واللغات",
+   "features": [
+    {
+     "name": "Screen reader",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "High contrast",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Font scaling",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Keyboard navigation",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Voice control",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Eye tracking",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "Switch access",
+     "baseline": 0.0,
+     "now": 0.0
+    },
+    {
+     "name": "RTL",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Multi-language UI",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Locale formatting",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Islamic calendar",
+     "baseline": 0.5,
+     "now": 0.5
+    },
+    {
+     "name": "Prayer localization",
+     "baseline": 1.0,
+     "now": 1.0
+    },
+    {
+     "name": "Quran translations",
+     "baseline": 0.5,
+     "now": 0.5
+    }
+   ]
+  }
+ ],
+ "milestones": [
+  {
+   "name": "Web simulator runs",
+   "baseline": 1.0,
+   "now": 1.0
+  },
+  {
+   "name": "Desktop packages for 3 systems",
+   "baseline": 1.0,
+   "now": 1.0
+  },
+  {
+   "name": "ISO builds",
+   "baseline": 1.0,
+   "now": 1.0
+  },
+  {
+   "name": "ISO boots to login",
+   "baseline": 0.5,
+   "now": 0.5
+  },
+  {
+   "name": "Graphical desktop in ISO",
+   "baseline": 0.5,
+   "now": 0.5
+  },
+  {
+   "name": "Installs to disk",
+   "baseline": 0.0,
+   "now": 0.0
+  },
+  {
+   "name": "halaldm is the login screen",
+   "baseline": 0.0,
+   "now": 0.0
+  },
+  {
+   "name": "Store installs apps",
+   "baseline": 0.0,
+   "now": 0.0
+  },
+  {
+   "name": "System updates itself",
+   "baseline": 0.0,
+   "now": 0.0
+  },
+  {
+   "name": "ISO in a public release",
+   "baseline": 0.0,
+   "now": 0.0
+  },
+  {
+   "name": "Tested on real hardware",
+   "baseline": 0.0,
+   "now": 0.0
+  },
+  {
+   "name": "Independent security audit",
+   "baseline": 0.0,
+   "now": 0.0
+  }
+ ]
+}

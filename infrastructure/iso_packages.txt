@@ -49,6 +49,8 @@ chromium-sandbox
 
 # Hardware, network and filtering
 network-manager
+iproute2
+apparmor
 wpasupplicant
 iptables
 nftables

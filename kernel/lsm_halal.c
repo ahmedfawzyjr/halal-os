@@ -237,8 +237,6 @@ static int __init halal_mod_init(void)
 {
 	int ret;
 
-	/* Seed default placeholder telemetry IP (10.0.0.10) */
-	halal_add_ipv4(cpu_to_be32(0x0A00000A));
 	ret = nf_register_net_hooks(&init_net, halal_nf_ops, ARRAY_SIZE(halal_nf_ops));
 	if (ret)
 		return ret;
@@ -333,7 +331,6 @@ static const struct lsm_id halal_lsmid = {
 
 static int __init halal_lsm_init(void)
 {
-	halal_add_ipv4(cpu_to_be32(0x0A00000A));
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 8, 0)
 	security_add_hooks(halal_hooks, ARRAY_SIZE(halal_hooks), &halal_lsmid);
 #else

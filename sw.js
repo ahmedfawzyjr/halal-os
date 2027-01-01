@@ -10,6 +10,18 @@ const STATIC_ASSETS = [
   './index.html',
   './index.css',
   './app.js',
+  './quran.js',
+  './start.html',
+  './start.js',
+  './system.js',
+  './access.js',
+  './cloud-crypto.js',
+  './cloud.js',
+  './amina.js',
+  './study.js',
+  './safa.js',
+  './assets/icons/tabler/tabler-icons.css',
+  './assets/icons/tabler/tabler-icons.woff2',
   './favicon.svg',
   './manifest.json'
 ];
@@ -52,8 +64,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // Bypass service worker for local daemon ports (8088, 8080, 8082, etc.) to allow direct localhost IPC
-  if (url.port && ['8080', '8082', '8088', '9000', '11434'].includes(url.port)) {
+  // Only the shell's own files are stored: services and the state of this machine must be read fresh
+  if (event.request.method !== 'GET' || url.origin !== self.location.origin || /^\/(api\/|health|metrics)/.test(url.pathname)) {
     return;
   }
 

@@ -1,0 +1,90 @@
+#!/usr/bin/python3
+"""Packs the Safa extension for this computer and tells Chromium to install it.
+
+Chromium loads no unpacked extension while a policy blocks all others, so the
+extension has to be a signed package. The key is made here on first use and
+stays here; it gives the extension its id, which the local services trust.
+"""
+import argparse
+import hashlib
+import io
+import json
+import os
+import struct
+import subprocess
+import zipfile
+from pathlib import Path
+
+
+def field(number: int, data: bytes) -> bytes:
+    """One length-delimited protobuf field."""
+    def varint(n: int) -> bytes:
+        out = b""
+        while n > 127:
+            out += bytes([n & 127 | 128])
+            n >>= 7
+        return out + bytes([n])
+    return varint(number << 3 | 2) + varint(len(data)) + data
+
+
+def openssl(*args: str, data: bytes = b"") -> bytes:
+    return subprocess.run(["openssl", *args], input=data, stdout=subprocess.PIPE, check=True).stdout
+
+
+def write(path: Path, data: bytes, mode: int = 0o644) -> None:
+    temporary = path.with_name(path.name + ".new")
+    temporary.write_bytes(data)
+    temporary.chmod(mode)
+    os.replace(temporary, path)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", type=Path, default=Path("/usr/share/halalos/browser-extension"))
+    parser.add_argument("--state", type=Path, default=Path("/var/lib/halal-browser"))
+    parser.add_argument("--policy", type=Path, default=Path("/etc/chromium/policies/managed/halal_extension.json"))
+    parser.add_argument("--env", type=Path, default=Path("/etc/halal-os/browser.env"))
+    args = parser.parse_args()
+    for folder in (args.state, args.policy.parent, args.env.parent):
+        folder.mkdir(parents=True, exist_ok=True)
+
+    key = args.state / "key.pem"
+    if not key.exists():
+        write(key, openssl("genpkey", "-quiet", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048"), 0o600)
+    public = openssl("pkey", "-in", str(key), "-pubout", "-outform", "DER")
+    raw_id = hashlib.sha256(public).digest()[:16]
+    extension_id = "".join(chr(ord("a") + int(c, 16)) for c in raw_id.hex())
+
+    files = {str(p.relative_to(args.source)): p.read_bytes() for p in sorted(args.source.rglob("*")) if p.is_file()}
+    digest = hashlib.sha256(b"".join(name.encode() + b"\0" + hashlib.sha256(data).digest() for name, data in files.items())).hexdigest()
+    record = args.state / "packed.json"
+    last = json.loads(record.read_text()) if record.exists() else {"digest": "", "build": 0}
+    package = args.state / "safa.crx"
+    if last["digest"] != digest or not package.exists():
+        # Chromium takes a new package only when its version is higher
+        build = last["build"] + 1
+        manifest = json.loads(files["manifest.json"])
+        manifest["version"] = f"{manifest['version']}.{build}"
+        files["manifest.json"] = json.dumps(manifest).encode()
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
+            for name, data in files.items():
+                z.writestr(name, data)
+        body = archive.getvalue()
+        signed = field(1, raw_id)
+        signature = openssl("dgst", "-sha256", "-sign", str(key), data=b"CRX3 SignedData\0" + struct.pack("<I", len(signed)) + signed + body)
+        header = field(2, field(1, public) + field(2, signature)) + field(10000, signed)
+        write(package, b"Cr24" + struct.pack("<II", 3, len(header)) + header + body)
+        write(args.state / "update.xml", (
+            "<?xml version='1.0' encoding='UTF-8'?>\n<gupdate xmlns='http://www.google.com/update2/response' protocol='2.0'>"
+            f"<app appid='{extension_id}'><updatecheck codebase='{package.as_uri()}' version='{manifest['version']}'/></app></gupdate>\n").encode())
+        write(record, json.dumps({"digest": digest, "build": build}).encode())
+
+    write(args.policy, json.dumps({"ExtensionInstallForcelist": [f"{extension_id};{(args.state / 'update.xml').as_uri()}"]}, indent=2).encode())
+    write(args.env, f"# Written by halal-browser-setup: the Safa extension may call the local services\nHALAL_ALLOWED_ORIGINS=chrome-extension://{extension_id}\n".encode())
+    args.state.chmod(0o755)
+    print(extension_id)
+
+
+if __name__ == "__main__":
+    main()

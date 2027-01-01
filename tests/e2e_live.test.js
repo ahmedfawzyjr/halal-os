@@ -193,13 +193,10 @@ async function main() {
     ok('Go Cloud auth, PQC WOTS+, backup, messaging, channels, logout & /metrics verified');
 
     // Go Microservices Hub (halal-update, halal-notification, halal-telemetry, halal-ai-gateway)
-    const relHash = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
-    const pub = await reqJson('POST', 'http://127.0.0.1:8184/api/v1/updates/publish', { version: '2.1.0', channel: 'stable', sha256: relHash, notes: 'E2E' });
-    assert.strictEqual(pub.status, 201);
-    const appRes = await reqJson('POST', 'http://127.0.0.1:8184/api/v1/updates/apply', pub.json.release);
-    assert.strictEqual(appRes.json.current_version, '2.1.0');
-    const rbRes = await reqJson('POST', 'http://127.0.0.1:8184/api/v1/updates/rollback', {});
-    assert.strictEqual(rbRes.json.current_version, '2.0.0');
+    // No release key on this machine: updates must be off, and apply needs the admin token
+    assert.strictEqual((await reqJson('POST', 'http://127.0.0.1:8184/api/v1/updates/apply', {})).status, 401);
+    const updStatus = await reqJson('GET', 'http://127.0.0.1:8184/api/v1/updates/status');
+    assert.strictEqual(updStatus.json.configured, false);
     const notif = await reqJson('POST', 'http://127.0.0.1:8184/api/v1/notifications/send', { recipient: 'e2e', category: 'adhan', title: 'Dhuhr' });
     assert.strictEqual(notif.status, 201);
     assert.strictEqual((await reqJson('POST', 'http://127.0.0.1:8184/api/v1/notifications/ack', { id: notif.json.notification.id })).status, 200);
@@ -213,7 +210,7 @@ async function main() {
     assert.strictEqual(aiRoute.json.action, 'ENABLE_KHUSHU_MODE');
     const msMetrics = await reqJson('GET', 'http://127.0.0.1:8184/metrics');
     assert(msMetrics.text.includes('halal_microservices_requests_total'));
-    ok('Go Microservices Hub (update/rollback, notify, opt-in DP telemetry, live AI gateway proxy) verified');
+    ok('Go Microservices Hub (update status, notify, opt-in DP telemetry, live AI gateway proxy) verified');
 
     // Go App Store Wave 2 live endpoints
     const manifest = await reqJson('GET', 'http://127.0.0.1:8180/api/v1/apps/manifest');

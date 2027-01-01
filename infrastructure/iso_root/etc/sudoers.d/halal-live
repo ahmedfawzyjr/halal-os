@@ -1,0 +1,2 @@
+# Live session only: the installer removes this file from the installed system.
+live ALL=(ALL) NOPASSWD: ALL

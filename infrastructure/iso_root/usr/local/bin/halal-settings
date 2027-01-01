@@ -1,0 +1,25 @@
+#!/bin/bash
+# Opens one system settings page for a halal-settings:<page> link of the Halal OS window.
+case "${1#halal-settings:}" in
+    network)       exec systemsettings kcm_networkmanagement ;;
+    vpn|proxy)     exec systemsettings kcm_proxy ;;
+    bluetooth)     exec systemsettings kcm_bluetooth ;;
+    display)       exec systemsettings kcm_kscreen ;;
+    touchscreen)   exec systemsettings kcm_touchscreen ;;
+    printers)      exec systemsettings kcm_printer_manager ;;
+    accessibility) exec systemsettings kcm_access ;;
+    keyboard)      exec systemsettings kcm_keyboard ;;
+    notifications) exec systemsettings kcm_notifications ;;
+    users)         exec systemsettings kcm_users ;;
+    region)        exec systemsettings kcm_regionandlang ;;
+    files)         exec dolphin ;;
+    trash)         exec dolphin trash:/ ;;
+    terminal)      exec konsole ;;
+    screen-keyboard) exec onboard ;;
+    share-screen)  exec krfb ;;
+    see-screen)    exec krdc ;;
+    # do/volume_set/40: one of the fixed actions in system_control.py, which checks the name and number
+    do/*)          IFS=/ read -r _ action value <<< "${1#halal-settings:}"
+                   exec python3 /usr/share/halalos/ai/system_control.py "$action" ${value:+"$value"} ;;
+    *) echo "unknown settings page: $1" >&2; exit 1 ;;
+esac

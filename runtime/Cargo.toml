@@ -1,11 +1,14 @@
 [package]
 name = "halal-runtime"
-version = "2.0.0"
+version = "2.1.0"
 edition = "2021"
 authors = ["Halal OS contributors"]
-description = "Halal Runtime Layer 2: capability-based sandbox manifest validator, OCI seccomp-BPF & namespace spec builder, topic-scoped IPC broker, and isolated process runner."
+description = "Halal Runtime Layer 2: manifest validator, OCI seccomp and namespace spec builder, topic-scoped IPC broker, and a process sandbox built on Linux namespaces, seccomp and resource limits."
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 sha2 = "0.10"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"

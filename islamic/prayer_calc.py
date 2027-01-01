@@ -12,7 +12,7 @@ import argparse
 import json
 import math
 import sys
-from datetime import date as date_cls, datetime, timedelta
+from datetime import date as date_cls, datetime, timedelta, timezone as timezone_cls
 from typing import Dict, List, Optional, Tuple
 
 # Ensure stdout/stderr handle UTF-8 cleanly on Windows
@@ -73,6 +73,17 @@ WORLD_CITIES: Dict[str, Dict[str, object]] = {
     "moscow": {"name": "Moscow, Russia", "name_ar": "موسكو", "lat": 55.7558, "lon": 37.6173, "tz": 3.0, "method": "mwl"},
     "oslo": {"name": "Oslo, Norway", "name_ar": "أوسلو", "lat": 59.9139, "lon": 10.7522, "tz": 1.0, "method": "mwl"},
 }
+
+# The numeric "tz" above is standard time. The zone gives the clock people actually use (summer time).
+_CITY_ZONES = {
+    "cairo": "Africa/Cairo", "makkah": "Asia/Riyadh", "madinah": "Asia/Riyadh", "riyadh": "Asia/Riyadh",
+    "dubai": "Asia/Dubai", "istanbul": "Europe/Istanbul", "london": "Europe/London", "new_york": "America/New_York",
+    "jakarta": "Asia/Jakarta", "kuala_lumpur": "Asia/Kuala_Lumpur", "tokyo": "Asia/Tokyo", "karachi": "Asia/Karachi",
+    "lahore": "Asia/Karachi", "paris": "Europe/Paris", "berlin": "Europe/Berlin", "toronto": "America/Toronto",
+    "sydney": "Australia/Sydney", "moscow": "Europe/Moscow", "oslo": "Europe/Oslo",
+}
+for _key, _zone in _CITY_ZONES.items():
+    WORLD_CITIES[_key]["zone"] = _zone
 
 HIJRI_MONTHS_AR = [
     "مُحَرَّم", "صَفَر", "رَبِيع الأَوَّل", "رَبِيع الآخِر",
@@ -236,6 +247,30 @@ def hijri_to_gregorian(year: int, month: int, day: int) -> Tuple[int, int, int]:
     return _jd_to_gregorian(jd)
 
 
+def hijri_month(year: int, month: int, adjust_days: int = 0) -> Dict[str, object]:
+    """
+    Every day of a Hijri month with its Gregorian date, weekday and occasion.
+    `adjust_days` (-2..2) moves the tabular calendar to match a local moon sighting.
+    """
+    if not 1 <= month <= 12 or not 1 <= year <= 9999:
+        raise ValueError("Hijri year or month is out of range")
+    if not -2 <= adjust_days <= 2:
+        raise ValueError("adjust_days must be between -2 and 2")
+    first = date_cls(*hijri_to_gregorian(year, month, 1)) + timedelta(days=adjust_days)
+    after = date_cls(*(hijri_to_gregorian(year, month + 1, 1) if month < 12 else hijri_to_gregorian(year + 1, 1, 1)))
+    length = (after + timedelta(days=adjust_days) - first).days
+    occasions = {e["hijri"]: e for e in get_islamic_events(year)}
+    days = []
+    for n in range(1, length + 1):
+        g = first + timedelta(days=n - 1)
+        event = occasions.get(f"{n} {HIJRI_MONTHS_EN[month - 1]} {year} AH")
+        days.append({"day": n, "gregorian": g.isoformat(), "weekday": g.isoweekday(),
+                     "event_en": event["name_en"] if event else None, "event_ar": event["name_ar"] if event else None,
+                     "white_day": 13 <= n <= 15})
+    return {"year": year, "month": month, "name_ar": HIJRI_MONTHS_AR[month - 1], "name_en": HIJRI_MONTHS_EN[month - 1],
+            "length": length, "adjust_days": adjust_days, "method": "tabular", "days": days}
+
+
 def days_until_ramadan(ref_date: Optional[date_cls] = None) -> Dict[str, object]:
     if ref_date is None:
         ref_date = datetime.now().date()
@@ -277,6 +312,36 @@ def get_islamic_events(hijri_year: int) -> List[Dict[str, object]]:
     return result
 
 
+def utc_offset(zone: Optional[str], day: date_cls, fallback: float = 0.0) -> float:
+    """UTC offset in hours at noon of `day` in an IANA zone; `fallback` when no time zone data is installed."""
+    if not zone:
+        return float(fallback)
+    try:
+        from zoneinfo import ZoneInfo
+
+        offset = datetime(day.year, day.month, day.day, 12, tzinfo=ZoneInfo(zone)).utcoffset()
+    except (KeyError, ValueError, OSError):  # ZoneInfoNotFoundError is a KeyError
+        return float(fallback)
+    return offset.total_seconds() / 3600.0
+
+
+def city_now(city: Dict[str, object], now_utc: Optional[datetime] = None) -> Tuple[datetime, float]:
+    """Current wall-clock time in a WORLD_CITIES entry and its UTC offset."""
+    moment = (now_utc or datetime.now(timezone_cls.utc)).replace(tzinfo=None)
+    offset = utc_offset(city.get("zone"), moment.date(), float(city["tz"]))
+    return moment + timedelta(hours=offset), offset
+
+
+# Used only when a caller gives no price. They are examples, far below the market, and every
+# result that relies on them says so.
+EXAMPLE_GOLD_PRICE = 75.0
+EXAMPLE_SILVER_PRICE = 0.95
+ZAKAT_PRICE_WARNING = (
+    "No current gold/silver price was given, so an outdated example price was used. "
+    "Enter today's price per gram before relying on this result."
+)
+
+
 def calculate_zakat(
     cash: float = 0.0,
     gold_grams: float = 0.0,
@@ -286,13 +351,26 @@ def calculate_zakat(
     receivables: float = 0.0,
     short_term_debts: float = 0.0,
     immediate_expenses: float = 0.0,
-    gold_price_per_gram: float = 75.0,
-    silver_price_per_gram: float = 0.95,
+    gold_price_per_gram: Optional[float] = None,
+    silver_price_per_gram: Optional[float] = None,
     standard: str = "gold",
     currency: str = "USD",
 ) -> Dict[str, object]:
-    """Calculates Shariah-compliant Zakat (2.5% of net zakatable wealth >= Nisab)."""
+    """Calculates Zakat (2.5% of net zakatable wealth >= Nisab). Flags results that rest on example prices."""
     std = standard.strip().lower()
+    if std not in ("gold", "silver"):
+        raise ValueError("standard must be 'gold' or 'silver'")
+    needs_gold = std == "gold" or gold_grams > 0
+    needs_silver = std == "silver" or silver_grams > 0
+    example = (needs_gold and gold_price_per_gram is None) or (needs_silver and silver_price_per_gram is None)
+    gold_price_per_gram = EXAMPLE_GOLD_PRICE if gold_price_per_gram is None else float(gold_price_per_gram)
+    silver_price_per_gram = EXAMPLE_SILVER_PRICE if silver_price_per_gram is None else float(silver_price_per_gram)
+    numbers = (cash, gold_grams, silver_grams, investments, business_goods, receivables, short_term_debts,
+               immediate_expenses, gold_price_per_gram, silver_price_per_gram)
+    if not all(math.isfinite(float(n)) for n in numbers):
+        raise ValueError("amounts must be finite numbers")
+    if gold_price_per_gram <= 0 or silver_price_per_gram <= 0:
+        raise ValueError("metal prices must be positive")
     nisab = 595.0 * silver_price_per_gram if std == "silver" else 85.0 * gold_price_per_gram
     total_assets = (
         max(0.0, cash)
@@ -307,6 +385,10 @@ def calculate_zakat(
     eligible = net_wealth >= nisab
     zakat_due = round(net_wealth * 0.025, 2) if eligible else 0.0
     return {
+        "price_is_example": example,
+        "price_warning": ZAKAT_PRICE_WARNING if example else None,
+        "gold_price_per_gram": gold_price_per_gram if needs_gold else None,
+        "silver_price_per_gram": silver_price_per_gram if needs_silver else None,
         "currency": currency,
         "standard": std,
         "nisab": round(nisab, 2),

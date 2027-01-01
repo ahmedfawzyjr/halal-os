@@ -22,6 +22,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
     g++ \
     make \
+    cmake \
     curl \
     ca-certificates \
     git \
@@ -41,10 +42,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Install Rust stable toolchain
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
 
-# Install Go 1.22
-RUN wget -q https://go.dev/dl/go1.22.6.linux-amd64.tar.gz -O /tmp/go.tar.gz && \
+# Install Go
+RUN wget -q https://go.dev/dl/go1.27.5.linux-amd64.tar.gz -O /tmp/go.tar.gz && \
     tar -C /usr/local -xzf /tmp/go.tar.gz && \
     rm /tmp/go.tar.gz
+
+# Speech recognition, in its own layer because it takes minutes
+COPY infrastructure/build_speech.sh /tmp/
+RUN /tmp/build_speech.sh /opt/halal-speech
 
 WORKDIR /build
 

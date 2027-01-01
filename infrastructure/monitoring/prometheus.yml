@@ -7,21 +7,13 @@ rule_files:
 
 scrape_configs:
   - job_name: halal-cloud
-    metrics_path: /metrics
     static_configs:
-      - targets: ['cloud-orchestrator:8082']
+      - targets: ['cloud:8082']
 
   - job_name: halal-app-store
-    metrics_path: /metrics
     static_configs:
-      - targets: ['app-store:8080']
+      - targets: ['store:8080']
 
-  - job_name: halal-desktop-shell
-    metrics_path: /metrics
+  - job_name: halal-microservices
     static_configs:
-      - targets: ['desktop-shell:3000']
-
-  - job_name: halal-amina-ai
-    metrics_path: /health
-    static_configs:
-      - targets: ['amina-ai:8088']
+      - targets: ['microservices:8084']

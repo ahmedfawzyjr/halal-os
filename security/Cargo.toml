@@ -1,9 +1,9 @@
 [package]
 name = "halal-security"
-version = "2.0.0"
+version = "2.2.0"
 edition = "2021"
 authors = ["Halal OS contributors"]
-description = "Amanah Security Suite: YARA rule parser, recursive SHA-256/binary scanner, eBPF/nftables/hosts generator, Bubblewrap profile builder, and integrity verifier."
+description = "Amanah Security Suite: YARA scanner with real-time and removable-media protection, quarantine, ransomware guard, traffic monitor, per-app firewall, and permission-enforcing app launcher."
 
 [features]
 default = []
@@ -13,3 +13,7 @@ native-linux = []
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 sha2 = "0.10"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+halal-runtime = { path = "../runtime" }
+libc = "0.2"

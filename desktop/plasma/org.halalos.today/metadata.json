@@ -1,0 +1,17 @@
+{
+  "KPlugin": {
+    "Id": "org.halalos.today",
+    "Name": "Halal OS Today",
+    "Name[ar]": "يومك مع حلال",
+    "Description": "Next prayer, verse and hadith of the day, Amina, and what protects this computer.",
+    "Description[ar]": "الصلاة القادمة، وآية وحديث اليوم، وأمينة، وحماية جهازك.",
+    "Category": "Date and Time",
+    "Icon": "preferences-system-time",
+    "License": "MIT",
+    "Version": "2.5.0",
+    "ServiceTypes": ["Plasma/Applet"]
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API": "declarativeappletscript",
+  "X-Plasma-MainScript": "ui/main.qml"
+}

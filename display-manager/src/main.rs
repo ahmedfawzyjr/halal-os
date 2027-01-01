@@ -1,19 +1,29 @@
-//! Halal OS Display Manager (halaldm v2.0)
+//! Halal OS Display Manager (halaldm)
 //! Features:
 //!   - Salted PBKDF2-HMAC-SHA256 credential store & 5-failure lockout
 //!   - Fail-closed 128-d cosine-similarity biometric matching
 //!   - FIDO2/WebAuthn-style Ed25519 challenge-response hardware key auth
 //!   - RFC 6238 TOTP 2FA verification (HMAC-SHA1, ±1 step window)
+//!   - Login screen for greetd with prayer times (`--greeter`)
+//!   - FIDO2 keys and fingerprint readers for every PAM login (`--pam-check`)
+//!   - Live sessions and user switching through systemd-logind
 //!   - JSONL session audit logging
 //!   - Real 12-method astronomical prayer scheduler & 5-minute Adhan dimming
 
+#[cfg(not(unix))]
+compile_error!("halaldm uses Unix terminals and sockets");
+
+mod factors;
+mod greetd;
+mod greeter;
+mod logind;
+mod pam;
 mod prayer;
+mod tools;
 
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 use hmac::{Hmac, Mac};
 use prayer::{calculate_prayer_times, CalculationMethod};
-use rand::rngs::OsRng;
-use rand::RngCore;
 use serde::{Deserialize, Serialize};
 use sha1::Sha1;
 use sha2::Sha256;
@@ -21,7 +31,8 @@ use std::collections::HashMap;
 use std::env;
 use std::fs::{self, OpenOptions};
 use std::io::{self, Write};
-use std::path::PathBuf;
+use std::os::unix::fs::OpenOptionsExt;
+use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 type HmacSha256 = Hmac<Sha256>;
@@ -37,6 +48,33 @@ fn now_unix() -> u64 {
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or(0)
+}
+
+pub fn random_bytes<const N: usize>() -> [u8; N] {
+    let mut out = [0; N];
+    getrandom::fill(&mut out).expect("the kernel's random numbers");
+    out
+}
+
+/// Replaces a file in one step. Only its owner can read it.
+pub fn write_private(path: &Path, data: &[u8]) -> Result<(), String> {
+    if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
+        fs::create_dir_all(parent).map_err(|e| format!("{}: {}", parent.display(), e))?;
+    }
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    let tmp = path.with_file_name(format!(".{}.{}", name, std::process::id()));
+    let _ = fs::remove_file(&tmp);
+    OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&tmp)
+        .and_then(|mut f| f.write_all(data).and_then(|_| f.sync_all()))
+        .and_then(|_| fs::rename(&tmp, path))
+        .map_err(|e| {
+            let _ = fs::remove_file(&tmp);
+            format!("{}: {}", path.display(), e)
+        })
 }
 
 fn hex_encode(bytes: &[u8]) -> String {
@@ -167,27 +205,26 @@ pub struct CredentialStore {
 }
 
 impl CredentialStore {
-    pub fn load(path: PathBuf) -> Self {
-        let mut store = if let Ok(raw) = fs::read_to_string(&path) {
-            serde_json::from_str::<CredentialStore>(&raw).unwrap_or_default()
-        } else {
-            CredentialStore::default()
+    /// A damaged file is an error. Starting empty would forget all users, and
+    /// saving would then delete them.
+    pub fn load(path: PathBuf) -> Result<Self, String> {
+        let mut store = match fs::read(&path) {
+            Ok(raw) => {
+                serde_json::from_slice(&raw).map_err(|e| format!("{}: {}", path.display(), e))?
+            }
+            Err(e) if e.kind() == io::ErrorKind::NotFound => CredentialStore::default(),
+            Err(e) => return Err(format!("{}: {}", path.display(), e)),
         };
         store.path = Some(path);
-        store
+        Ok(store)
     }
 
     pub fn save(&self) -> Result<(), String> {
-        if let Some(ref p) = self.path {
-            if let Some(parent) = p.parent() {
-                if !parent.as_os_str().is_empty() {
-                    let _ = fs::create_dir_all(parent);
-                }
-            }
-            let data = serde_json::to_string_pretty(self).map_err(|e| e.to_string())?;
-            fs::write(p, data).map_err(|e| e.to_string())?;
-        }
-        Ok(())
+        let Some(path) = &self.path else {
+            return Ok(());
+        };
+        let data = serde_json::to_vec_pretty(self).map_err(|e| e.to_string())?;
+        write_private(path, &data)
     }
 
     pub fn add_user(&mut self, username: &str, password: &str) -> Result<(), &'static str> {
@@ -198,8 +235,7 @@ impl CredentialStore {
         if password.len() < 8 {
             return Err("Password must be at least 8 characters");
         }
-        let mut salt = [0u8; 16];
-        rand::thread_rng().fill_bytes(&mut salt);
+        let salt = random_bytes::<16>();
         let dk = pbkdf2_sha256(password.as_bytes(), &salt, PBKDF2_ITERS, 32);
         self.users.insert(
             u.to_string(),
@@ -325,9 +361,7 @@ impl CredentialStore {
     }
 
     pub fn issue_challenge() -> [u8; 32] {
-        let mut ch = [0u8; 32];
-        OsRng.fill_bytes(&mut ch);
-        ch
+        random_bytes()
     }
 
     pub fn verify_fido_response(
@@ -355,8 +389,7 @@ impl CredentialStore {
 
     pub fn enroll_totp(&mut self, username: &str) -> Result<String, &'static str> {
         let rec = self.users.get_mut(username).ok_or("User not found")?;
-        let mut secret = [0u8; 20];
-        OsRng.fill_bytes(&mut secret);
+        let secret = random_bytes::<20>();
         let hex_s = hex_encode(&secret);
         rec.totp_secret_hex = Some(hex_s.clone());
         Ok(hex_s)
@@ -383,7 +416,7 @@ impl CredentialStore {
 }
 
 pub fn generate_fido_keypair() -> (SigningKey, VerifyingKey) {
-    let sk = SigningKey::generate(&mut OsRng);
+    let sk = SigningKey::from_bytes(&random_bytes());
     let vk = sk.verifying_key();
     (sk, vk)
 }
@@ -601,7 +634,7 @@ pub fn check_secure_boot() -> SecureBootStatus {
     }
 }
 
-fn civil_from_unix(unix_secs: u64) -> (i32, u32, u32) {
+pub fn civil_from_unix(unix_secs: u64) -> (i32, u32, u32) {
     let z = (unix_secs / 86_400) as i64 + 719_468;
     let era = z.div_euclid(146_097);
     let doe = z.rem_euclid(146_097) as u64;
@@ -619,8 +652,150 @@ fn flag_value(args: &[String], key: &str) -> Option<String> {
     args.windows(2).find(|w| w[0] == key).map(|w| w[1].clone())
 }
 
+/// The password from `--password`, or from a line of standard input with
+/// `--password-stdin`, where the process list does not show it.
+fn password_arg(args: &[String]) -> String {
+    if args.iter().any(|a| a == "--password-stdin") {
+        let mut line = String::new();
+        let _ = io::stdin().read_line(&mut line);
+        return line.trim_end_matches(['\n', '\r']).to_string();
+    }
+    flag_value(args, "--password").unwrap_or_default()
+}
+
+fn or_exit<T>(result: Result<T, String>) -> T {
+    result.unwrap_or_else(|e| {
+        eprintln!("Error: {}", e);
+        std::process::exit(1);
+    })
+}
+
+const KEYS: &str = "/etc/halaldm/keys.json";
+const PROGRAM: &str = "/usr/local/bin/halaldm";
+
+/// Commands that work with hardware, PAM, greetd and logind.
+fn system_command(args: &[String]) -> Option<Result<(), String>> {
+    let has = |f: &str| args.iter().any(|a| a == f);
+    let tools = tools::Tools {
+        dir: flag_value(args, "--tools-dir").map_or_else(|| "/usr/bin".into(), PathBuf::from),
+        ..Default::default()
+    };
+    let keys = flag_value(args, "--keys-db").map_or_else(|| KEYS.into(), PathBuf::from);
+    let root = flag_value(args, "--target-root").map_or_else(|| "/".into(), PathBuf::from);
+    let binary = flag_value(args, "--binary").unwrap_or_else(|| PROGRAM.into());
+    let json = |v: serde_json::Value| println!("{:#}", v);
+
+    if has("--greeter") {
+        let path = flag_value(args, "--greeter-config")
+            .map_or_else(|| "/etc/halaldm/greeter.json".into(), PathBuf::from);
+        let (config, warning) = greeter::Config::load(&path);
+        return Some(greeter::run(config, warning));
+    }
+    if has("--greeter-install") {
+        let vt = flag_value(args, "--vt").map_or(Ok(1), |v| v.parse());
+        return Some(
+            vt.map_err(|_| "--vt needs a number".to_string())
+                .and_then(|vt| greeter::install(&root, &binary, vt))
+                .map(|p| println!("Wrote {}", p.display())),
+        );
+    }
+    if has("--fido-devices") {
+        return Some(factors::connected_keys(&tools).map(|k| json(serde_json::json!(k))));
+    }
+    if let Some(user) = flag_value(args, "--fido-enroll") {
+        let enroll = || {
+            let mut store = factors::KeyStore::load(&keys)?;
+            let label = flag_value(args, "--label");
+            let key = factors::enroll_key(&tools, &mut store, &user, label.as_deref())?;
+            store.save(&keys)?;
+            println!("[halaldm] Enrolled '{}' for '{}'.", key.label, user);
+            Ok(())
+        };
+        return Some(enroll());
+    }
+    if let Some(user) = flag_value(args, "--fido-remove") {
+        let remove = || {
+            let mut store = factors::KeyStore::load(&keys)?;
+            store.users.remove(&user).ok_or("No key is enrolled")?;
+            store.save(&keys)
+        };
+        return Some(remove());
+    }
+    if let Some(user) = flag_value(args, "--fido-verify") {
+        let verify = || {
+            let store = factors::KeyStore::load(&keys)?;
+            factors::verify_key(&tools, &store, &user)
+        };
+        return Some(verify().map(|k| println!("[halaldm] '{}' confirmed '{}'.", k, user)));
+    }
+    if let Some(user) = flag_value(args, "--fingerprint-verify") {
+        return Some(factors::verify_fingerprint(&tools, &user));
+    }
+    if let Some(factor) = flag_value(args, "--pam-check") {
+        return Some(pam_check(&factor, has("--if-enrolled"), &tools, &keys));
+    }
+    if let Some(service) = flag_value(args, "--pam-install") {
+        let factor = flag_value(args, "--factor").unwrap_or_else(|| "fido2".into());
+        let mode = if has("--instead-of-password") {
+            pam::Mode::Alternative
+        } else {
+            pam::Mode::SecondFactor
+        };
+        return Some(
+            pam::install(&root, &service, &factor, mode, &binary)
+                .map(|p| println!("Changed {}", p.display())),
+        );
+    }
+    if let Some(service) = flag_value(args, "--pam-remove") {
+        return Some(pam::remove(&root, &service).map(|p| println!("Changed {}", p.display())));
+    }
+    if has("--live-sessions") {
+        return Some(logind::sessions(&tools).map(|s| json(serde_json::json!(s))));
+    }
+    if let Some(user) = flag_value(args, "--switch-to") {
+        return Some(logind::switch_to(&tools, &user).map(|m| println!("{}", m)));
+    }
+    if has("--lock") {
+        return Some(logind::lock(&tools));
+    }
+    None
+}
+
+/// Called by PAM, which names the user in the environment.
+fn pam_check(
+    factor: &str,
+    if_enrolled: bool,
+    tools: &tools::Tools,
+    keys: &Path,
+) -> Result<(), String> {
+    // Also called for other steps, such as closing a session.
+    if env::var("PAM_TYPE").as_deref() != Ok("auth") {
+        return Err("This is for PAM's auth step".into());
+    }
+    let user = env::var("PAM_USER").map_err(|_| "PAM named no user")?;
+    match factor {
+        "fido2" => {
+            let store = factors::KeyStore::load(keys)?;
+            if if_enrolled && store.users.get(&user).is_none_or(Vec::is_empty) {
+                return Ok(());
+            }
+            println!("Touch your security key.");
+            factors::verify_key(tools, &store, &user).map(|_| ())
+        }
+        "fingerprint" => {
+            println!("Put your finger on the reader.");
+            factors::verify_fingerprint(tools, &user)
+        }
+        _ => Err(format!("Unknown factor '{}'", factor)),
+    }
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
+    if let Some(result) = system_command(&args) {
+        or_exit(result);
+        return;
+    }
     let db_path = flag_value(&args, "--users-db")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("halaldm_users.json"));
@@ -707,8 +882,8 @@ fn main() {
     }
 
     if let Some(username) = flag_value(&args, "--add-user") {
-        let password = flag_value(&args, "--password").unwrap_or_default();
-        let mut store = CredentialStore::load(db_path);
+        let password = password_arg(&args);
+        let mut store = or_exit(CredentialStore::load(db_path));
         match store.add_user(&username, &password) {
             Ok(()) => {
                 store.save().expect("save store");
@@ -727,8 +902,8 @@ fn main() {
     }
 
     if let Some(username) = flag_value(&args, "--verify-user") {
-        let password = flag_value(&args, "--password").unwrap_or_default();
-        let mut store = CredentialStore::load(db_path);
+        let password = password_arg(&args);
+        let mut store = or_exit(CredentialStore::load(db_path));
         let res = store.verify_password(&username, &password, now_ts);
         let _ = store.save();
         match res {
@@ -746,7 +921,7 @@ fn main() {
     }
 
     if let Some(username) = flag_value(&args, "--enroll-totp") {
-        let mut store = CredentialStore::load(db_path);
+        let mut store = or_exit(CredentialStore::load(db_path));
         match store.enroll_totp(&username) {
             Ok(secret_hex) => {
                 store.save().expect("save store");
@@ -762,7 +937,7 @@ fn main() {
 
     if let Some(username) = flag_value(&args, "--verify-totp") {
         let code = flag_value(&args, "--code").unwrap_or_default();
-        let store = CredentialStore::load(db_path);
+        let store = or_exit(CredentialStore::load(db_path));
         match store.verify_user_totp(&username, &code, now_ts) {
             Ok(()) => println!("[halaldm] TOTP verified for '{}'.", username),
             Err(e) => {
@@ -775,7 +950,7 @@ fn main() {
 
     if let Some(username) = flag_value(&args, "--enroll-key") {
         let pub_hex = flag_value(&args, "--pubkey").unwrap_or_default();
-        let mut store = CredentialStore::load(db_path);
+        let mut store = or_exit(CredentialStore::load(db_path));
         match store.enroll_fido_key(&username, &pub_hex) {
             Ok(()) => {
                 store.save().expect("save store");
@@ -801,7 +976,7 @@ fn main() {
         return;
     }
 
-    println!("=== Halal OS Display Manager (halaldm v2.0 - PBKDF2 + FIDO2 + TOTP) ===");
+    println!("=== Halal OS Display Manager (halaldm v2.2 - PBKDF2 + FIDO2 + TOTP) ===");
     print!("Username: ");
     io::stdout().flush().ok();
     let mut username = String::new();
@@ -814,7 +989,7 @@ fn main() {
     if io::stdin().read_line(&mut password).is_err() {
         return;
     }
-    let mut store = CredentialStore::load(db_path);
+    let mut store = or_exit(CredentialStore::load(db_path));
     match store.verify_password(username.trim(), password.trim(), now_ts) {
         Ok(()) => {
             let _ = store.save();

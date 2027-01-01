@@ -9,6 +9,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { exec, spawn } = require('child_process');
+const { systemInfo } = require('./system-info');
 let requestsTotal = 0;
 let withDaemons = false;
 const spawnedDaemons = [];
@@ -135,6 +136,21 @@ const server = http.createServer(async (req, res) => {
       uptime_seconds: Math.floor(process.uptime()),
       timestamp: new Date().toISOString()
     }));
+    return;
+  }
+
+  // This machine's state: only for the shell's own page, never for other sites
+  if (pathname === '/api/system/info') {
+    res.removeHeader('Access-Control-Allow-Origin');
+    const name = (req.headers.host || '').replace(/:\d+$/, '');
+    const site = req.headers['sec-fetch-site'];
+    if (!['127.0.0.1', 'localhost'].includes(name) || (site && site !== 'same-origin' && site !== 'none')) {
+      res.writeHead(403);
+      res.end();
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify(await systemInfo()));
     return;
   }
 

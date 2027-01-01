@@ -22,7 +22,6 @@ type ServicesHub struct {
 
 func writeJSON(w http.ResponseWriter, code int, payload interface{}) {
 	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 	w.WriteHeader(code)
@@ -31,7 +30,6 @@ func writeJSON(w http.ResponseWriter, code int, payload interface{}) {
 
 func withCORS(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Access-Control-Allow-Origin", "*")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 		if r.Method == http.MethodOptions {
@@ -82,9 +80,6 @@ func (h *ServicesHub) Handler() http.Handler {
 		})
 	}))
 	mux.HandleFunc("/metrics", func(w http.ResponseWriter, _ *http.Request) {
-		h.updater.mu.RLock()
-		relCount := len(h.updater.state.Releases)
-		h.updater.mu.RUnlock()
 		h.notifier.mu.RLock()
 		notCount := len(h.notifier.items)
 		h.notifier.mu.RUnlock()
@@ -98,16 +93,15 @@ func (h *ServicesHub) Handler() http.Handler {
 		h.telemetry.mu.RUnlock()
 		w.Header().Set("Content-Type", "text/plain; version=0.0.4")
 		fmt.Fprintf(w, "# HELP halal_microservices_requests_total Total HTTP requests\n# TYPE halal_microservices_requests_total counter\nhalal_microservices_requests_total %d\n", h.reqTotal.Load())
-		fmt.Fprintf(w, "# HELP halal_update_releases_total Signed OS releases\n# TYPE halal_update_releases_total gauge\nhalal_update_releases_total %d\n", relCount)
+		fmt.Fprintf(w, "# HELP halal_os_version_info Running Halal OS version\n# TYPE halal_os_version_info gauge\nhalal_os_version_info{version=%q} 1\n", h.updater.layout.currentVersion())
 		fmt.Fprintf(w, "# HELP halal_notifications_total Queued notifications\n# TYPE halal_notifications_total gauge\nhalal_notifications_total %d\n", notCount)
 		fmt.Fprintf(w, "# HELP halal_telemetry_opt_in_clients Opt-in telemetry clients\n# TYPE halal_telemetry_opt_in_clients gauge\nhalal_telemetry_opt_in_clients %d\n", optInCount)
 	})
 
 	if h.mode == "all" || h.mode == "update" {
-		mux.HandleFunc("/api/v1/updates/manifest", withCORS(h.updater.manifestHandler))
-		mux.HandleFunc("/api/v1/updates/publish", withCORS(h.updater.publishHandler))
-		mux.HandleFunc("/api/v1/updates/apply", withCORS(h.updater.applyHandler))
-		mux.HandleFunc("/api/v1/updates/rollback", withCORS(h.updater.rollbackHandler))
+		mux.HandleFunc("/api/v1/updates/check", withCORS(h.updater.checkHandler))
+		mux.HandleFunc("/api/v1/updates/apply", withCORS(h.updater.requireAdmin(h.updater.applyHandler)))
+		mux.HandleFunc("/api/v1/updates/rollback", withCORS(h.updater.requireAdmin(h.updater.rollbackHandler)))
 		mux.HandleFunc("/api/v1/updates/status", withCORS(h.updater.statusHandler))
 	}
 	if h.mode == "all" || h.mode == "notify" {
@@ -125,10 +119,10 @@ func (h *ServicesHub) Handler() http.Handler {
 		mux.HandleFunc("/api/v1/ai/models", withCORS(h.aiGateway.modelsHandler))
 		mux.HandleFunc("/api/v1/ai/route", withCORS(h.aiGateway.routeHandler))
 	}
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return guardOrigin(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h.reqTotal.Add(1)
 		mux.ServeHTTP(w, r)
-	})
+	}))
 }
 
 func main() {
@@ -139,16 +133,44 @@ func main() {
 	port := flag.String("port", defaultPort, "HTTP listen port")
 	dataDir := flag.String("data-dir", os.Getenv("HALAL_SERVICES_DATA_DIR"), "State data directory")
 	mode := flag.String("service", "all", "Service mode: all|update|notify|telemetry|ai-gateway")
+	apply := flag.String("apply-update", "", "root: install this staged release, then exit")
+	rollback := flag.Bool("rollback-update", false, "root: return to the previous release, then exit")
+	newKey := flag.String("generate-update-key", "", "maintainer: write a new release key to this file and print its public key")
+	sign := flag.String("sign-release", "", "maintainer: print the signed release file for this bundle")
+	key := flag.String("key", "", "release key file for -sign-release")
+	version := flag.String("release-version", "", "version for -sign-release")
+	channel := flag.String("channel", "stable", "channel for -sign-release")
+	notes := flag.String("notes", "", "notes for -sign-release")
 	flag.Parse()
+
+	var done bool
+	var cmdErr error
+	switch {
+	case *apply != "":
+		done, cmdErr = true, systemLayout.record("update to "+*apply, systemLayout.applyStaged(*apply))
+	case *rollback:
+		done, cmdErr = true, systemLayout.record("rollback", systemLayout.rollback())
+	case *newKey != "":
+		done, cmdErr = true, generateUpdateKey(*newKey)
+	case *sign != "":
+		var rel OSRelease
+		if rel, cmdErr = signBundle(*sign, *key, *version, *channel, *notes); cmdErr == nil {
+			cmdErr = json.NewEncoder(os.Stdout).Encode(rel)
+		}
+		done = true
+	}
+	if cmdErr != nil {
+		log.Fatal(cmdErr)
+	}
+	if done {
+		return
+	}
 
 	hub, err := NewServicesHub(*dataDir, *mode)
 	if err != nil {
 		log.Fatalf("Failed to initialize microservices hub: %v", err)
 	}
-	addr := *port
-	if addr[0] != ':' {
-		addr = ":" + addr
-	}
+	addr := listenAddr(*port)
 	fmt.Printf("☪ Halal OS Microservices Hub (update + notify + telemetry + ai-gateway) on %s\n", addr)
 	log.Fatal(http.ListenAndServe(addr, hub.Handler()))
 }

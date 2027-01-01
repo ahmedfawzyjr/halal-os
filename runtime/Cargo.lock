@@ -58,8 +58,9 @@ dependencies = [
 
 [[package]]
 name = "halal-runtime"
-version = "2.0.0"
+version = "2.1.0"
 dependencies = [
+ "libc",
  "serde",
  "serde_json",
  "sha2",

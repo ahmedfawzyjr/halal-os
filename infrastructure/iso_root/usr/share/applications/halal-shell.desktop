@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Halal OS
+Name[ar]=نظام حلال
+Comment=Prayer times, Quran, store and settings
+Comment[ar]=المواقيت والقرآن والمتجر والإعدادات
+Exec=/usr/local/bin/halal-shell
+Icon=/usr/share/halalos/desktop/assets/brand/logo_symbol.png
+Categories=Utility;

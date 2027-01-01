@@ -1,0 +1,2 @@
+# A wallet prompt would hide the first window of a new user
+export CHROMIUM_FLAGS="$CHROMIUM_FLAGS --password-store=basic"

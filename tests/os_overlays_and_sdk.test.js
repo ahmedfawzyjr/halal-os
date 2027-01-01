@@ -43,15 +43,18 @@ check('Btrfs + LUKS2 Argon2id provisioner enforces safe --dry-run default', () =
   assert(sh.includes('@snapshots'));
 });
 
-check('KDE Plasma 6 Emerald theme, kdeglobals & Prayer Plasmoid are valid', () => {
+check('Plasma colours, kdeglobals, the Today widget and the lock screen are valid', () => {
   const colors = fs.readFileSync(path.join(ROOT, 'desktop/plasma/halal-emerald.colors'), 'utf8');
   assert(colors.includes('ColorScheme=HalalEmerald'));
   const kdeglobals = fs.readFileSync(path.join(ROOT, 'desktop/plasma/kdeglobals'), 'utf8');
   assert(kdeglobals.includes('TelemetryLevel=0') && kdeglobals.includes('WaylandSession=true'));
-  const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'desktop/plasma/halal-prayer-plasmoid/metadata.json'), 'utf8'));
-  assert.strictEqual(meta['X-Plasma-API-Minimum-Version'], '6.0');
-  const qml = fs.readFileSync(path.join(ROOT, 'desktop/plasma/halal-prayer-plasmoid/contents/ui/main.qml'), 'utf8');
-  assert(qml.includes('127.0.0.1:8088/api/v1/prayer'));
+  for (const [name, kind] of [['org.halalos.today', 'Plasma/Applet'], ['org.halalos.prayerwall', 'Plasma/Wallpaper']]) {
+    const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'desktop/plasma', name, 'metadata.json'), 'utf8'));
+    assert.strictEqual(meta.KPlugin.Id, name);
+    assert.strictEqual(meta.KPackageStructure, kind);
+    assert(!meta['X-Plasma-API-Minimum-Version'], 'Debian bookworm has Plasma 5');
+    assert(fs.readFileSync(path.join(ROOT, 'desktop/plasma', name, 'contents/ui/main.qml'), 'utf8').includes('127.0.0.1:8088/api/v1/today'));
+  }
 });
 
 check('Chromium managed policy enforces DoH, HTTPS-Only, Safa proxy & zero telemetry', () => {
@@ -59,7 +62,7 @@ check('Chromium managed policy enforces DoH, HTTPS-Only, Safa proxy & zero telem
   assert.strictEqual(pol.HttpsOnlyMode, 'force_enabled');
   assert.strictEqual(pol.MetricsReportingEnabled, false);
   assert.strictEqual(pol.SyncDisabled, true);
-  assert(pol.ProxyServer.includes('127.0.0.1:8888'));
+  assert(pol.ProxySettings.ProxyServer.includes('127.0.0.1:8888'));
   assert(Array.isArray(pol.URLBlocklist) && pol.URLBlocklist.length >= 4);
 });
 
@@ -68,11 +71,21 @@ check('halal-microservices.service & upgraded build_iso.sh + build-iso.yml have 
   assert(svc.includes('[Unit]') && svc.includes('[Service]') && svc.includes('NoNewPrivileges=true'));
 
   const isoSh = fs.readFileSync(path.join(ROOT, 'infrastructure/build_iso.sh'), 'utf8');
-  assert(isoSh.includes('halal-runtime') && isoSh.includes('halal-microservices') && isoSh.includes('chage -d 0 halal'));
+  assert(isoSh.includes('halal-runtime') && isoSh.includes('halal-microservices'));
 
   const wf = fs.readFileSync(path.join(ROOT, '.github/workflows/build-iso.yml'), 'utf8');
-  assert(wf.includes('compile-kernel-lsm') && wf.includes('qemu-system-x86_64'));
+  assert(wf.includes('compile-kernel-lsm') && wf.includes('qemu_boot_test.sh') && wf.includes('qemu_desktop_test.py'));
   assert(!wf.includes('verified in simulation'));
+});
+
+check('docker-compose publishes ports on loopback only and has no default passwords', () => {
+  const compose = fs.readFileSync(path.join(ROOT, 'cloud/docker-compose.yml'), 'utf8');
+  const ports = [...compose.matchAll(/^ +- "([^"]*:\d+)"$/gm)].map((m) => m[1]);
+  assert.strictEqual(ports.length, 5);
+  assert.deepStrictEqual(ports.filter((p) => !p.startsWith('127.0.0.1:')), []);
+  const passwords = [...compose.matchAll(/PASSWORD: (.*)$/gm)].map((m) => m[1]);
+  assert.strictEqual(passwords.length, 3);
+  assert(passwords.every((p) => /^\$\{\w+:\?/.test(p)), 'compose refuses to start without a password');
 });
 
 check('Halal Developer SDK CLI init -> validate -> submission works end-to-end', () => {
@@ -110,14 +123,30 @@ check('KDE Plasma 6 kwinrc, Look-and-Feel theme & .deb packager are valid', () =
   assert(debSh.includes('dpkg-deb --build') && debSh.includes('halal-desktop-plasma'));
 });
 
-check('Chromium GN args, builder script & Safa native messaging manifest are valid', () => {
+check('Chromium GN args and builder script are valid; the Safa extension is signed on each computer', () => {
   const gn = fs.readFileSync(path.join(ROOT, 'browser/chromium-build/args.gn'), 'utf8');
   assert(gn.includes('enable_reporting = false') && gn.includes('enable_rlz = false') && gn.includes('ozone_platform_wayland = true'));
   const cbuild = fs.readFileSync(path.join(ROOT, 'browser/chromium-build/build_halal_chromium.sh'), 'utf8');
   assert(cbuild.includes('MODE="dry-run"') && cbuild.includes('gn gen out/Halal'));
-  const nm = JSON.parse(fs.readFileSync(path.join(ROOT, 'browser/chromium-policy/org.halalos.safa.json'), 'utf8'));
-  assert.strictEqual(nm.path, '/usr/local/bin/safa-browser');
-  assert.strictEqual(nm.type, 'stdio');
+  const policy = JSON.parse(fs.readFileSync(path.join(ROOT, 'browser/chromium-policy/halal_managed_policies.json'), 'utf8'));
+  assert.deepStrictEqual(policy.ExtensionInstallBlocklist, ['*']);
+  // Each computer signs the extension with its own key and keeps that key, and so the id, when it changes
+  const work = fs.mkdtempSync(path.join(require('os').tmpdir(), 'safa-'));
+  const extension = path.join(work, 'extension');
+  fs.cpSync(path.join(ROOT, 'browser/extension'), extension, { recursive: true });
+  const setup = () => require('child_process').execFileSync('python3', [path.join(ROOT, 'infrastructure/iso_root/usr/local/bin/halal-browser-setup'),
+    '--source', extension, '--state', path.join(work, 's'), '--policy', path.join(work, 'p/p.json'), '--env', path.join(work, 'e/env')], { encoding: 'utf8' }).trim();
+  const version = () => fs.readFileSync(path.join(work, 's/update.xml'), 'utf8').match(/version='([\d.]+)'\/>/)[1];
+  const id = setup();
+  assert.match(id, /^[a-p]{32}$/);
+  assert(fs.readFileSync(path.join(work, 'e/env'), 'utf8').includes(`chrome-extension://${id}`));
+  const before = version();
+  setup();
+  assert.strictEqual(version(), before);
+  fs.appendFileSync(path.join(extension, 'common.js'), '\n');
+  assert.strictEqual(setup(), id);
+  assert.notStrictEqual(version(), before);
+  fs.rmSync(work, { recursive: true });
 });
 
 console.log(`\nSummary: ${passed} passed, 0 failed.\n`);

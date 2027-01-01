@@ -1,0 +1,7 @@
+[Unit]
+Description=Return to the previous Halal OS release
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/halal-microservices -rollback-update
+TimeoutStartSec=10min

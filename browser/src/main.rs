@@ -7,12 +7,14 @@
 //!   - HTML tracker <script> sanitizer inside live loopback HTTP filtering proxy
 //!   - Persistent bookmarks store
 
+mod proxy;
+
 use aes_gcm::aead::{Aead, KeyInit};
 use aes_gcm::{Aes256Gcm, Nonce};
 use hmac::{Hmac, Mac};
 use rand::RngCore;
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
+use sha2::Sha256;
 
 type HmacSha256 = Hmac<Sha256>;
 
@@ -170,26 +172,17 @@ pub fn extract_reader_mode(html: &str) -> String {
     }
     out.split_whitespace().collect::<Vec<_>>().join(" ")
 }
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::env;
 use std::fs::{self, OpenOptions};
-use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{Ipv4Addr, TcpListener, TcpStream};
+use std::io::Write;
+use std::net::Ipv4Addr;
 use std::path::{Path, PathBuf};
-use std::thread;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{SystemTime, UNIX_EPOCH};
 use url::Url;
 
 fn hex_encode(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{:02x}", b)).collect()
-}
-
-fn sha256_salted(salt: &str, secret: &str) -> String {
-    let mut h = Sha256::new();
-    h.update(salt.as_bytes());
-    h.update(b":");
-    h.update(secret.as_bytes());
-    hex_encode(&h.finalize())
 }
 
 /// Build an RFC 1035 DNS query packet (Type A, Class IN) suitable for DoH POST application/dns-message.
@@ -312,6 +305,8 @@ pub struct ParentalPolicy {
     pub quiet_hour_start: Option<u8>,
     pub quiet_hour_end: Option<u8>,
     #[serde(default)]
+    pub daily_limit_minutes: Option<u32>,
+    #[serde(default)]
     pub extra_blocked_domains: Vec<String>,
 }
 
@@ -320,34 +315,31 @@ impl ParentalPolicy {
         if pin.len() < 4 {
             return Err("Parental PIN must be at least 4 characters".into());
         }
-        let salt = format!(
-            "{:x}",
-            SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .map(|d| d.as_nanos())
-                .unwrap_or(1)
-        );
-        let pin_hash = sha256_salted(&salt, pin);
+        if !["strict", "family", "moderate"].contains(&level.to_lowercase().as_str()) {
+            return Err("The level is strict, family or moderate".into());
+        }
+        let (pin_salt, pin_hash) = proxy::hash_pin(pin);
         Ok(Self {
             level: level.to_lowercase(),
-            pin_salt: salt,
+            pin_salt,
             pin_hash,
             quiet_hour_start: None,
             quiet_hour_end: None,
+            daily_limit_minutes: None,
             extra_blocked_domains: Vec::new(),
         })
     }
 
     pub fn verify_pin(&self, pin: &str) -> bool {
-        sha256_salted(&self.pin_salt, pin) == self.pin_hash
+        proxy::pin_matches(pin, &self.pin_salt, &self.pin_hash)
     }
 
-    pub fn is_quiet_hour(&self, hour_utc: u8) -> bool {
+    pub fn is_quiet_hour(&self, hour: u8) -> bool {
         if let (Some(start), Some(end)) = (self.quiet_hour_start, self.quiet_hour_end) {
             if start <= end {
-                hour_utc >= start && hour_utc < end
+                hour >= start && hour < end
             } else {
-                hour_utc >= start || hour_utc < end
+                hour >= start || hour < end
             }
         } else {
             false
@@ -379,7 +371,7 @@ pub struct CustomRulesFile {
     pub keyword_rules: Vec<FilterRule>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct InspectionDecision {
     pub url: String,
     pub allowed: bool,
@@ -388,14 +380,44 @@ pub struct InspectionDecision {
     pub timestamp_unix: u64,
 }
 
+const MAX_AUDIT_LOG_BYTES: u64 = 1_000_000;
+
 #[derive(Clone)]
 pub struct SafaBrowserEngine {
     pub doh_primary: &'static str,
     pub doh_secondary: &'static str,
     pub filter_rules: Vec<FilterRule>,
     pub blocked_domains: HashSet<String>,
+    /// Domains from the list files, with the kind of each list.
+    pub listed: HashMap<String, ListKind>,
     pub allowed_domains: HashSet<String>,
     pub audit_log_path: Option<PathBuf>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ListKind {
+    Gambling,
+    Adult,
+    Trackers,
+}
+
+impl ListKind {
+    fn named(name: &str) -> Option<Self> {
+        match name {
+            "gambling" => Some(Self::Gambling),
+            "adult" => Some(Self::Adult),
+            "trackers" => Some(Self::Trackers),
+            _ => None,
+        }
+    }
+
+    fn category(self) -> &'static str {
+        match self {
+            Self::Gambling => "Gambling/Maysir",
+            Self::Adult => "Pornography/Fahisha",
+            Self::Trackers => "Telemetry/Ad Tracker",
+        }
+    }
 }
 
 impl SafaBrowserEngine {
@@ -475,6 +497,7 @@ impl SafaBrowserEngine {
             doh_secondary: "https://dns-family.adguard.com/dns-query",
             filter_rules,
             blocked_domains,
+            listed: HashMap::new(),
             allowed_domains: HashSet::new(),
             audit_log_path: None,
         }
@@ -500,7 +523,41 @@ impl SafaBrowserEngine {
         Ok(())
     }
 
-    fn host_matches(host: &str, domain: &str) -> bool {
+    /// Reads `<kind>.txt` and `<kind>-<anything>.txt` from a folder, one domain
+    /// per line. See tools/vendor_filter_lists.py.
+    pub fn load_lists(&mut self, dir: &str) -> Result<(), String> {
+        let entries = fs::read_dir(dir).map_err(|e| format!("{}: {}", dir, e))?;
+        for path in entries.flatten().map(|e| e.path()) {
+            let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+            let Some(kind) = name
+                .strip_suffix(".txt")
+                .and_then(|n| ListKind::named(n.split('-').next().unwrap_or("")))
+            else {
+                continue;
+            };
+            let text = fs::read_to_string(&path).map_err(|e| format!("{}: {}", name, e))?;
+            self.listed.extend(
+                text.lines()
+                    .map(str::trim)
+                    .filter(|l| !l.is_empty() && !l.starts_with('#'))
+                    .map(|l| (l.to_lowercase(), kind)),
+            );
+        }
+        Ok(())
+    }
+
+    /// The list that holds `host` or a domain above it.
+    fn list_of(&self, host: &str) -> Option<(&str, ListKind)> {
+        let mut rest = host.trim_end_matches('.');
+        loop {
+            if let Some((domain, kind)) = self.listed.get_key_value(rest) {
+                return Some((domain, *kind));
+            }
+            rest = rest.split_once('.')?.1;
+        }
+    }
+
+    pub fn host_matches(host: &str, domain: &str) -> bool {
         let h = host.trim_end_matches('.').to_lowercase();
         let d = domain.trim_end_matches('.').to_lowercase();
         h == d || h.ends_with(&format!(".{}", d))
@@ -546,6 +603,12 @@ impl SafaBrowserEngine {
                 ));
             }
         }
+        if let Some((domain, kind)) = self.list_of(&host) {
+            return Err((
+                kind.category().into(),
+                format!("Blocked domain matching {}", domain),
+            ));
+        }
         let target_parts = format!(
             "{} {} {}",
             host,
@@ -562,7 +625,21 @@ impl SafaBrowserEngine {
 
     pub fn log_decision(&self, decision: &InspectionDecision) {
         if let Some(ref path) = self.audit_log_path {
-            if let Ok(line) = serde_json::to_string(decision) {
+            // Visited pages are nobody's business: keep only the host of refused ones
+            if decision.allowed {
+                return;
+            }
+            let mut entry = decision.clone();
+            if let Some(host) = Url::parse(&entry.url)
+                .ok()
+                .and_then(|u| u.host_str().map(str::to_string))
+            {
+                entry.url = host;
+            }
+            if std::fs::metadata(path).is_ok_and(|m| m.len() > MAX_AUDIT_LOG_BYTES) {
+                let _ = std::fs::rename(path, path.with_extension("old"));
+            }
+            if let Ok(line) = serde_json::to_string(&entry) {
                 if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(path) {
                     let _ = writeln!(f, "{}", line);
                 }
@@ -602,163 +679,6 @@ impl Default for SafaBrowserEngine {
     }
 }
 
-fn send_forbidden(client: &mut TcpStream, url: &str, cat: &str, reason: &str) {
-    let body = format!(
-        "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Blocked by Safa</title></head>\
-        <body><h1>403 Forbidden - Blocked by Safa Filter</h1><p>URL: {}</p><p>Category: {}</p><p>Reason: {}</p></body></html>",
-        url, cat, reason
-    );
-    let resp = format!(
-        "HTTP/1.1 403 Forbidden\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
-        body.len(),
-        body
-    );
-    let _ = client.write_all(resp.as_bytes());
-}
-
-fn handle_proxy_client(mut client: TcpStream, engine: SafaBrowserEngine) {
-    let _ = client.set_read_timeout(Some(Duration::from_secs(5)));
-    let _ = client.set_write_timeout(Some(Duration::from_secs(5)));
-    let mut reader = match client.try_clone() {
-        Ok(c) => BufReader::new(c),
-        Err(_) => return,
-    };
-    let mut request_line = String::new();
-    if reader.read_line(&mut request_line).unwrap_or(0) == 0 {
-        return;
-    }
-    let parts: Vec<&str> = request_line.split_whitespace().collect();
-    if parts.len() < 3 {
-        return;
-    }
-    let (method, target, version) = (parts[0], parts[1], parts[2]);
-    let mut headers = Vec::new();
-    loop {
-        let mut line = String::new();
-        if reader.read_line(&mut line).unwrap_or(0) == 0 || line == "\r\n" || line == "\n" {
-            break;
-        }
-        headers.push(line);
-    }
-
-    let inspect_target = if method.eq_ignore_ascii_case("CONNECT") {
-        format!("https://{}", target)
-    } else {
-        target.to_string()
-    };
-    let decision = engine.evaluate_and_log(&inspect_target);
-    if !decision.allowed {
-        send_forbidden(
-            &mut client,
-            &inspect_target,
-            decision.category.as_deref().unwrap_or("Blocked"),
-            decision.reason.as_deref().unwrap_or("Policy violation"),
-        );
-        return;
-    }
-
-    if method.eq_ignore_ascii_case("CONNECT") {
-        match TcpStream::connect(target) {
-            Ok(mut upstream) => {
-                let _ = client.write_all(b"HTTP/1.1 200 Connection Established\r\n\r\n");
-                let (mut uc, mut cc) = match (upstream.try_clone(), client.try_clone()) {
-                    (Ok(u), Ok(c)) => (u, c),
-                    _ => return,
-                };
-                let t1 = thread::spawn(move || {
-                    let _ = std::io::copy(&mut cc, &mut uc);
-                });
-                let _ = std::io::copy(&mut upstream, &mut client);
-                let _ = t1.join();
-            }
-            Err(_) => {
-                let _ = client.write_all(b"HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n");
-            }
-        }
-        return;
-    }
-
-    let parsed = match Url::parse(target) {
-        Ok(u) => u,
-        Err(_) => {
-            let _ = client.write_all(b"HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n");
-            return;
-        }
-    };
-    let host = match parsed.host_str() {
-        Some(h) => h,
-        None => {
-            let _ = client.write_all(b"HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n");
-            return;
-        }
-    };
-    let addr = format!("{}:{}", host, parsed.port_or_known_default().unwrap_or(80));
-    let path_q = match parsed.query() {
-        Some(q) => format!("{}?{}", parsed.path(), q),
-        None => parsed.path().to_string(),
-    };
-    let mut upstream = match TcpStream::connect(&addr) {
-        Ok(s) => s,
-        Err(_) => {
-            let _ = client.write_all(b"HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n");
-            return;
-        }
-    };
-    let _ = upstream.set_read_timeout(Some(Duration::from_secs(5)));
-
-    let mut out = format!("{} {} {}\r\n", method, path_q, version);
-    for h in headers {
-        let low = h.to_ascii_lowercase();
-        if low.starts_with("proxy-connection:") || low.starts_with("connection:") {
-            continue;
-        }
-        out.push_str(&h);
-    }
-    out.push_str("Connection: close\r\n\r\n");
-    if upstream.write_all(out.as_bytes()).is_err() {
-        return;
-    }
-
-    let mut raw_resp = Vec::new();
-    let _ = upstream.read_to_end(&mut raw_resp);
-    if let Some(split) = raw_resp.windows(4).position(|w| w == b"\r\n\r\n") {
-        let head = String::from_utf8_lossy(&raw_resp[..split]);
-        let body = &raw_resp[split + 4..];
-        if head
-            .to_ascii_lowercase()
-            .contains("content-type: text/html")
-        {
-            let cleaned =
-                strip_tracker_scripts(&String::from_utf8_lossy(body), &engine.blocked_domains);
-            let mut new_head = String::new();
-            for line in head.split("\r\n") {
-                if !line.to_ascii_lowercase().starts_with("content-length:") {
-                    new_head.push_str(line);
-                    new_head.push_str("\r\n");
-                }
-            }
-            new_head.push_str(&format!("Content-Length: {}\r\n\r\n", cleaned.len()));
-            let _ = client.write_all(new_head.as_bytes());
-            let _ = client.write_all(cleaned.as_bytes());
-            return;
-        }
-    }
-    let _ = client.write_all(&raw_resp);
-}
-
-pub fn run_proxy(listen_addr: &str, engine: SafaBrowserEngine) -> Result<(), String> {
-    let listener = TcpListener::bind(listen_addr).map_err(|e| e.to_string())?;
-    println!(
-        "[safa-browser] HTTP filtering proxy listening on http://{}",
-        listen_addr
-    );
-    for stream in listener.incoming().flatten() {
-        let eng = engine.clone();
-        thread::spawn(move || handle_proxy_client(stream, eng));
-    }
-    Ok(())
-}
-
 fn flag_val(args: &[String], key: &str) -> Option<String> {
     args.windows(2).find(|w| w[0] == key).map(|w| w[1].clone())
 }
@@ -766,7 +686,7 @@ fn flag_val(args: &[String], key: &str) -> Option<String> {
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
-        println!("safa-browser v2.0.0 — --status | --inspect <url> [--json] | --proxy [--listen addr] | --doh-encode <domain> | --parental-init <file> --pin <pin> [--level family] | --parental-check <file> <url> | --bookmark-add <file> <title> <url> | --bookmark-list <file>");
+        println!("safa-browser v2.0.0 — --status | --inspect <url> [--json] [--lists dir] | --proxy [--listen addr] [--lists dir] | --doh-encode <domain> | --parental-init <file> --pin <pin> [--level family] | --parental-check <file> <url> | --bookmark-add <file> <title> <url> | --bookmark-list <file>");
         return;
     }
 
@@ -775,6 +695,12 @@ fn main() {
         if let Err(e) = engine.load_custom_rules(&rp) {
             eprintln!("Error: {}", e);
             std::process::exit(1);
+        }
+    }
+    if let Some(dir) = flag_val(&args, "--lists") {
+        if let Err(e) = engine.load_lists(&dir) {
+            // The built-in rules still work, and no filter at all would be worse.
+            eprintln!("Error: {}", e);
         }
     }
     if let Some(ap) = flag_val(&args, "--audit-log") {
@@ -786,7 +712,7 @@ fn main() {
             println!(
                 "safa-browser v2.0.0 | DoH={} | BlockedDomains={} | KeywordRules={}",
                 engine.doh_primary,
-                engine.blocked_domains.len(),
+                engine.blocked_domains.len() + engine.listed.len(),
                 engine.filter_rules.len()
             );
         }
@@ -825,10 +751,14 @@ fn main() {
         "--parental-check" if args.len() >= 4 => {
             let raw = fs::read_to_string(&args[2]).expect("read policy");
             let policy: ParentalPolicy = serde_json::from_str(&raw).expect("parse policy");
-            for d in &policy.extra_blocked_domains {
-                engine.blocked_domains.insert(d.to_lowercase());
+            let mut d = engine.evaluate_and_log(&args[3]);
+            if let Err((category, _)) = policy.check(
+                &args[3],
+                chrono::Timelike::hour(&chrono::Local::now()) as u8,
+            ) {
+                d.allowed = false;
+                d.category = Some(category);
             }
-            let d = engine.evaluate_and_log(&args[3]);
             if !d.allowed {
                 println!(
                     "[PARENTAL_BLOCKED] {} [{}]",
@@ -948,7 +878,14 @@ fn main() {
         }
         "--proxy" => {
             let listen = flag_val(&args, "--listen").unwrap_or_else(|| "127.0.0.1:8888".into());
-            if let Err(e) = run_proxy(&listen, engine) {
+            let tor = flag_val(&args, "--tor").unwrap_or_else(|| proxy::TOR.into());
+            let started = proxy::Proxy::new(
+                engine,
+                flag_val(&args, "--settings").map(PathBuf::from),
+                &tor,
+            )
+            .and_then(|p| proxy::run_proxy(&listen, p));
+            if let Err(e) = started {
                 eprintln!("Proxy error: {}", e);
                 std::process::exit(1);
             }
@@ -975,6 +912,9 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::Read;
+    use std::net::{TcpListener, TcpStream};
+    use std::thread;
 
     #[test]
     fn exact_domain_and_subdomain_matching() {
@@ -1045,11 +985,11 @@ mod tests {
 
         let proxy = TcpListener::bind("127.0.0.1:0").unwrap();
         let proxy_addr = proxy.local_addr().unwrap();
-        let eng = SafaBrowserEngine::new();
+        let eng = proxy::Proxy::new(SafaBrowserEngine::new(), None, "127.0.0.1:1").unwrap();
         thread::spawn(move || {
             for _ in 0..2 {
                 if let Ok((c, _)) = proxy.accept() {
-                    handle_proxy_client(c, eng.clone());
+                    proxy::handle_proxy_client(c, &eng);
                 }
             }
         });
@@ -1100,5 +1040,31 @@ mod tests {
         let clean = extract_reader_mode(html);
         assert!(clean.contains("Salaam") && clean.contains("Read Quran daily."));
         assert!(!clean.contains("MENU") && !clean.contains("evil()") && !clean.contains("Ads"));
+    }
+
+    #[test]
+    fn lists_cover_subdomains_and_nothing_else() {
+        let mut eng = SafaBrowserEngine::new();
+        eng.load_lists(concat!(env!("CARGO_MANIFEST_DIR"), "/lists"))
+            .unwrap();
+        assert!(eng.listed.len() > 50_000);
+        for url in [
+            "https://www.bet365.com/",
+            "https://pokerstars.com",
+            "http://m.pornhub.com/x",
+        ] {
+            assert!(eng.inspect_url(url).is_err(), "{}", url);
+        }
+        for url in [
+            "https://quran.com",
+            "https://islamqa.info/ar",
+            "https://github.com/a/b",
+            "https://www.youtube.com/",
+            "https://ar.wikipedia.org",
+            "https://duckduckgo.com/?q=zakat",
+            "https://mybet365.com.example",
+        ] {
+            assert_eq!(eng.inspect_url(url), Ok(true), "{}", url);
+        }
     }
 }

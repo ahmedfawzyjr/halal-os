@@ -1,0 +1,148 @@
+{
+ "sources":{
+  "quran-json":{
+   "version":"3.1.2",
+   "url":"https://registry.npmjs.org/quran-json/-/quran-json-3.1.2.tgz",
+   "integrity":"sha512-K0RURQSueVUMpDkZCnfXhck6YCX2lEJCar0SsI2naNDgei/crtrVfRHavZk14tw0TJlGQd/zl3tABSOGQrJLYQ=="
+  },
+  "@quran.ws/text":{
+   "version":"1.0.0",
+   "url":"https://registry.npmjs.org/@quran.ws/text/-/text-1.0.0.tgz",
+   "integrity":"sha512-A1lkSSH/0mABnXX23w2m+HP0dikm2cq51W7bgBJ990xaA5LaldZav9WuM8GR2p6Q1dZCc9VhD28EyM8+0FS1qQ=="
+  },
+  "qurany-js":{
+   "version":"0.0.7",
+   "url":"https://registry.npmjs.org/qurany-js/-/qurany-js-0.0.7.tgz",
+   "integrity":"sha512-y7Kxtjw1o/RBcT31CKWoaYc7jJGbSkWEsL/cYt0v/JFlFKG0uXXyxutQX1wcBpgHDPEk+utfAdCgnMofKlstcg=="
+  },
+  "@quran.ws/tajweed-annotations":{
+   "version":"0.6.0",
+   "url":"https://registry.npmjs.org/@quran.ws/tajweed-annotations/-/tajweed-annotations-0.6.0.tgz",
+   "integrity":"sha512-foR8W3m9Q3Bat/4FdVGBMBtcH89vjjQb6/dj4WIa9WrjqXVC99zki3/9j2dmADxkS5/HN8CdLuC2K/uoJdWGiQ=="
+  },
+  "@quran.ws/tajweed-rules":{
+   "version":"0.6.0",
+   "url":"https://registry.npmjs.org/@quran.ws/tajweed-rules/-/tajweed-rules-0.6.0.tgz",
+   "integrity":"sha512-WFt9doV7syRHRk09KxjZ3c2nRScn/QrlxzCckGXA8c8B7B/VsMvgKmJMCglXrg28uG4kVVWH+68KB9RM2qC5rg=="
+  }
+ },
+ "github":{
+  "spa5k/tafsir_api":"3dc9adbd08e899343a55ae1883fb32dc6fa2e480",
+  "fawazahmed0/hadith-api":"df57907be35291c91ad6a6691180e22ca9920784",
+  "quran-ws/quran-tajweed":"839ffe0e3ddb7a86f5609b4fda5f7a7dbfb95885"
+ },
+ "report":{
+  "verses":6236,
+  "cross_check":{
+   "editions":[
+    "@quran.ws/text@1.0.0",
+    "quran-json@3.1.2"
+   ],
+   "identical_after_normalisation":6229,
+   "sign_or_spacing_differences":[
+    {
+     "ayah":"2:72",
+     "kfgqpc":"وَإِذۡ قَتَلۡتُمۡ نَفۡسٗا فَٱدَّٰرَٰءۡتُمۡ فِيهَا وَٱللَّهُ مُخۡرِجٞ مَّا كُنتُمۡ تَكۡتُمُونَ",
+     "quran-json":"وَإِذۡ قَتَلۡتُمۡ نَفۡسٗا فَٱدَّٰرَ ٰٔتُمۡ فِيهَا وَٱللَّهُ مُخۡرِجٞ مَّا كُنتُمۡ تَكۡتُمُونَ"
+    },
+    {
+     "ayah":"27:20",
+     "kfgqpc":"وَتَفَقَّدَ ٱلطَّيۡرَ فَقَالَ مَا لِيَ لَآ أَرَى ٱلۡهُدۡهُدَ أَمۡ كَانَ مِنَ ٱلۡغَآئِبِينَ",
+     "quran-json":"وَتَفَقَّدَ ٱلطَّيۡرَ فَقَالَ مَالِيَ لَآ أَرَى ٱلۡهُدۡهُدَ أَمۡ كَانَ مِنَ ٱلۡغَآئِبِينَ"
+    },
+    {
+     "ayah":"35:43",
+     "kfgqpc":"ٱسۡتِكۡبَارٗا فِي ٱلۡأَرۡضِ وَمَكۡرَ ٱلسَّيِّيِٕ وَلَا يَحِيقُ ٱلۡمَكۡرُ ٱلسَّيِّئُ إِلَّا بِأَهۡلِهِۦ فَهَلۡ يَنظُرُونَ إِلَّا سُنَّتَ ٱلۡأَوَّلِينَ فَلَن تَجِدَ لِسُنَّتِ ٱللَّهِ تَبۡدِيلٗا وَلَن تَجِدَ لِسُنَّتِ ٱللَّهِ تَحۡوِيلًا",
+     "quran-json":"ٱسۡتِكۡبَارٗا فِي ٱلۡأَرۡضِ وَمَكۡرَ ٱلسَّيِّيِٕ وَلَا يَحِيقُ ٱلۡمَكۡرُ ٱلسَّيِّئُ إِلَّا بِأَهۡلِهِۦ فَهَلۡ يَنظُرُونَ إِلَّا سُنَّتَ ٱلۡأَوَّلِينَ فَلَن تَجِدَ لِسُنَّتِ ٱللَّهِ تَبۡدِيلٗا وَلَن تَجِدَ لِسُنَّتِ ٱللَّهِ تَحۡوِيلًا"
+    },
+    {
+     "ayah":"36:22",
+     "kfgqpc":"وَمَا لِيَ لَآ أَعۡبُدُ ٱلَّذِي فَطَرَنِي وَإِلَيۡهِ تُرۡجَعُونَ",
+     "quran-json":"وَمَالِيَ لَآ أَعۡبُدُ ٱلَّذِي فَطَرَنِي وَإِلَيۡهِ تُرۡجَعُونَ"
+    },
+    {
+     "ayah":"37:164",
+     "kfgqpc":"وَمَا مِنَّآ إِلَّا لَهُۥ مَقَامٞ مَّعۡلُومٞ",
+     "quran-json":"وَمَامِنَّآ إِلَّا لَهُۥ مَقَامٞ مَّعۡلُومٞ"
+    },
+    {
+     "ayah":"41:47",
+     "kfgqpc":"إِلَيۡهِ يُرَدُّ عِلۡمُ ٱلسَّاعَةِ وَمَا تَخۡرُجُ مِن ثَمَرَٰتٖ مِّنۡ أَكۡمَامِهَا وَمَا تَحۡمِلُ مِنۡ أُنثَىٰ وَلَا تَضَعُ إِلَّا بِعِلۡمِهِۦ وَيَوۡمَ يُنَادِيهِمۡ أَيۡنَ شُرَكَآءِي قَالُوٓاْ ءَاذَنَّٰكَ مَا مِنَّا مِن شَهِيدٖ",
+     "quran-json":"إِلَيۡهِ يُرَدُّ عِلۡمُ ٱلسَّاعَةِ وَمَا تَخۡرُجُ مِن ثَمَرَٰتٖ مِّنۡ أَكۡمَامِهَا وَمَا تَحۡمِلُ مِنۡ أُنثَىٰ وَلَا تَضَعُ إِلَّا بِعِلۡمِهِۦ وَيَوۡمَ يُنَادِيهِمۡ أَيۡنَ شُرَكَآءِي قَالُوٓاْ ءَاذَنَّٰكَ مَامِنَّا مِن شَهِيدٖ"
+    },
+    {
+     "ayah":"52:37",
+     "kfgqpc":"أَمۡ عِندَهُمۡ خَزَآئِنُ رَبِّكَ أَمۡ هُمُ ٱلۡمُصَۣيۡطِرُونَ",
+     "quran-json":"أَمۡ عِندَهُمۡ خَزَآئِنُ رَبِّكَ أَمۡ هُمُ ٱلۡمُصَۜيۡطِرُونَ"
+    }
+   ],
+   "letter_differences":[]
+  },
+  "plain_spelling_missing":[
+   "3:66",
+   "4:109",
+   "28:48",
+   "43:18"
+  ],
+  "tajweed":{
+   "spans":178614,
+   "re_anchored":132,
+   "dropped":2
+  },
+  "tafsir_ayahs_without_own_entry":226,
+  "hadith_bukhari":{
+   "kept":7580,
+   "empty_in_source":9
+  },
+  "hadith_muslim":{
+   "kept":7360,
+   "empty_in_source":203
+  }
+ },
+ "files":{
+  "hadith/bukhari.json.gz":{
+   "bytes":1400329,
+   "sha256":"d77e9fada093dd0e048086aa1575eb1958e4a3de5be0ecdd7e02cb38751f80e8"
+  },
+  "hadith/muslim.json.gz":{
+   "bytes":1103889,
+   "sha256":"ccfb4c55f6aac87ad87c25ecb59855bcab7b5f866caefe6c908f2c0b89278b34"
+  },
+  "quran/ar-plain.json":{
+   "bytes":750822,
+   "sha256":"d8b2d1105e3da592019d734052c27f5b65a5d79bf853d22729479fb66f535004"
+  },
+  "quran/ar.json":{
+   "bytes":1353151,
+   "sha256":"f3ad8ad64897378e3b2062b4fa9a1166463e26b77996a521cc8f722d1cf28cc4"
+  },
+  "quran/en.json":{
+   "bytes":1105721,
+   "sha256":"9898582fc788a9fab124f6d8b09a85c03ede9d1e709a7a0d384aac66bdc156e1"
+  },
+  "quran/fr.json":{
+   "bytes":1106026,
+   "sha256":"f38d6787f47b0fd8176f2b6b86b167542cd222c1e32837bcad2246baa48b0300"
+  },
+  "quran/id.json":{
+   "bytes":1257030,
+   "sha256":"71861dadcf1248fa67f07eca4df5ccb397631ad86b003ad6d4b172bb9054b407"
+  },
+  "quran/meta.json":{
+   "bytes":21689,
+   "sha256":"9bff2daacc5b08b0d02eb3f81a64d6cea2b6d1b284fd855958d5f666bef93172"
+  },
+  "quran/tafsir-jalalayn.json.gz":{
+   "bytes":651660,
+   "sha256":"f412208aee2ef9410b3df4109ca723476f51674d6b1d93dc2b249df61517d4fe"
+  },
+  "quran/tajweed.json.gz":{
+   "bytes":554112,
+   "sha256":"24fe1349e9cb481764e39ffbef30677d381a42e504f7da48492911fdffa33245"
+  },
+  "quran/ur.json":{
+   "bytes":1211713,
+   "sha256":"e5307caaf224d4240ff4a3e4d058f7786827bf16e684c6d3375f1367ab4b0211"
+  }
+ }
+}

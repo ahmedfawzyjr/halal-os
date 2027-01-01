@@ -1,0 +1,16 @@
+#!/bin/bash
+# Stands in for sfdisk while the installer runs (see halal-install).
+# Calamares lets the last partition end on the last sector of the disk, where
+# GPT keeps its second copy, and sfdisk refuses that. This ends the partition
+# at the last usable sector and passes everything else on unchanged.
+REAL="${HALAL_SFDISK:-/usr/sbin/sfdisk.real}"
+[ "${1:-} ${2:-}" = "--force --append" ] || exec "$REAL" "$@"
+
+input=$(cat)
+last=$("$REAL" -d "$3" 2>/dev/null | sed -n 's/^last-lba: *//p')
+start=$(sed -n 's/.*start=\([0-9]*\).*/\1/p' <<< "$input")
+size=$(sed -n 's/.*size=\([0-9]*\).*/\1/p' <<< "$input")
+if [ -n "$last" ] && [ -n "$start" ] && [ -n "$size" ] && [ $((start + size - 1)) -gt "$last" ]; then
+    input="${input/size=$size/size=$((last - start + 1))}"
+fi
+exec "$REAL" "$@" <<< "$input"

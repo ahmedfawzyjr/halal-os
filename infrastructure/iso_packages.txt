@@ -1,0 +1,143 @@
+# Packages of the Halal OS live system (Debian bookworm). One per line.
+
+# Boot, base and live session
+linux-image-amd64
+live-boot
+systemd-sysv
+sudo
+dbus
+dbus-user-session
+libpam-systemd
+locales
+console-setup
+keyboard-configuration
+ca-certificates
+curl
+python3
+
+# Desktop
+xserver-xorg
+x11-utils
+lightdm
+lightdm-gtk-greeter
+python3-gi
+gir1.2-gtk-3.0
+gir1.2-lightdm-1
+tzdata
+plasma-desktop
+plasma-workspace
+kwin-x11
+kscreen
+systemsettings
+polkit-kde-agent-1
+polkitd
+breeze
+breeze-gtk-theme
+dolphin
+konsole
+plasma-nm
+plasma-pa
+powerdevil
+pipewire-pulse
+wireplumber
+udisks2
+libblockdev-crypto2
+libblockdev-mdraid2
+rtkit
+fonts-noto-core
+fonts-noto-color-emoji
+fonts-hosny-amiri
+fonts-inter
+fonts-jetbrains-mono
+
+# Halal OS shell and browser
+nodejs
+chromium
+chromium-sandbox
+
+# Device firmware that Debian's own installer also ships
+firmware-linux-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-sof-signed
+intel-microcode
+amd64-microcode
+bluez
+cups
+
+# Hardware, network and filtering
+network-manager
+# Safa can send its traffic through Tor; off until someone asks for it
+tor
+tor-geoipdb
+iproute2
+wireguard-tools
+apparmor
+wpasupplicant
+iptables
+nftables
+yara
+fuse3
+libfuse3-3
+qemu-guest-agent
+
+# Speech and the screen reader
+orca
+speech-dispatcher
+speech-dispatcher-espeak-ng
+espeak-ng
+alsa-utils
+libnotify-bin
+brightnessctl
+
+# Security keys and fingerprints at sign-in, off until someone enrols one (halaldm --fido-enroll)
+fido2-tools
+fprintd
+
+# School and company sign-in (editions/ldap_auth.py)
+ldap-utils
+
+# Apps and updates
+flatpak
+# AppImages, and the sandbox of halal-security --launch
+libfuse2
+xdg-dbus-proxy
+xauth
+unattended-upgrades
+snapper
+
+# Installer and what it needs to install offline
+calamares
+qml-module-qtquick2
+qml-module-qtquick-window2
+rsync
+squashfs-tools
+parted
+gdisk
+fdisk
+dosfstools
+e2fsprogs
+btrfs-progs
+cryptsetup
+efibootmgr
+os-prober
+grub2-common
+grub-pc-bin
+grub-efi-amd64-bin
+# Starting with Secure Boot on, in the live system and after installing
+shim-signed
+grub-efi-amd64-signed
+mokutil
+
+# On-screen keyboard, and sharing or seeing a screen by invitation (off until someone starts it)
+onboard
+krfb
+krdc
+
+# The Today widget is placed through this
+qdbus-qt5
+
+# Compressed swap in memory (etc/systemd/zram-generator.conf)
+systemd-zram-generator

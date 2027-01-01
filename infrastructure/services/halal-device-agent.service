@@ -1,0 +1,17 @@
+[Unit]
+Description=Halal OS device agent of a school or company
+After=network-online.target
+Wants=network-online.target
+# Does nothing until: device_agent.py enrol --server ADDRESS --token TOKEN
+ConditionPathExists=/var/lib/halal-os/agent/device.json
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/share/halalos/editions/device_agent.py run
+Restart=on-failure
+RestartSec=30s
+StateDirectory=halal-os/agent
+PrivateTmp=true
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target

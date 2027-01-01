@@ -1,0 +1,13 @@
+{
+  "root": true,
+  "rules": {
+    "text-content": "error",
+    "aria-label-misuse": "error",
+    "input-missing-label": "error",
+    "no-dup-id": "error",
+    "no-dup-attr": "error",
+    "valid-id": "off",
+    "wcag/h30": "error",
+    "wcag/h37": "error"
+  }
+}

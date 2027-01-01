@@ -1,0 +1,89 @@
+name: 🏗️ Infrastructure
+
+on:
+  push:
+    paths: ['infrastructure/**', 'cloud/**', 'app-store/**', 'microservices/**', 'ai/**', 'islamic/**', '.github/workflows/infrastructure.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  stack:
+    name: Run the stack with ${{ matrix.engine }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [docker, podman]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Podman instead of Docker
+        if: matrix.engine == 'podman'
+        run: |
+          sudo systemctl stop docker.socket docker
+          sudo systemctl start podman.socket
+          sudo chmod 755 /run/podman
+          sudo chmod 666 /run/podman/podman.sock
+          echo "DOCKER_HOST=unix:///run/podman/podman.sock" >> "$GITHUB_ENV"
+          echo "DOCKER_BUILDKIT=0" >> "$GITHUB_ENV"
+      - name: Start
+        run: docker compose -f infrastructure/compose.yaml --profile monitoring up -d --build
+      - name: Check services, metrics, logs and OpenTelemetry
+        run: ./infrastructure/smoke_test.sh
+      - name: Logs
+        if: failure()
+        run: docker compose -f infrastructure/compose.yaml --profile monitoring ps -a; sudo journalctl --no-pager -n 300 | cut -c1-300; curl -s http://127.0.0.1:12345/api/v0/web/components | head -c 3000
+
+  kubernetes:
+    name: Deploy to Kubernetes through Argo CD's folder
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cluster with the image
+        run: |
+          kind create cluster
+          docker build -t ghcr.io/ahmedfawzyjr/halal-cloud-orchestrator:latest cloud
+          kind load docker-image ghcr.io/ahmedfawzyjr/halal-cloud-orchestrator:latest
+          kubectl create namespace halal-cloud
+      - name: Deploy
+        run: |
+          kubectl apply -f "$(sed -n 's/^ *path: //p' infrastructure/argocd-app.yaml)"
+          kubectl -n halal-cloud rollout status deployment/halal-cloud-orchestrator --timeout=180s
+      - name: An account survives a new pod
+        run: |
+          forward() { kubectl -n halal-cloud port-forward svc/halal-cloud-orchestrator-srv 8082:8082 >/dev/null & FORWARD=$!; for _ in $(seq 30); do curl -fsS http://127.0.0.1:8082/health >/dev/null && return; sleep 1; done; return 1; }
+          auth() { curl -sS -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' "http://127.0.0.1:8082/api/v1/auth/$1" -d '{"username":"kind","password":"bismillah-2026-kind"}'; }
+          forward; code="$(auth register)"; echo "register $code"; [ "${code:0:1}" = 2 ]
+          kill "$FORWARD"; kubectl -n halal-cloud delete pod -l app=cloud-orchestrator --wait
+          kubectl -n halal-cloud rollout status deployment/halal-cloud-orchestrator --timeout=180s
+          forward; code="$(auth login)"; echo "login $code"; [ "$code" = 200 ]
+      - name: State
+        if: failure()
+        run: kubectl -n halal-cloud describe pods,pvc; kubectl -n halal-cloud logs -l app=cloud-orchestrator --tail=100
+
+  terraform:
+    name: Validate Terraform (${{ matrix.provider }})
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        provider: [hetzner, digitalocean]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - working-directory: infrastructure/${{ matrix.provider }}
+        run: terraform fmt -check && terraform init -backend=false && terraform validate
+
+  images:
+    name: Publish images
+    if: github.ref == 'refs/heads/main'
+    needs: [stack, kubernetes]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker compose -f infrastructure/compose.yaml build
+          docker compose -f infrastructure/compose.yaml push cloud store microservices amina

@@ -1,0 +1,8 @@
+[Unit]
+Description=Halal Store: remove %i
+# Started by halal-store.service through the rule in /etc/polkit-1/rules.d/50-halal.rules
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/app-store -package-action remove -slug %i
+TimeoutStartSec=30min

@@ -1,4 +1,5 @@
 [Unit]
+# Not enabled in the ISO: LightDM is the login screen until halaldm has its own.
 Description=Halal OS Display Manager & Islamic Wayland Greeter
 After=systemd-user-sessions.service plymouth-quit-wait.service
 Conflicts=getty@tty7.service
@@ -12,5 +13,4 @@ StandardOutput=journal
 StandardError=journal
 
 [Install]
-Alias=display-manager.service
 WantedBy=graphical.target

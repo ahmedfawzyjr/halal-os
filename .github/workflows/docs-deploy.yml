@@ -31,13 +31,9 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install markdown tools
+      - name: Install the documentation tools
         run: |
-          npm install -g markdownlint-cli
           pip install mkdocs mkdocs-material
-
-      - name: Lint all markdown files
-        run: markdownlint '**/*.md' --ignore node_modules || true
 
       - name: Build docs site (if mkdocs.yml exists)
         run: |

@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Halal OS shell
+Exec=/usr/local/bin/halal-shell
+OnlyShowIn=KDE;

@@ -22,12 +22,13 @@ images:
     productWelcome:      "welcome.png"
 
 style:
-    SidebarBackground:        "#0d4d3a"
-    SidebarText:              "#ffffff"
-    SidebarTextCurrent:       "#d4af37"
-    SidebarBackgroundCurrent: "#083327"
+    sidebarBackground:    "#0d4d3a"
+    sidebarText:          "#ffffff"
+    sidebarTextSelect:    "#d4af37"
+    sidebarTextHighlight: "#083327"
 
 slideshow:               "show.qml"
+slideshowAPI:            2
 
 uploadServer:
     type:    "none"

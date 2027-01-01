@@ -1,30 +1,74 @@
 {
-  "Description": "Halal OS Managed Chromium Privacy, DoH & Faith-Safety Policy (/etc/chromium/policies/managed/halal_os.json)",
   "HttpsOnlyMode": "force_enabled",
   "DnsOverHttpsMode": "secure",
   "DnsOverHttpsTemplates": "https://family.cloudflare-dns.com/dns-query",
+  "AutoLaunchProtocolsFromOrigins": [
+    {
+      "protocol": "halal-settings",
+      "allowed_origins": [
+        "http://127.0.0.1:3000"
+      ]
+    }
+  ],
   "MetricsReportingEnabled": false,
-  "SafeBrowsingExtendedReportingEnabled": false,
   "SpellCheckServiceEnabled": false,
   "UrlKeyedAnonymizedDataCollectionEnabled": false,
   "SyncDisabled": true,
   "BrowserSignin": 0,
   "DefaultGeolocationSetting": 2,
   "DefaultNotificationsSetting": 2,
-  "ProxyMode": "fixed_servers",
-  "ProxyServer": "http=127.0.0.1:8888;https=127.0.0.1:8888",
-  "ProxyBypassList": "localhost;127.0.0.1;<-loopback>",
   "URLBlocklist": [
     "*://*.doubleclick.net/*",
     "*://*.google-analytics.com/*",
     "*://*.telemetry.microsoft.com/*",
     "*://*.popads.net/*",
     "*://*.taboola.com/*",
-    "*://*.outbrain.com/*"
+    "*://*.outbrain.com/*",
+    "chrome://extensions"
   ],
-  "HomepageLocation": "https://quran.com",
+  "HomepageLocation": "http://127.0.0.1:3000/start.html",
   "RestoreOnStartup": 4,
   "RestoreOnStartupURLs": [
-    "https://quran.com"
-  ]
+    "http://127.0.0.1:3000/start.html"
+  ],
+  "BlockThirdPartyCookies": true,
+  "PrivacySandboxPromptEnabled": false,
+  "PrivacySandboxAdTopicsEnabled": false,
+  "PrivacySandboxSiteEnabledAdsEnabled": false,
+  "PrivacySandboxAdMeasurementEnabled": false,
+  "SearchSuggestEnabled": false,
+  "NetworkPredictionOptions": 2,
+  "WebRtcIPHandling": "disable_non_proxied_udp",
+  "QuicAllowed": false,
+  "ForceGoogleSafeSearch": true,
+  "ForceYouTubeRestrict": 1,
+  "AlwaysOpenPdfExternally": false,
+  "NotificationsAllowedForUrls": [
+    "http://127.0.0.1:3000"
+  ],
+  "AudioCaptureAllowedUrls": [
+    "http://127.0.0.1:3000"
+  ],
+  "AutoplayAllowlist": [
+    "http://127.0.0.1:3000"
+  ],
+  "ExtensionInstallBlocklist": [
+    "*"
+  ],
+  "ExtensionInstallAllowlist": [
+    "ddkjiahejlhfcafbddmgiahcphecmpfh",
+    "oboonakemofpalcgghocfoadofidjkkk",
+    "pkehgijcmpdhfbdbbnkijodmdjhbjlgp",
+    "eimadpbcbfnmbkopoojfekhnkhdbieeh"
+  ],
+  "NewTabPageLocation": "http://127.0.0.1:3000/start.html",
+  "URLAllowlist": [
+    "127.0.0.1",
+    "localhost"
+  ],
+  "ProxySettings": {
+    "ProxyMode": "fixed_servers",
+    "ProxyServer": "127.0.0.1:8888",
+    "ProxyBypassList": "localhost;127.0.0.1"
+  }
 }

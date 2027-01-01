@@ -99,6 +99,22 @@ function calculateQibla(lat, lon) {
   return { bearingDeg: Math.round(bearing * 100) / 100, distanceKm: Math.round(distanceKm * 10) / 10 };
 }
 
+/**
+ * Compass directions (degrees from north, clockwise) from a W3C orientation reading.
+ * `top` is where the upper edge points, for a phone lying flat; `camera` is where the
+ * back camera looks, for a phone held upright.
+ */
+function headings(alpha, beta, gamma) {
+  const [a, b, g] = [alpha, beta, gamma].map(d2r);
+  const degrees = (east, north) => (r2d(Math.atan2(east, north)) + 360) % 360;
+  const east = Math.cos(a) * Math.sin(g) + Math.cos(g) * Math.sin(a) * Math.sin(b);
+  const north = Math.sin(a) * Math.sin(g) - Math.cos(a) * Math.cos(g) * Math.sin(b);
+  return { top: degrees(-Math.cos(b) * Math.sin(a), Math.cos(a) * Math.cos(b)), camera: degrees(-east, -north) };
+}
+
+/** How far to turn: negative is left, positive is right, in -180..180. */
+const turnTo = (bearing, heading) => ((bearing - heading + 540) % 360) - 180;
+
 function calculateZakat({ cash = 0, goldGrams = 0, silverGrams = 0, debts = 0, goldPrice = 75, silverPrice = 0.95, standard = 'gold' }) {
   const totalAssets = Number(cash) + Number(goldGrams) * goldPrice + Number(silverGrams) * silverPrice;
   const netWealth = Math.max(0, totalAssets - Number(debts));
@@ -158,19 +174,64 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     document.getElementById('qiblaNeedle').style.transform = `rotate(${q.bearingDeg}deg)`;
   }
 
-  document.getElementById('citySel').addEventListener('change', renderPrayerAndQibla);
+  document.getElementById('citySel').addEventListener('change', () => { here = null; renderPrayerAndQibla(); });
   document.getElementById('methodSel').addEventListener('change', renderPrayerAndQibla);
 
-  window.addEventListener('deviceorientation', (ev) => {
-    if (typeof ev.alpha === 'number') {
-      const c = MOBILE_CITIES[document.getElementById('citySel').value] || MOBILE_CITIES.cairo;
-      const q = calculateQibla(c.lat, c.lon);
-      document.getElementById('qiblaNeedle').style.transform = `rotate(${q.bearingDeg - ev.alpha}deg)`;
+  // --- Qibla with the compass and the camera ---
+  const FIELD_OF_VIEW = 60; // degrees across the picture; phones differ a little
+  const info = document.getElementById('qiblaInfo'), view = document.getElementById('qiblaView');
+  let here = null, stream = null;
+  const bearing = () => { const c = here || MOBILE_CITIES[document.getElementById('citySel').value] || MOBILE_CITIES.cairo; return calculateQibla(c.lat, c.lon).bearingDeg; };
+  function onTurn(ev) {
+    const iphone = typeof ev.webkitCompassHeading === 'number';
+    if (!iphone && (!ev.absolute || typeof ev.alpha !== 'number')) return; // a relative angle says nothing about north
+    const north = iphone ? 360 - ev.webkitCompassHeading : ev.alpha;
+    const look = headings(north, ev.beta || 0, ev.gamma || 0);
+    document.getElementById('qiblaNeedle').style.transform = `rotate(${turnTo(bearing(), look.top)}deg)`;
+    if (!stream) return;
+    const turn = turnTo(bearing(), look.camera), seen = Math.abs(turn) < FIELD_OF_VIEW / 2;
+    const mark = document.getElementById('qiblaMark');
+    mark.hidden = !seen;
+    mark.style.left = `${50 + (50 * Math.tan(d2r(seen ? turn : 0))) / Math.tan(d2r(FIELD_OF_VIEW / 2))}%`;
+    document.getElementById('qiblaTurn').textContent = Math.abs(turn) < 3 ? 'أنت مواجه للقبلة' : `${turn < 0 ? '↶ دُر يسارًا' : '↷ دُر يمينًا'} ${Math.round(Math.abs(turn))}°`;
+  }
+  window.addEventListener('deviceorientationabsolute', onTurn);
+  window.addEventListener('deviceorientation', onTurn);
+
+  document.getElementById('qiblaCameraBtn').addEventListener('click', async (ev) => {
+    const button = ev.currentTarget;
+    if (stream) {
+      stream.getTracks().forEach((t) => t.stop());
+      stream = null;
+      view.hidden = true;
+      button.textContent = 'اعرض القبلة بالكاميرا';
+      return;
     }
+    try {
+      if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); // iPhone asks
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    } catch { info.textContent = 'لا يمكن فتح الكاميرا.'; return; }
+    document.getElementById('qiblaVideo').srcObject = stream;
+    document.getElementById('qiblaTurn').textContent = 'ارفع الهاتف ولفّ ببطء. إن لم يتغير شيء فليس في الجهاز بوصلة.';
+    view.hidden = false;
+    button.textContent = 'أغلق الكاميرا';
+    navigator.geolocation?.getCurrentPosition((p) => {
+      here = { lat: p.coords.latitude, lon: p.coords.longitude };
+      info.textContent = `من موقعك: ${bearing()}° من الشمال`;
+    }, () => {});
   });
 
   document.getElementById('zakatCalcBtn').addEventListener('click', () => {
+    const price = (id) => parseFloat(document.getElementById(id).value) || 0;
+    const goldPrice = price('zGoldPrice'), silverPrice = price('zSilverPrice');
+    const silver = document.getElementById('zStd').value === 'silver';
+    if ((silver ? silverPrice : goldPrice) <= 0 || (price('zGold') > 0 && goldPrice <= 0)) {
+      document.getElementById('zakatResult').textContent = 'اكتب سعر الجرام اليوم للذهب، أو للفضة إن اخترت نصابها.';
+      return;
+    }
     const res = calculateZakat({
+      goldPrice,
+      silverPrice,
       cash: parseFloat(document.getElementById('zCash').value || '0'),
       goldGrams: parseFloat(document.getElementById('zGold').value || '0'),
       debts: parseFloat(document.getElementById('zDebt').value || '0'),
@@ -217,5 +278,5 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { CALC_METHODS, MOBILE_CITIES, calculatePrayerTimes, calculateQibla, calculateZakat };
+  module.exports = { CALC_METHODS, MOBILE_CITIES, calculatePrayerTimes, calculateQibla, calculateZakat, headings, turnTo };
 }

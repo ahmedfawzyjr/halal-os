@@ -46,17 +46,26 @@
 
     <section id="panel-qibla" class="panel" role="tabpanel" aria-label="بوصلة القبلة">
       <h2>بوصلة القبلة</h2>
-      <div class="compass" aria-label="اتجاه الكعبة المشرفة">
+      <div class="compass" role="img" aria-label="اتجاه الكعبة المشرفة">
         <div class="needle" id="qiblaNeedle"></div>
         <span>🕋</span>
       </div>
       <div class="result-box" id="qiblaInfo" aria-live="polite"></div>
+      <div class="qibla-view" id="qiblaView" hidden>
+        <video id="qiblaVideo" autoplay playsinline muted></video>
+        <span class="qibla-mark" id="qiblaMark" aria-hidden="true" hidden>🕋</span>
+        <strong id="qiblaTurn" role="status"></strong>
+      </div>
+      <button type="button" class="primary" id="qiblaCameraBtn">اعرض القبلة بالكاميرا</button>
+      <p class="note">الصورة لا تغادر هاتفك. البوصلة المغناطيسية قد تخطئ بعدة درجات، فأبعدها عن المعادن وحرّكها على شكل 8.</p>
     </section>
 
     <section id="panel-zakat" class="panel" role="tabpanel" aria-label="حاسبة الزكاة">
       <h2>حاسبة الزكاة الشرعية</h2>
-      <div class="row"><input id="zCash" type="number" value="10000" aria-label="النقد" placeholder="النقد (USD)"></div>
+      <div class="row"><input id="zCash" type="number" value="0" aria-label="النقد" placeholder="النقد"></div>
       <div class="row"><input id="zGold" type="number" value="0" aria-label="الذهب بالجرام" placeholder="الذهب (جم)"></div>
+      <div class="row"><input id="zGoldPrice" type="number" min="0" step="any" aria-label="سعر جرام الذهب اليوم" placeholder="سعر جرام الذهب اليوم"></div>
+      <div class="row"><input id="zSilverPrice" type="number" min="0" step="any" aria-label="سعر جرام الفضة اليوم، لنصاب الفضة" placeholder="سعر جرام الفضة (لنصاب الفضة)"></div>
       <div class="row"><input id="zDebt" type="number" value="0" aria-label="الديون" placeholder="الديون قصيرة الأجل"></div>
       <div class="row">
         <select id="zStd" aria-label="معيار النصاب">

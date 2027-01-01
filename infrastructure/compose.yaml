@@ -1,0 +1,105 @@
+# The Halal OS services for a server, with Docker or Podman:
+#   docker compose -f infrastructure/compose.yaml up -d
+#   podman compose -f infrastructure/compose.yaml up -d
+# Add "--profile monitoring" for Prometheus, Loki, Grafana and the OpenTelemetry
+# collector, and "--profile public" with HALAL_DOMAIN=cloud.example.org for HTTPS.
+name: halal-os
+
+x-service: &service
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  logging: { driver: journald }
+
+services:
+  cloud:
+    <<: *service
+    build: ../cloud
+    image: ghcr.io/ahmedfawzyjr/halal-cloud-orchestrator:latest
+    ports: ["127.0.0.1:8082:8082"]
+    volumes: ["cloud-data:/var/lib/halal-os/cloud"]
+
+  store:
+    <<: *service
+    build: ../app-store
+    image: ghcr.io/ahmedfawzyjr/halal-app-store:latest
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: ["store-data:/var/lib/halal-os/store"]
+
+  microservices:
+    <<: *service
+    build: ../microservices
+    image: ghcr.io/ahmedfawzyjr/halal-microservices:latest
+    environment: { HALAL_AMINA_URL: "http://amina:8088" }
+    ports: ["127.0.0.1:8084:8084"]
+    volumes: ["services-data:/var/lib/halal-microservices"]
+
+  amina:
+    <<: *service
+    build: { context: .., dockerfile: ai/Dockerfile }
+    image: ghcr.io/ahmedfawzyjr/halal-amina:latest
+    ports: ["127.0.0.1:8088:8088"]
+    volumes: ["amina-data:/var/lib/halal-os/ai"]
+
+  caddy:
+    image: docker.io/library/caddy:2
+    profiles: [public]
+    restart: unless-stopped
+    command: ["caddy", "reverse-proxy", "--from", "${HALAL_DOMAIN:-localhost}", "--to", "cloud:8082"]
+    ports: ["80:80", "443:443"]
+    volumes: ["caddy-data:/data"]
+
+  collector: # Grafana Alloy, an OpenTelemetry collector that can also read the journal
+    image: docker.io/grafana/alloy:v1.11.0
+    profiles: [monitoring]
+    restart: unless-stopped
+    command: ["run", "--server.http.listen-addr=0.0.0.0:12345", "--storage.path=/var/lib/alloy/data", "/etc/alloy/config.alloy"]
+    user: "0" # the journal is readable by root only
+    ports: ["127.0.0.1:4317:4317", "127.0.0.1:4318:4318"]
+    volumes:
+      - ./monitoring/collector.alloy:/etc/alloy/config.alloy:ro
+      - /var/log/journal:/var/log/journal:ro
+      - /run/log/journal:/run/log/journal:ro
+      - /etc/machine-id:/etc/machine-id:ro
+
+  prometheus:
+    image: docker.io/prom/prometheus:v3.5.0
+    profiles: [monitoring]
+    restart: unless-stopped
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--web.enable-otlp-receiver", "--storage.tsdb.retention.time=30d"]
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+
+  loki:
+    image: docker.io/grafana/loki:3.5.0
+    profiles: [monitoring]
+    restart: unless-stopped
+    ports: ["127.0.0.1:3100:3100"]
+    volumes: ["loki-data:/loki"]
+
+  grafana:
+    image: docker.io/grafana/grafana:12.1.0
+    profiles: [monitoring]
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_PASSWORD:-admin}"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    ports: ["127.0.0.1:3001:3000"]
+    volumes:
+      - ./monitoring/grafana:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana-dashboard.json:/var/lib/grafana/dashboards/halal.json:ro
+      - grafana-data:/var/lib/grafana
+
+volumes:
+  cloud-data:
+  store-data:
+  services-data:
+  amina-data:
+  caddy-data:
+  prometheus-data:
+  loki-data:
+  grafana-data:

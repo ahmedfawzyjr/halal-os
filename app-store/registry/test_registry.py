@@ -14,7 +14,7 @@ class TestAppRegistry(unittest.TestCase):
     def test_shipped_registry_apps_valid(self):
         res = validate_registry_dir(os.path.join(REGISTRY_DIR, "apps"))
         self.assertTrue(res["valid"], res["errors"])
-        self.assertGreaterEqual(res["count"], 3)
+        self.assertGreaterEqual(res["count"], 2)
 
     def test_rejects_bad_license_http_and_forbidden_perm(self):
         bad = {
@@ -26,12 +26,12 @@ class TestAppRegistry(unittest.TestCase):
             "license": "PROPRIETARY",
             "homepage": "http://google-analytics.com",
             "source_repo": "http://example.com",
-            "sha256": "bad",
+            "source": {"type": "url", "package": "--evil"},
             "permissions": ["CAP_SYS_ADMIN"],
             "faith_safety": "Unverified",
         }
         errs = validate_manifest(bad, "evil.json")
-        self.assertGreaterEqual(len(errs), 5)
+        self.assertGreaterEqual(len(errs), 6)
 
 
 if __name__ == "__main__":

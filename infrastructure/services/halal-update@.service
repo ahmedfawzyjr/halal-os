@@ -1,0 +1,7 @@
+[Unit]
+Description=Install Halal OS release %i
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/halal-microservices -apply-update %i
+TimeoutStartSec=30min

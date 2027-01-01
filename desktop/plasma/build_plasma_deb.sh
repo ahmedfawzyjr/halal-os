@@ -20,12 +20,12 @@ Section: kde
 Priority: optional
 Architecture: all
 Maintainer: Halal OS Core Team <core@halalos.org>
-Description: Halal OS Emerald KDE Plasma 6 theme, Wayland defaults, and Prayer Plasmoid
+Description: Halal OS colours and defaults for KDE Plasma 5, and the Today widget
 EOF
 
 cp "$PLASMA_DIR/halal-emerald.colors" "$STAGE/usr/share/color-schemes/HalalEmerald.colors"
 cp -r "$PLASMA_DIR/look-and-feel/org.halalos.emerald.desktop" "$STAGE/usr/share/plasma/look-and-feel/"
-cp -r "$PLASMA_DIR/halal-prayer-plasmoid" "$STAGE/usr/share/plasma/plasmoids/org.halalos.prayer"
+cp -r "$PLASMA_DIR/org.halalos.today" "$STAGE/usr/share/plasma/plasmoids/"
 cp "$PLASMA_DIR/kdeglobals" "$STAGE/etc/xdg/kdeglobals"
 cp "$PLASMA_DIR/kwinrc" "$STAGE/etc/xdg/kwinrc"
 

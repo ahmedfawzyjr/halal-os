@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -36,13 +36,16 @@ type AppItem struct {
 	Permissions   []string `json:"permissions"`
 	Installed     bool     `json:"installed"`
 	Rating        float64  `json:"rating"`
-	Downloads     int      `json:"downloads"`
+	Downloads     int      `json:"downloads"` // installs on this machine
+	Source        Source   `json:"source"`
+	Origin        string   `json:"origin,omitempty"` // repository URL, "submission", or empty for the built-in catalog
 }
 
 type InstallRequest struct {
 	AppID     string `json:"app_id"`
 	PackageID string `json:"package_id"`
 	ID        string `json:"id"`
+	Channel   string `json:"channel"` // "beta" installs the test version
 }
 
 type StoreManifest struct {
@@ -84,252 +87,241 @@ type PackageParseResponse struct {
 }
 
 type RepoSyncRequest struct {
-	RepoURL           string `json:"repo_url"`
-	Branch            string `json:"branch"`
-	GPGKeyFingerprint string `json:"gpg_key_fingerprint"`
+	RepoURL   string `json:"repo_url"`
+	PublicKey string `json:"public_key"`
 }
 
 func defaultCatalog() []AppItem {
 	return []AppItem{
 		{
-			ID: "1", Slug: "quran-kareem", Name: "Quran Kareem Sovereign Reader", NameAr: "المصحف الشريف والتلاوات",
-			Category: "Islamic Suite", CategoryAr: "العلوم الإسلامية", Version: "2.4.0", Size: "48.2 MB",
-			Hash:      "a1b2c3d4e5f67890123456789abcdef0123456789abcdef0123456789abcdef0",
+			ID: "1", Slug: "quran-kareem", Name: "Quran Kareem", NameAr: "المصحف الشريف والتلاوات",
+			Category: "Islamic Suite", CategoryAr: "العلوم الإسلامية",
 			Developer: "Halal OS Foundation", License: "GPLv3",
-			FaithSafety:   "Verified Halal - Pure Text & Verified Audio Sources",
+			FaithSafety:   "Pure Text & Verified Audio Sources",
 			Description:   "Complete Uthmani script Quran with offline audio reciters and tafseer.",
 			DescriptionAr: "المصحف الشريف بالرسم العثماني برواية حفص مع تفاسير معتمدة بدون إنترنت.",
-			Icon: "ti-book", Permissions: []string{"audio", "local_storage"}, Installed: true, Rating: 5.0, Downloads: 125400,
+			Icon:          "ti-book", Permissions: []string{"audio", "local_storage"}, Installed: true,
+			Source: Source{Type: "builtin"},
 		},
 		{
 			ID: "2", Slug: "amina-ai", Name: "Amina AI Assistant", NameAr: "المساعد الذكي أمينة",
-			Category: "AI & Productivity", CategoryAr: "الذكاء الاصطناعي", Version: "2.0.0", Size: "1.2 GB",
-			Hash:      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+			Category: "AI & Productivity", CategoryAr: "الذكاء الاصطناعي",
 			Developer: "Halal OS Core Team", License: "MIT",
-			FaithSafety:   "Verified Halal - Zero Cloud Telemetry",
+			FaithSafety:   "Zero Cloud Telemetry",
 			Description:   "Local sovereign AI engine for prayer tracking, Khushu mode, and offline RAG.",
 			DescriptionAr: "محرك الذكاء الاصطناعي المحلي لإدارة الخشوع، استفسارات الفقه وحساب الزكاة.",
-			Icon: "ti-sparkles", Permissions: []string{"microphone", "local_storage"}, Installed: true, Rating: 4.9, Downloads: 89200,
+			Icon:          "ti-sparkles", Permissions: []string{"microphone", "local_storage"}, Installed: true,
+			Source: Source{Type: "builtin"},
 		},
 		{
 			ID: "3", Slug: "prayer-qibla-suite", Name: "Mawaqeet Prayer & Qibla Suite", NameAr: "مواقيت الصلاة وبوصلة القبلة",
-			Category: "Islamic Suite", CategoryAr: "العلوم الإسلامية", Version: "2.1.0", Size: "12.4 MB",
-			Hash:      "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550",
+			Category: "Islamic Suite", CategoryAr: "العلوم الإسلامية",
 			Developer: "Halal OS Core Team", License: "MIT",
-			FaithSafety:   "Verified Halal - Astronomical Calculations",
+			FaithSafety:   "Astronomical Calculations",
 			Description:   "Offline prayer calculations across 12 methods and spherical Qibla compass.",
 			DescriptionAr: "حساب فلكي دقيق لمواقيت الصلاة وفق 12 معياراً مع بوصلة القبلة.",
-			Icon: "ti-compass", Permissions: []string{"geolocation", "audio", "notifications"}, Installed: true, Rating: 4.95, Downloads: 112000,
+			Icon:          "ti-compass", Permissions: []string{"geolocation", "audio", "notifications"}, Installed: true,
+			Source: Source{Type: "builtin"},
 		},
 		{
 			ID: "4", Slug: "zakat-calculator", Name: "Amanah Zakat & Islamic Finance", NameAr: "حاسبة الزكاة والمالية الإسلامية",
-			Category: "Finance", CategoryAr: "المالية والاقتصاد", Version: "1.8.0", Size: "8.6 MB",
-			Hash:      "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce",
+			Category: "Finance", CategoryAr: "المالية والاقتصاد",
 			Developer: "Amanah Financial Lab", License: "MIT",
-			FaithSafety:   "Verified Halal - Strictly Interest-Free",
+			FaithSafety:   "Strictly Interest-Free",
 			Description:   "Shariah-compliant Zakat accounting for gold, silver, savings, and equities.",
 			DescriptionAr: "حساب زكاة المال والذهب والفضة وعروض التجارة مع التحقق من النصاب.",
-			Icon: "ti-coins", Permissions: []string{"local_storage"}, Installed: true, Rating: 4.85, Downloads: 67400,
+			Icon:          "ti-coins", Permissions: []string{"local_storage"}, Installed: true,
+			Source: Source{Type: "builtin"},
 		},
 		{
 			ID: "5", Slug: "safa-browser", Name: "Safa Clean Browser", NameAr: "متصفح صفا السيادي",
-			Category: "Internet & Security", CategoryAr: "الإنترنت والأمان", Version: "3.1.2", Size: "84.0 MB",
-			Hash:      "d41d8cd98f00b204e9800998ecf8427e998ecf8427e998ecf8427e998ecf8427",
+			Category: "Internet & Security", CategoryAr: "الإنترنت والأمان",
 			Developer: "Halal Web Project", License: "MPL-2.0",
-			FaithSafety:   "Verified Halal - Local Filtering Proxy & DoH",
+			FaithSafety:   "Local Filtering Proxy & DoH",
 			Description:   "Faith-safe HTTP filtering proxy and domain shield blocking trackers and haram sites.",
 			DescriptionAr: "محرك تصفية ويب محلي يحجب المتتبعات والمحتوى المخالف للقيم الإسلامية.",
-			Icon: "ti-world-shield", Permissions: []string{"network", "filesystem_sandbox"}, Installed: true, Rating: 4.9, Downloads: 95300,
+			Icon:          "ti-world-shield", Permissions: []string{"network", "filesystem_sandbox"}, Installed: true,
+			Source: Source{Type: "builtin"},
 		},
 		{
-			ID: "6", Slug: "kalam-shell", Name: "Kalam Sovereign Terminal", NameAr: "طرفية كلام الذكية",
-			Category: "System Tools", CategoryAr: "أدوات النظام", Version: "2.0.0", Size: "15.1 MB",
-			Hash:      "7c6a612f561fc5bed3a0cc0223f0bbe9bbefd0e705ee7393ac0f22a7c4307b8b",
+			ID: "6", Slug: "kalam-shell", Name: "Terminal", NameAr: "الطرفية",
+			Category: "System Tools", CategoryAr: "أدوات النظام",
 			Developer: "Halal OS Core Team", License: "MIT",
-			FaithSafety:   "Verified Halal - Secure Sysadmin Utilities",
+			FaithSafety:   "Secure Sysadmin Utilities",
 			Description:   "Command line interface with package manager (hpm) and security tooling.",
 			DescriptionAr: "طرفية أوامر تدعم اللغة العربية وإدارة الحزم وفحص الأمان.",
-			Icon: "ti-terminal-2", Permissions: []string{"filesystem_isolated"}, Installed: true, Rating: 4.95, Downloads: 74100,
+			Icon:          "ti-terminal-2", Permissions: []string{"filesystem_isolated"}, Installed: true,
+			Source: Source{Type: "builtin"},
 		},
 		{
-			ID: "7", Slug: "hafiz-files", Name: "Hafiz Encrypted File Vault", NameAr: "مدير الملفات والخزينة حفيظ",
-			Category: "System Tools", CategoryAr: "أدوات النظام", Version: "2.2.0", Size: "22.5 MB",
-			Hash:      "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+			ID: "7", Slug: "hafiz-files", Name: "Files and vaults", NameAr: "الملفات والخزائن",
+			Category: "System Tools", CategoryAr: "أدوات النظام",
 			Developer: "Halal OS Core Team", License: "MIT",
-			FaithSafety:   "Verified Halal - Native AES-256-GCM Vault",
+			FaithSafety:   "Native AES-256-GCM Vault",
 			Description:   "Encrypted vault manager with AES-256-GCM, Merkle integrity, and CoW snapshots.",
 			DescriptionAr: "مدير خزائن مشفرة بتشفير AES-256-GCM وشجرة Merkle ولقطات استعادة.",
-			Icon: "ti-folder", Permissions: []string{"filesystem"}, Installed: true, Rating: 4.8, Downloads: 81500,
-		},
-		{
-			ID: "8", Slug: "liberapay-client", Name: "Sadaqah & Liberapay Client", NameAr: "منصة الصدقات ودعم المطورين",
-			Category: "Finance", CategoryAr: "المالية والاقتصاد", Version: "1.2.0", Size: "10.0 MB",
-			Hash:      "9b2c3d4e5f67890123456789abcdef0123456789abcdef0123456789abcdef01",
-			Developer: "Open Source Community", License: "MIT",
-			FaithSafety:   "Verified Halal - Interest-Free Direct Giving",
-			Description:   "Direct peer-to-peer ethical funding platform with zero usury.",
-			DescriptionAr: "منصة تبرعات وصدقات مباشرة بدون فوائد ربوية لدعم المشاريع المفتوحة.",
-			Icon: "ti-heart-handshake", Permissions: []string{"network"}, Installed: false, Rating: 4.7, Downloads: 34200,
+			Icon:          "ti-folder", Permissions: []string{"filesystem"}, Installed: true,
+			Source: Source{Type: "builtin"},
 		},
 		{
 			ID: "9", Slug: "libreoffice", Name: "LibreOffice Suite", NameAr: "حزمة ليبر أوفيس المكتبية",
-			Category: "Productivity", CategoryAr: "الإنتاجية", Version: "24.8.3", Size: "268.0 MB",
-			Hash:      "1111111111111111111111111111111111111111111111111111111111111109",
+			Category: "Productivity", CategoryAr: "الإنتاجية",
 			Developer: "The Document Foundation", License: "MPL-2.0",
-			FaithSafety:   "Verified Halal - Offline Open-Source Office",
+			FaithSafety:   "Offline Open-Source Office",
 			Description:   "Full word processor, spreadsheets, and presentations with RTL Arabic support.",
 			DescriptionAr: "حزمة مكتبية متكاملة تدعم اللغة العربية واتجاه RTL دون أي تتبع.",
-			Icon: "ti-file-text", Permissions: []string{"filesystem"}, Installed: false, Rating: 4.8, Downloads: 98400,
+			Icon:          "ti-file-text", Permissions: []string{"filesystem"}, Installed: false,
+			Source: Source{Type: "apt", Package: "libreoffice"},
 		},
 		{
 			ID: "10", Slug: "gimp", Name: "GIMP Image Editor", NameAr: "محرر الصور جمب",
-			Category: "Media & Design", CategoryAr: "الوسائط والتصميم", Version: "2.10.38", Size: "118.0 MB",
-			Hash:      "1111111111111111111111111111111111111111111111111111111111111110",
+			Category: "Media & Design", CategoryAr: "الوسائط والتصميم",
 			Developer: "GNU Project", License: "GPLv3",
-			FaithSafety:   "Verified Halal - Local Graphics Suite",
+			FaithSafety:   "Local Graphics Suite",
 			Description:   "Professional open-source raster image editing and retouching studio.",
 			DescriptionAr: "استوديو تصميم وتعديل صور احترافي مفتوح المصدر بالكامل.",
-			Icon: "ti-photo-edit", Permissions: []string{"filesystem"}, Installed: false, Rating: 4.7, Downloads: 61200,
+			Icon:          "ti-photo-edit", Permissions: []string{"filesystem"}, Installed: false,
+			Source: Source{Type: "apt", Package: "gimp"},
 		},
 		{
 			ID: "11", Slug: "inkscape", Name: "Inkscape Vector Studio", NameAr: "إنكسكيب للرسوم المتجهة",
-			Category: "Media & Design", CategoryAr: "الوسائط والتصميم", Version: "1.4.0", Size: "94.5 MB",
-			Hash:      "1111111111111111111111111111111111111111111111111111111111111111",
+			Category: "Media & Design", CategoryAr: "الوسائط والتصميم",
 			Developer: "Inkscape Project", License: "GPLv3",
-			FaithSafety:   "Verified Halal - Offline SVG & Calligraphy",
+			FaithSafety:   "Offline SVG & Calligraphy",
 			Description:   "Vector graphics editor ideal for Islamic geometric art and typography.",
 			DescriptionAr: "محرر رسومات متجهة مثالي للزخارف الهندسية الإسلامية والخط العربي.",
-			Icon: "ti-vector-bezier", Permissions: []string{"filesystem"}, Installed: false, Rating: 4.9, Downloads: 52800,
+			Icon:          "ti-vector-bezier", Permissions: []string{"filesystem"}, Installed: false,
+			Source: Source{Type: "apt", Package: "inkscape"},
 		},
 		{
 			ID: "12", Slug: "kdenlive", Name: "Kdenlive Video Editor", NameAr: "مونتاج الفيديو كيدينلايف",
-			Category: "Media & Design", CategoryAr: "الوسائط والتصميم", Version: "24.08.2", Size: "182.0 MB",
-			Hash:      "1111111111111111111111111111111111111111111111111111111111111112",
+			Category: "Media & Design", CategoryAr: "الوسائط والتصميم",
 			Developer: "KDE Community", License: "GPLv3",
-			FaithSafety:   "Verified Halal - Offline Non-Linear Editor",
+			FaithSafety:   "Offline Non-Linear Editor",
 			Description:   "Multi-track open-source video editor for educational and dawah media.",
 			DescriptionAr: "برنامج مونتاج فيديو متعدد المسارات لإنتاج المحتوى التعليمي والدعوي.",
-			Icon: "ti-movie", Permissions: []string{"filesystem", "audio"}, Installed: false, Rating: 4.8, Downloads: 48700,
+			Icon:          "ti-movie", Permissions: []string{"filesystem", "audio"}, Installed: false,
+			Source: Source{Type: "apt", Package: "kdenlive"},
 		},
 		{
 			ID: "13", Slug: "obs-studio", Name: "OBS Studio", NameAr: "أو بي إس للبث والتسجيل",
-			Category: "Media & Design", CategoryAr: "الوسائط والتصميم", Version: "30.2.3", Size: "140.0 MB",
-			Hash:      "1111111111111111111111111111111111111111111111111111111111111113",
+			Category: "Media & Design", CategoryAr: "الوسائط والتصميم",
 			Developer: "OBS Project", License: "GPLv2+",
-			FaithSafety:   "Verified Halal - Local Recording & Streaming",
+			FaithSafety:   "Local Recording & Streaming",
 			Description:   "Open-source screen recording and live lecture streaming studio.",
 			DescriptionAr: "أداة تسجيل الشاشة وبث الدروس والمحاضرات بجودة عالية.",
-			Icon: "ti-video", Permissions: []string{"camera", "microphone", "network"}, Installed: false, Rating: 4.9, Downloads: 73100,
+			Icon:          "ti-video", Permissions: []string{"camera", "microphone", "network"}, Installed: false,
+			Source: Source{Type: "apt", Package: "obs-studio"},
 		},
 		{
 			ID: "14", Slug: "vlc-media", Name: "VLC Media Player", NameAr: "مشغل الوسائط VLC",
-			Category: "Media & Design", CategoryAr: "الوسائط والتصميم", Version: "3.0.21", Size: "44.0 MB",
-			Hash:      "1111111111111111111111111111111111111111111111111111111111111114",
+			Category: "Media & Design", CategoryAr: "الوسائط والتصميم",
 			Developer: "VideoLAN", License: "GPLv2+",
-			FaithSafety:   "Verified Halal - Zero Ads & Zero Telemetry",
+			FaithSafety:   "Zero Ads & Zero Telemetry",
 			Description:   "Universal offline audio and video player with subtitle support.",
 			DescriptionAr: "مشغل صوت وفيديو شامل بدون إعلانات أو تتبع مع دعم الترجمة العربية.",
-			Icon: "ti-player-play", Permissions: []string{"filesystem", "audio"}, Installed: false, Rating: 4.9, Downloads: 141000,
+			Icon:          "ti-player-play", Permissions: []string{"filesystem", "audio"}, Installed: false,
+			Source: Source{Type: "apt", Package: "vlc"},
 		},
 		{
 			ID: "15", Slug: "thunderbird", Name: "Mozilla Thunderbird", NameAr: "البريد الإلكتروني ثندربيرد",
-			Category: "Communication", CategoryAr: "التواصل", Version: "128.4.0", Size: "112.0 MB",
-			Hash:      "1111111111111111111111111111111111111111111111111111111111111115",
+			Category: "Communication", CategoryAr: "التواصل",
 			Developer: "MZLA / Mozilla", License: "MPL-2.0",
-			FaithSafety:   "Verified Halal - OpenPGP Encrypted Email",
+			FaithSafety:   "OpenPGP Encrypted Email",
 			Description:   "Privacy-focused email, calendar, and contacts client with native OpenPGP.",
 			DescriptionAr: "عميل بريد وتقويم يدعم التشفير التام OpenPGP ويحمي الخصوصية.",
-			Icon: "ti-mail", Permissions: []string{"network", "local_storage"}, Installed: false, Rating: 4.8, Downloads: 66900,
+			Icon:          "ti-mail", Permissions: []string{"network", "local_storage"}, Installed: false,
+			Source: Source{Type: "apt", Package: "thunderbird"},
 		},
 		{
 			ID: "16", Slug: "keepassxc", Name: "KeePassXC Password Vault", NameAr: "خزينة كلمات السر KeePassXC",
-			Category: "Privacy & Security", CategoryAr: "الخصوصية والأمان", Version: "2.7.9", Size: "26.4 MB",
-			Hash:      "1111111111111111111111111111111111111111111111111111111111111116",
+			Category: "Privacy & Security", CategoryAr: "الخصوصية والأمان",
 			Developer: "KeePassXC Team", License: "GPLv3",
-			FaithSafety:   "Verified Halal - Offline Argon2id/AES-256 Vault",
+			FaithSafety:   "Offline Argon2id/AES-256 Vault",
 			Description:   "Cross-platform offline password manager with hardware key and TOTP support.",
 			DescriptionAr: "مدير كلمات سر مشفر أوفلاين بالكامل مع دعم مفاتيح FIDO2 وTOTP.",
-			Icon: "ti-key", Permissions: []string{"filesystem"}, Installed: false, Rating: 5.0, Downloads: 88300,
+			Icon:          "ti-key", Permissions: []string{"filesystem"}, Installed: false,
+			Source: Source{Type: "apt", Package: "keepassxc"},
 		},
 		{
 			ID: "17", Slug: "nextcloud-desktop", Name: "Nextcloud Desktop Sync", NameAr: "عميل المزامنة Nextcloud",
-			Category: "Productivity", CategoryAr: "الإنتاجية", Version: "3.14.2", Size: "62.0 MB",
-			Hash:      "1111111111111111111111111111111111111111111111111111111111111117",
+			Category: "Productivity", CategoryAr: "الإنتاجية",
 			Developer: "Nextcloud GmbH", License: "GPLv2+",
-			FaithSafety:   "Verified Halal - Self-Hosted Sovereign Cloud",
+			FaithSafety:   "Self-Hosted Sovereign Cloud",
 			Description:   "Self-hosted file sync client with end-to-end encryption support.",
 			DescriptionAr: "مزامنة ملفات ذاتية الاستضافة بديل سيادي لخدمات السحابة المغلقة.",
-			Icon: "ti-cloud-lock", Permissions: []string{"network", "filesystem"}, Installed: false, Rating: 4.8, Downloads: 59400,
+			Icon:          "ti-cloud-lock", Permissions: []string{"network", "filesystem"}, Installed: false,
+			Source: Source{Type: "apt", Package: "nextcloud-desktop"},
 		},
 		{
 			ID: "18", Slug: "signal-desktop", Name: "Signal Private Messenger", NameAr: "تطبيق المراسلة المشفر Signal",
-			Category: "Communication", CategoryAr: "التواصل", Version: "7.32.0", Size: "136.0 MB",
-			Hash:      "1111111111111111111111111111111111111111111111111111111111111118",
+			Category: "Communication", CategoryAr: "التواصل",
 			Developer: "Signal Foundation", License: "AGPLv3",
-			FaithSafety:   "Verified Halal - E2E Encrypted Messaging",
+			FaithSafety:   "E2E Encrypted Messaging",
 			Description:   "Zero-metadata end-to-end encrypted messaging and voice/video calling.",
 			DescriptionAr: "مراسلة ومكالمات مشفرة من الطرف للطرف دون جمع بيانات وصفية.",
-			Icon: "ti-message-lock", Permissions: []string{"network", "microphone", "camera"}, Installed: false, Rating: 4.9, Downloads: 91200,
+			Icon:          "ti-message-lock", Permissions: []string{"network", "microphone", "camera"}, Installed: false,
+			Source: Source{Type: "flatpak", Package: "org.signal.Signal"},
 		},
 		{
 			ID: "19", Slug: "element-matrix", Name: "Element (Matrix Client)", NameAr: "إليمنت — شبكة Matrix الحرة",
-			Category: "Communication", CategoryAr: "التواصل", Version: "1.11.84", Size: "110.0 MB",
-			Hash:      "1111111111111111111111111111111111111111111111111111111111111119",
+			Category: "Communication", CategoryAr: "التواصل",
 			Developer: "Element / Matrix", License: "Apache-2.0",
-			FaithSafety:   "Verified Halal - Federated & Self-Hostable",
+			FaithSafety:   "Federated & Self-Hostable",
 			Description:   "Decentralized Matrix chat client ideal for mosque and family communities.",
 			DescriptionAr: "عميل محادثات لا مركزي مثالي لمجتمعات المساجد والمدارس والعائلات.",
-			Icon: "ti-users-group", Permissions: []string{"network", "microphone"}, Installed: false, Rating: 4.7, Downloads: 42100,
+			Icon:          "ti-users-group", Permissions: []string{"network", "microphone"}, Installed: false,
+			Source: Source{Type: "flatpak", Package: "im.riot.Riot"},
 		},
 		{
 			ID: "20", Slug: "vscodium", Name: "VSCodium Code Editor", NameAr: "محرر الأكواد VSCodium",
-			Category: "Development", CategoryAr: "التطوير والبرمجة", Version: "1.95.2", Size: "128.0 MB",
-			Hash:      "1111111111111111111111111111111111111111111111111111111111111120",
+			Category: "Development", CategoryAr: "التطوير والبرمجة",
 			Developer: "VSCodium Community", License: "MIT",
-			FaithSafety:   "Verified Halal - Telemetry-Free IDE",
+			FaithSafety:   "Telemetry-Free IDE",
 			Description:   "Community-driven binary build of VS Code with all telemetry stripped out.",
 			DescriptionAr: "نسخة مفتوحة وخالية تماماً من التتبع من محرر الأكواد للمطورين.",
-			Icon: "ti-code", Permissions: []string{"filesystem", "network"}, Installed: false, Rating: 4.9, Downloads: 103500,
+			Icon:          "ti-code", Permissions: []string{"filesystem", "network"}, Installed: false,
+			Source: Source{Type: "flatpak", Package: "com.vscodium.codium"},
 		},
 		{
 			ID: "21", Slug: "blender", Name: "Blender 3D Suite", NameAr: "بلندر للتصميم ثلاثي الأبعاد",
-			Category: "Media & Design", CategoryAr: "الوسائط والتصميم", Version: "4.2.3", Size: "312.0 MB",
-			Hash:      "1111111111111111111111111111111111111111111111111111111111111121",
+			Category: "Media & Design", CategoryAr: "الوسائط والتصميم",
 			Developer: "Blender Foundation", License: "GPLv3",
-			FaithSafety:   "Verified Halal - Offline 3D Creation",
+			FaithSafety:   "Offline 3D Creation",
 			Description:   "Open-source 3D modeling, architectural visualization, and animation suite.",
 			DescriptionAr: "منصة تصميم ثلاثي الأبعاد ومعماري وتحريك مفتوحة المصدر بالكامل.",
-			Icon: "ti-cube", Permissions: []string{"filesystem"}, Installed: false, Rating: 4.9, Downloads: 84600,
+			Icon:          "ti-cube", Permissions: []string{"filesystem"}, Installed: false,
+			Source: Source{Type: "apt", Package: "blender"},
 		},
 		{
 			ID: "22", Slug: "audacity", Name: "Audacity Audio Studio", NameAr: "أوداسيتي لتحرير الصوت",
-			Category: "Media & Design", CategoryAr: "الوسائط والتصميم", Version: "3.7.0", Size: "38.5 MB",
-			Hash:      "1111111111111111111111111111111111111111111111111111111111111122",
+			Category: "Media & Design", CategoryAr: "الوسائط والتصميم",
 			Developer: "Audacity Team", License: "GPLv3",
-			FaithSafety:   "Verified Halal - Offline Recitation & Podcast Editor",
+			FaithSafety:   "Offline Recitation & Podcast Editor",
 			Description:   "Multi-track audio recorder and editor for Quran recitations and lectures.",
 			DescriptionAr: "مسجل ومحرر صوتيات متعدد المسارات للتلاوات والبودكاست الهادف.",
-			Icon: "ti-wave-sine", Permissions: []string{"microphone", "audio", "filesystem"}, Installed: false, Rating: 4.8, Downloads: 54900,
+			Icon:          "ti-wave-sine", Permissions: []string{"microphone", "audio", "filesystem"}, Installed: false,
+			Source: Source{Type: "apt", Package: "audacity"},
 		},
 		{
 			ID: "23", Slug: "anki-srs", Name: "Anki Spaced Repetition", NameAr: "آنكي لحفظ القرآن والعلوم",
-			Category: "Education", CategoryAr: "التعليم", Version: "24.06.3", Size: "76.0 MB",
-			Hash:      "1111111111111111111111111111111111111111111111111111111111111123",
+			Category: "Education", CategoryAr: "التعليم",
 			Developer: "Anki Project", License: "AGPLv3",
-			FaithSafety:   "Verified Halal - Offline Memorization Tool",
+			FaithSafety:   "Offline Memorization Tool",
 			Description:   "Flashcard memorization engine ideal for Quran Hifz, Arabic vocab, and study.",
 			DescriptionAr: "تطبيق تكرار متباعد مثالي لحفظ القرآن ومفردات العربية والمواد الدراسية.",
-			Icon: "ti-cards", Permissions: []string{"local_storage", "audio"}, Installed: false, Rating: 4.9, Downloads: 61800,
+			Icon:          "ti-cards", Permissions: []string{"local_storage", "audio"}, Installed: false,
+			Source: Source{Type: "flatpak", Package: "net.ankiweb.Anki"},
 		},
 		{
 			ID: "24", Slug: "calibre-ebook", Name: "Calibre E-Book Library", NameAr: "مكتبة كاليبر للكتب الرقمية",
-			Category: "Education", CategoryAr: "التعليم", Version: "7.21.0", Size: "124.0 MB",
-			Hash:      "1111111111111111111111111111111111111111111111111111111111111124",
+			Category: "Education", CategoryAr: "التعليم",
 			Developer: "Kovid Goyal", License: "GPLv3",
-			FaithSafety:   "Verified Halal - Sovereign Offline Library",
+			FaithSafety:   "Sovereign Offline Library",
 			Description:   "Manage, convert, and read Islamic and scientific PDF/EPUB libraries offline.",
 			DescriptionAr: "إدارة وقراءة وتحويل الكتب الإسلامية والعلمية (PDF/EPUB) بدون إنترنت.",
-			Icon: "ti-books", Permissions: []string{"filesystem"}, Installed: false, Rating: 4.8, Downloads: 49300,
+			Icon:          "ti-books", Permissions: []string{"filesystem"}, Installed: false,
+			Source: Source{Type: "apt", Package: "calibre"},
 		},
 	}
 }
@@ -356,6 +348,11 @@ type StoreServer struct {
 	catalog      []AppItem
 	reviews      map[string][]AppReview
 	familyPolicy FamilyPolicy
+	analytics    Analytics
+	installer    Installer
+	installLock  sync.Mutex
+	jobs         []*Job
+	jobSeq       int
 }
 
 func NewStoreServer(dataDir string) (*StoreServer, error) {
@@ -372,9 +369,17 @@ func NewStoreServer(dataDir string) (*StoreServer, error) {
 		privKey: priv,
 		catalog: defaultCatalog(),
 		reviews: make(map[string][]AppReview),
+
+		installer: systemInstaller{},
 	}
 	s.loadCatalogState()
+	s.loadJSON("family_policy.json", &s.familyPolicy)
+	s.loadJSON("analytics.json", &s.analytics)
 	for i := range s.catalog {
+		if app := &s.catalog[i]; app.Source.check() == nil {
+			app.Version = s.installer.Version(app.Source) // what is on this machine; the repositories decide the rest
+			app.Installed = app.Version != ""
+		}
 		if s.catalog[i].Signature == "" {
 			s.catalog[i].Signature = signApp(s.privKey, s.catalog[i])
 		}
@@ -392,26 +397,60 @@ func (s *StoreServer) loadCatalogState() {
 		return
 	}
 	var loaded []AppItem
-	if err := json.Unmarshal(raw, &loaded); err == nil && len(loaded) > 0 {
-		s.catalog = loaded
+	if err := json.Unmarshal(raw, &loaded); err != nil {
+		return
+	}
+	known := make(map[string]int, len(s.catalog))
+	for i, app := range s.catalog {
+		known[app.Slug] = i
+	}
+	for _, app := range loaded {
+		if i, ok := known[app.Slug]; ok {
+			// The compiled catalog wins; only local state is kept
+			s.catalog[i].Downloads, s.catalog[i].Rating = app.Downloads, app.Rating
+		} else if app.Origin != "" {
+			s.catalog = append(s.catalog, app)
+		}
 	}
 }
 
 func (s *StoreServer) saveCatalogStateLocked() error {
-	data, err := json.MarshalIndent(s.catalog, "", "  ")
+	return s.saveJSON(filepath.Base(s.catalogPath()), s.catalog)
+}
+
+func (s *StoreServer) saveJSON(name string, value interface{}) error {
+	data, err := json.MarshalIndent(value, "", "  ")
 	if err != nil {
 		return err
 	}
-	tmp := s.catalogPath() + ".tmp"
-	if err := os.WriteFile(tmp, data, 0644); err != nil {
+	path := filepath.Join(s.dataDir, name)
+	if err := os.WriteFile(path+".tmp", data, 0o600); err != nil {
 		return err
 	}
-	return os.Rename(tmp, s.catalogPath())
+	return os.Rename(path+".tmp", path)
 }
 
-// verifyAppSignature strictly checks SHA-256 hex length, faith-safety metadata, and Ed25519 signature.
+// loadJSON leaves value as it is when there is no readable file.
+func (s *StoreServer) loadJSON(name string, value interface{}) {
+	if raw, err := os.ReadFile(filepath.Join(s.dataDir, name)); err == nil {
+		_ = json.Unmarshal(raw, value)
+	}
+}
+
+func (s *StoreServer) nextIDLocked() string {
+	max := 0
+	for _, app := range s.catalog {
+		if n, err := strconv.Atoi(app.ID); err == nil && n > max {
+			max = n
+		}
+	}
+	return strconv.Itoa(max + 1)
+}
+
+// verifyAppSignature checks the entry against this store's key, and that files
+// from outside apt and flatpak carry a SHA-256.
 func (s *StoreServer) verifyAppSignature(app AppItem) bool {
-	if !isValidSHA256Hex(app.Hash) || app.FaithSafety == "" {
+	if (app.Hash != "" || app.Source.Type == "") && !isValidSHA256Hex(app.Hash) || app.FaithSafety == "" {
 		return false
 	}
 	return verifyEd25519Hex(s.pubKey, canonicalAppBytes(app), app.Signature) == nil
@@ -419,7 +458,6 @@ func (s *StoreServer) verifyAppSignature(app AppItem) bool {
 
 func setCORS(w http.ResponseWriter) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 	w.Header().Set("X-Halal-Store", "Halal-OS-AppStore-v2.0")
@@ -566,7 +604,7 @@ func (s *StoreServer) installHandler(w http.ResponseWriter, r *http.Request) {
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	for i, app := range s.catalog {
+	for _, app := range s.catalog {
 		if app.ID == targetID || app.Slug == targetID {
 			if s.familyPolicy.Enabled {
 				for _, bs := range s.familyPolicy.BlockedSlugs {
@@ -586,17 +624,14 @@ func (s *StoreServer) installHandler(w http.ResponseWriter, r *http.Request) {
 			}
 			if !s.verifyAppSignature(app) {
 				w.WriteHeader(http.StatusUnprocessableEntity)
-				_ = json.NewEncoder(w).Encode(Response{Status: "Error", Message: "Ed25519 signature or SHA-256 verification failed"})
+				_ = json.NewEncoder(w).Encode(Response{Status: "Error", Message: "Catalog signature verification failed"})
 				return
 			}
-			s.catalog[i].Installed = true
-			s.catalog[i].Downloads++
-			_ = s.saveCatalogStateLocked()
-			_ = json.NewEncoder(w).Encode(Response{
-				Status:  "Success",
-				Message: fmt.Sprintf("Application '%s' signature verified and marked installed", app.Name),
-				Data:    s.catalog[i],
-			})
+			action := "install"
+			if req.Channel == "beta" {
+				action = "beta"
+			}
+			s.startPackageAction(w, action, app)
 			return
 		}
 	}
@@ -629,15 +664,9 @@ func (s *StoreServer) uninstallHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	for i, app := range s.catalog {
+	for _, app := range s.catalog {
 		if app.ID == targetID || app.Slug == targetID {
-			s.catalog[i].Installed = false
-			_ = s.saveCatalogStateLocked()
-			_ = json.NewEncoder(w).Encode(Response{
-				Status:  "Success",
-				Message: fmt.Sprintf("Application '%s' uninstalled", app.Name),
-				Data:    s.catalog[i],
-			})
+			s.startPackageAction(w, "remove", app)
 			return
 		}
 	}
@@ -749,60 +778,6 @@ func (s *StoreServer) packageParseHandler(w http.ResponseWriter, r *http.Request
 	_ = json.NewEncoder(w).Encode(Response{Status: status, Message: msg, Data: respData})
 }
 
-func (s *StoreServer) repoSyncHandler(w http.ResponseWriter, r *http.Request) {
-	setCORS(w)
-	if r.Method == http.MethodOptions {
-		w.WriteHeader(http.StatusNoContent)
-		return
-	}
-	if r.Method != http.MethodPost {
-		w.WriteHeader(http.StatusMethodNotAllowed)
-		_ = json.NewEncoder(w).Encode(Response{Status: "Error", Message: "Method not allowed"})
-		return
-	}
-	var req RepoSyncRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.RepoURL == "" {
-		w.WriteHeader(http.StatusBadRequest)
-		_ = json.NewEncoder(w).Encode(Response{Status: "Error", Message: "Missing or invalid repo_url"})
-		return
-	}
-	parsed, err := url.Parse(req.RepoURL)
-	if err != nil || parsed.Host == "" {
-		w.WriteHeader(http.StatusBadRequest)
-		_ = json.NewEncoder(w).Encode(Response{Status: "Error", Message: "Malformed repo_url"})
-		return
-	}
-	host := parsed.Hostname()
-	isLocal := host == "127.0.0.1" || host == "localhost"
-	if parsed.Scheme != "https" && !isLocal {
-		w.WriteHeader(http.StatusBadRequest)
-		_ = json.NewEncoder(w).Encode(Response{Status: "Error", Message: "Repository URL must use HTTPS (except localhost)"})
-		return
-	}
-	if req.Branch == "" {
-		req.Branch = "main"
-	}
-	if req.GPGKeyFingerprint == "" {
-		req.GPGKeyFingerprint = "ED25519:" + hex.EncodeToString(s.pubKey[:8])
-	}
-	s.mu.RLock()
-	currentCount := len(s.catalog)
-	s.mu.RUnlock()
-
-	_ = json.NewEncoder(w).Encode(Response{
-		Status:  "Success",
-		Message: fmt.Sprintf("Repository '%s' [%s] validated (offline registry mode)", req.RepoURL, req.Branch),
-		Data: map[string]interface{}{
-			"repo_url":            req.RepoURL,
-			"branch":              req.Branch,
-			"gpg_key_fingerprint": req.GPGKeyFingerprint,
-			"signature_status":    "POLICY_VALIDATED",
-			"total_synced_apps":   currentCount,
-			"last_sync_utc":       time.Now().UTC().Format(time.RFC3339),
-		},
-	})
-}
-
 func (s *StoreServer) developerSubmitHandler(w http.ResponseWriter, r *http.Request) {
 	setCORS(w)
 	if r.Method != http.MethodPost {
@@ -815,7 +790,7 @@ func (s *StoreServer) developerSubmitHandler(w http.ResponseWriter, r *http.Requ
 		_ = json.NewEncoder(w).Encode(Response{Status: "Error", Message: "Invalid JSON"})
 		return
 	}
-	if app.Slug == "" || app.Name == "" || app.Version == "" || !isValidSHA256Hex(app.Hash) {
+	if !slugRE.MatchString(app.Slug) || app.Name == "" || app.Version == "" || !isValidSHA256Hex(app.Hash) {
 		w.WriteHeader(http.StatusBadRequest)
 		_ = json.NewEncoder(w).Encode(Response{Status: "Error", Message: "slug, name, version, and 64-hex SHA-256 hash required"})
 		return
@@ -832,13 +807,22 @@ func (s *StoreServer) developerSubmitHandler(w http.ResponseWriter, r *http.Requ
 		app.FaithSafety = "Pending Community Review - Static Check Passed"
 	}
 	s.mu.Lock()
-	app.ID = fmt.Sprintf("%d", len(s.catalog)+1)
+	for _, known := range s.catalog {
+		if known.Slug == app.Slug {
+			s.mu.Unlock()
+			w.WriteHeader(http.StatusConflict)
+			_ = json.NewEncoder(w).Encode(Response{Status: "Error", Message: "slug is already taken"})
+			return
+		}
+	}
+	app.ID = s.nextIDLocked()
+	app.Origin, app.Source, app.Installed, app.Downloads, app.Rating = "submission", Source{}, false, 0, 0
 	app.Signature = signApp(s.privKey, app)
 	s.catalog = append(s.catalog, app)
 	_ = s.saveCatalogStateLocked()
 	s.mu.Unlock()
 	w.WriteHeader(http.StatusCreated)
-	_ = json.NewEncoder(w).Encode(Response{Status: "Success", Message: "App signed and published to catalog", Data: app})
+	_ = json.NewEncoder(w).Encode(Response{Status: "Success", Message: "App listed for review; it cannot be installed before a maintainer adds its source", Data: app})
 }
 
 func (s *StoreServer) appReviewsHandler(w http.ResponseWriter, r *http.Request) {
@@ -898,7 +882,7 @@ func (s *StoreServer) updatesCheckHandler(w http.ResponseWriter, r *http.Request
 	s.mu.RLock()
 	updates := make([]map[string]string, 0)
 	for _, app := range s.catalog {
-		if cur, ok := req.Installed[app.Slug]; ok && cur != app.Version {
+		if cur, ok := req.Installed[app.Slug]; ok && app.Version != "" && cur != app.Version {
 			updates = append(updates, map[string]string{"slug": app.Slug, "current": cur, "available": app.Version})
 		}
 	}
@@ -916,7 +900,13 @@ func (s *StoreServer) familyPolicyHandler(w http.ResponseWriter, r *http.Request
 		}
 		s.mu.Lock()
 		s.familyPolicy = p
+		err := s.saveJSON("family_policy.json", p)
 		s.mu.Unlock()
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			_ = json.NewEncoder(w).Encode(Response{Status: "Error", Message: "The policy could not be saved"})
+			return
+		}
 		_ = json.NewEncoder(w).Encode(Response{Status: "Success", Message: "Family policy updated", Data: p})
 		return
 	}
@@ -961,26 +951,38 @@ func (s *StoreServer) Handler() http.Handler {
 	mux.HandleFunc("/api/v1/apps/", s.appDetailOrReviewsHandler)
 	mux.HandleFunc("/api/v1/install", s.installHandler)
 	mux.HandleFunc("/api/v1/uninstall", s.uninstallHandler)
+	mux.HandleFunc("/api/v1/jobs/", s.jobsHandler)
 	mux.HandleFunc("/api/v1/packages/parse", s.packageParseHandler)
 	mux.HandleFunc("/api/v1/repos/sync", s.repoSyncHandler)
 	mux.HandleFunc("/api/v1/developer/submit", s.developerSubmitHandler)
 	mux.HandleFunc("/api/v1/updates/check", s.updatesCheckHandler)
 	mux.HandleFunc("/api/v1/family/policy", s.familyPolicyHandler)
-	return mux
+	mux.HandleFunc("/api/v1/analytics", s.analyticsHandler)
+	mux.HandleFunc("/api/v1/analytics/reports", s.analyticsReportsHandler)
+	return guardOrigin(mux)
 }
 
 func main() {
 	portFlag := flag.Int("port", 8080, "Port to run the Halal OS App Store server on")
 	dataDirFlag := flag.String("data-dir", os.Getenv("HALAL_STORE_DATA_DIR"), "Persistent state & Ed25519 key directory")
+	action := flag.String("package-action", "", "install, beta or remove the app given by -slug as root, then exit")
+	slug := flag.String("slug", "", "catalog app for -package-action")
 	flag.Parse()
+	if *action != "" {
+		if err := runPackageAction(*action, *slug); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 
 	srv, err := NewStoreServer(*dataDirFlag)
 	if err != nil {
 		log.Fatalf("Failed to initialize App Store server: %v", err)
 	}
-	addr := fmt.Sprintf(":%d", *portFlag)
+	go srv.sendReports()
+	addr := listenAddr(strconv.Itoa(*portFlag))
 	fmt.Println("------------------------------------------------------------")
-	fmt.Printf("☪ Halal OS Store Server v2.0 running on http://127.0.0.1%s\n", addr)
+	fmt.Printf("☪ Halal OS Store Server v2.0 running on http://%s\n", addr)
 	fmt.Println("🔒 Ed25519 Root Signing & SHA-256 Registry Verification: ACTIVE")
 	fmt.Println("------------------------------------------------------------")
 	log.Fatal(http.ListenAndServe(addr, srv.Handler()))

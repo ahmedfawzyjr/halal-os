@@ -3,7 +3,6 @@
 // --- 1. LOCALIZATION DICTIONARY ---
 const translations = {
   en: {
-    langName: "English",
     dir: "ltr",
     titleSettings: "Tazkiyah Settings",
     titleFiles: "Hafiz File Manager",
@@ -19,7 +18,7 @@ const translations = {
     txtSetupPTitle: "Prayer Calculation Method",
     txtSetupPDesc: "Configure the calculation method used to compute daily prayer times according to local conventions.",
     txtSetupPrTitle: "Privacy & Protection Profile",
-    txtSetupPrDesc: "Halal OS is privacy-first by default. Fine-tune your security configuration here.",
+    txtSetupPrDesc: "This is how your data is treated from the start. You can change it later in Settings.",
     txtSetupFTitle: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
     txtSetupFDesc: "In the name of Allah, the Most Gracious, the Most Merciful",
     txtSetupFSub: "Your Halal OS desktop is configured and ready. Enjoy a secure, modern, and faith-integrated desktop environment.",
@@ -35,20 +34,12 @@ const translations = {
     lblSetGenLangDesc: "Switch layout direction and UI language",
     lblSetGenVer: "Halal OS Version",
     lblSetPrivTitle: "Amanah Privacy Dashboard",
-    lblSetPrivScore: "Privacy Score: High Protection",
-    lblSetPrivScoreDesc: "All system analytics disabled, app sandbox verified.",
-    lblSetPrivShield: "halalfire Firewall Shield",
-    lblSetPrivShieldDesc: "Filters network requests, block ad-trackers system-wide",
-    lblSetPrivTelemetry: "Block Telemetry & Logs",
-    lblSetPrivTelemetryDesc: "Intercept and deny metadata collection by package mirrors",
-    lblSetPrivSandbox: "Flatpak App Isolation (halalbox)",
-    lblSetPrivSandboxDesc: "Strictly isolate third-party apps in security sandboxes",
     lblSetIslTitle: "Islamic Native Preferences",
     lblSetIslCalc: "Calculation Method",
     lblSetIslCalcDesc: "Modify geographical prayer angle parameters",
     lblSetIslAdhan: "System Adhan Sound",
     lblSetIslAdhanDesc: "Play full Adhan call during prayer times",
-    lblSetIslLoc: "Mock GPS Coordinates",
+    lblSetIslLoc: "Location",
     lblSetIslLocDesc: "Set system latitude/longitude for Qibla calculation",
     lblSetAppTitle: "Visual Customization",
     lblSetAppTheme: "System Theme",
@@ -67,13 +58,6 @@ const translations = {
     lblHdkCrescentDesc: "Crescent shape maps remaining intervals prior to Adhan alerts.",
 
     // File Manager
-    lblFileNavHome: "Home",
-    lblFileNavIslamic: "Islamic Docs",
-    lblFileNavSecurity: "Security Core",
-    lblFileNavVault: "Faith Vault",
-    lblFileVaultTitle: "Faith Vault Locked",
-    lblFileVaultDesc: "Enter password to unlock private Zakat and Hajj records.",
-    lblFileVaultBtn: "Unlock Vault",
 
     // Islamic App Tab Titles
     lblIslNavQuran: "Quran Reader",
@@ -83,27 +67,18 @@ const translations = {
     lblIslNavCalendar: "Calendar",
 
     // Islamic Apps Inner
-    lblQuranTafsirShow: "Show Tafsir",
-    lblQuranTafsirHide: "Hide Tafsir",
     lblPrayerListTitle: "Daily Prayers - Cairo, Egypt",
     lblPrayerCalcIndicator: "Method: Authority of Survey",
     lblQiblaTitle: "Qibla Direction (AR Compass)",
     lblQiblaAngle: "Qibla angle from North: 136° East",
-    lblQiblaDesc: "Rotate your device or mock compass to align red needle directly on Kaaba icon.",
-    lblQiblaBtn: "Simulate Calibration",
+    lblQiblaDesc: "Turn the device until the needle points at the Kaaba.",
+    lblQiblaBtn: "Calibrate",
     lblZakatTitle: "Zakat Nisab Obligation Calculator",
-    lblZakatNisabVal: "Live Nisab threshold (85g Gold):",
-    lblZakatGoldVal: "Gold price per gram:",
+    lblZakatNisabVal: "Nisab threshold (85g Gold):",
     lblZakatISavings: "Total Savings / Cash (held for 1 full Lunar year)",
-    lblZakatIGold: "Value of owned Gold & Silver assets",
-    lblZakatIInvest: "Value of investment funds and stocks",
     lblZakatResNisab: "Nisab Obligation Status",
     lblZakatResDue: "Zakat Due (2.5%)",
     lblCalTitle: "Hijri Calendar Sync",
-    lblCalHijriMonth: "Dhul-Hijjah 1447",
-    lblCalHTitle: "Upcoming Holiday: Eid al-Adha",
-    lblCalHDesc: "Occurs on 10 Dhul-Hijjah 1447. Notification triggers automatically.",
-    lblCalHTag: "Eid Holiday",
 
     // Launcher Category Buttons
     lblLchAll: "All Apps",
@@ -119,13 +94,6 @@ const translations = {
     lblPsdBtn: "Manage Permissions",
 
     // Browser Shield BSD
-    lblBshTitle: "Browser Protection",
-    lblBshTrackers: "14 Trackers Blocked",
-    lblBshDns: "Secure DoH Active",
-    lblBshFilter: "Faith Filter: Strict",
-    lblBrQuranTitle: "Islamic Web Hub",
-    lblBrQuranDesc: "Welcome to the integrated Islamic directory. Search across verses, Hadith collections, and fatwas.",
-    lblBrQuranBtn: "Search",
 
     // Dock Tooltips
     tipBismillah: "Bismillah Menu",
@@ -152,7 +120,6 @@ const translations = {
     lblIlmHadithText: "\"The best of you are those who learn the Quran and teach it.\" (Bukhari)"
   },
   ar: {
-    langName: "العربية",
     dir: "rtl",
     titleSettings: "إعدادات التزكية",
     titleFiles: "مدير الملفات الحافظ",
@@ -168,7 +135,7 @@ const translations = {
     txtSetupPTitle: "طريقة حساب أوقات الصلاة",
     txtSetupPDesc: "تكوين الطريقة المستخدمة لحساب أوقات الصلاة اليومية بناءً على المعايير المحلية.",
     txtSetupPrTitle: "ملف الخصوصية والحماية",
-    txtSetupPrDesc: "نظام الحلال يحمي خصوصيتك افتراضياً. قم بضبط تفضيلات الأمان والخصوصية هنا.",
+    txtSetupPrDesc: "هكذا تُعامَل بياناتك من البداية، ويمكنك تغيير ذلك لاحقًا من الإعدادات.",
     txtSetupFTitle: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
     txtSetupFDesc: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
     txtSetupFSub: "سطح مكتب نظام الحلال جاهز الآن للعمل. نتمنى لك تجربة آمنة ومتكاملة مع قيمك العقائدية.",
@@ -184,14 +151,6 @@ const translations = {
     lblSetGenLangDesc: "تبديل اتجاه التخطيط ولغة واجهة المستخدم",
     lblSetGenVer: "إصدار نظام الحلال",
     lblSetPrivTitle: "لوحة تحكم خصوصية الأمانة",
-    lblSetPrivScore: "درجة الخصوصية: حماية عالية",
-    lblSetPrivScoreDesc: "تم تعطيل جميع تحليلات النظام، والتحقق من عزل التطبيقات.",
-    lblSetPrivShield: "جدار الحماية الحلال (halalfire)",
-    lblSetPrivShieldDesc: "تصفية اتصالات الشبكة وحظر أدوات التتبع على مستوى النظام",
-    lblSetPrivTelemetry: "حظر القياس عن بعد واللوائح",
-    lblSetPrivTelemetryDesc: "اعتراض ومنع جمع البيانات الوصفية بواسطة خوادم الحزم",
-    lblSetPrivSandbox: "عزل تطبيقات Flatpak (halalbox)",
-    lblSetPrivSandboxDesc: "عزل التطبيقات الخارجية تماماً في بيئات معزولة وآمنة",
     lblSetIslTitle: "تفضيلات الخدمة الإسلامية",
     lblSetIslCalc: "طريقة الحساب",
     lblSetIslCalcDesc: "تعديل معلمات الحساب الجغرافية للصلاة",
@@ -216,13 +175,6 @@ const translations = {
     lblHdkCrescentDesc: "شكل هلالي يوضح الفترات المتبقية قبل تنبيهات الأذان.",
 
     // File Manager
-    lblFileNavHome: "المنزل",
-    lblFileNavIslamic: "الوثائق الإسلامية",
-    lblFileNavSecurity: "الأمان الأساسي",
-    lblFileNavVault: "خزنة العقيدة",
-    lblFileVaultTitle: "خزنة العقيدة مغلقة",
-    lblFileVaultDesc: "أدخل كلمة المرور لفك تشفير وثائق الزكاة والحج الخاصة بك.",
-    lblFileVaultBtn: "فتح الخزنة",
 
     // Islamic App Tab Titles
     lblIslNavQuran: "قارئ القرآن",
@@ -232,8 +184,6 @@ const translations = {
     lblIslNavCalendar: "التقويم",
 
     // Islamic Apps Inner
-    lblQuranTafsirShow: "إظهار التفسير",
-    lblQuranTafsirHide: "إخفاء التفسير",
     lblPrayerListTitle: "الصلوات اليومية - القاهرة، مصر",
     lblPrayerCalcIndicator: "الطريقة: الهيئة العامة المصرية للمساحة",
     lblQiblaTitle: "اتجاه القبلة (البوصلة التفاعلية)",
@@ -242,17 +192,10 @@ const translations = {
     lblQiblaBtn: "محاكاة معايرة البوصلة",
     lblZakatTitle: "حاسبة نصاب الزكاة والالتزام بها",
     lblZakatNisabVal: "حد النصاب الفعلي (85 جرام ذهب):",
-    lblZakatGoldVal: "سعر جرام الذهب الحالي:",
     lblZakatISavings: "إجمالي المدخرات والنقد (الذي حال عليه الحول)",
-    lblZakatIGold: "قيمة مدخرات الذهب والفضة المملوكة",
-    lblZakatIInvest: "قيمة الصناديق الاستثمارية والأسهم",
     lblZakatResNisab: "حالة وجوب النصاب",
     lblZakatResDue: "الزكاة المستحقة (2.5%)",
     lblCalTitle: "مزامنة التقويم الهجري",
-    lblCalHijriMonth: "ذو الحجة 1447",
-    lblCalHTitle: "المناسبة القادمة: عيد الأضحى المبارك",
-    lblCalHDesc: "يوافق 10 ذو الحجة 1447. سيتم تفعيل التنبيه تلقائياً.",
-    lblCalHTag: "عطلة العيد",
 
     // Launcher Category Buttons
     lblLchAll: "كل التطبيقات",
@@ -268,13 +211,6 @@ const translations = {
     lblPsdBtn: "إدارة أذونات التطبيقات",
 
     // Browser Shield BSD
-    lblBshTitle: "حماية المتصفح",
-    lblBshTrackers: "تم حظر 14 متتبعاً",
-    lblBshDns: "تشفير DoH نشط",
-    lblBshFilter: "مرشح المحتوى: صارم",
-    lblBrQuranTitle: "بوابة الشبكة الإسلامية",
-    lblBrQuranDesc: "مرحباً بك في الدليل الإسلامي المتكامل. ابحث في الآيات والأحاديث والفتاوى.",
-    lblBrQuranBtn: "بحث الآيات",
 
     // Dock Tooltips
     tipBismillah: "قائمة بسم الله",
@@ -301,7 +237,6 @@ const translations = {
     lblIlmHadithText: "\"خياركم من تعلم القرآن وعلمه.\" (البخاري)"
   },
   ur: {
-    langName: "اردو",
     dir: "rtl",
     titleSettings: "تزکیہ ترتیبات",
     titleFiles: "حافظ فائل مینیجر",
@@ -317,7 +252,7 @@ const translations = {
     txtSetupPTitle: "نماز کا حساب کتاب کا طریقہ",
     txtSetupPDesc: "مقامی رسوم و رواج کے مطابق روزانہ نماز کے اوقات کا حساب لگانے کے طریقے کو ترتیب دیں۔",
     txtSetupPrTitle: "رازداری اور تحفظ پروفائل",
-    txtSetupPrDesc: "حلال او ایس پہلے رازداری پر قائم ہے۔ اپنی سیکیورٹی ترتیبات یہاں ترتیب دیں۔",
+    txtSetupPrDesc: "شروع سے آپ کے ڈیٹا کے ساتھ یہی سلوک ہوتا ہے۔ آپ اسے بعد میں ترتیبات میں بدل سکتے ہیں۔",
     txtSetupFTitle: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
     txtSetupFDesc: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
     txtSetupFSub: "آپ کا حلال او ایس ڈیسک ٹاپ تیار ہے۔ ایک محفوظ اور اسلامی ڈیسک ٹاپ کا تجربہ حاصل کریں۔",
@@ -333,14 +268,6 @@ const translations = {
     lblSetGenLangDesc: "ترتیب کی سمت اور زبان کو تبدیل کریں",
     lblSetGenVer: "حلال او ایس ورژن",
     lblSetPrivTitle: "امانۃ رازداری ڈیش بورڈ",
-    lblSetPrivScore: "رازداری سکور: اعلیٰ ترین سیکیورٹی",
-    lblSetPrivScoreDesc: "سسٹم کے تمام تجزئیے بند ہیں اور سیکیورٹی تصدیق شدہ ہے۔",
-    lblSetPrivShield: "حلال فائر فائر وال شیلڈ",
-    lblSetPrivShieldDesc: "نیٹ ورک ٹریفک کو مانیٹر کریں اور ٹریکرز کو بلاک کریں",
-    lblSetPrivTelemetry: "ٹیلی میٹری بلاک کریں",
-    lblSetPrivTelemetryDesc: "پیکیج سرورز کی طرف سے معلومات جمع کرنے پر پابندی لگائیں",
-    lblSetPrivSandbox: "ایپلی کیشنز تنہائی (halalbox)",
-    lblSetPrivSandboxDesc: "ایپس کو سیکیورٹی سینڈ باکسز میں الگ رکھیں",
     lblSetIslTitle: "اسلامی ترجیحات",
     lblSetIslCalc: "حساب کا طریقہ",
     lblSetIslCalcDesc: "نماز کے اوقات کے حساب کے لیے جغرافیائی پیرامیٹرز تبدیل کریں",
@@ -365,13 +292,6 @@ const translations = {
     lblHdkCrescentDesc: "اذان کے انتباہات سے پہلے باقی ماندہ وقت کو ظاہر کرنے والی ہلال کی شکل۔",
 
     // File Manager
-    lblFileNavHome: "ہوم",
-    lblFileNavIslamic: "اسلامی دستاویزات",
-    lblFileNavSecurity: "سیکیورٹی کور",
-    lblFileNavVault: "عقیدہ والٹ",
-    lblFileVaultTitle: "عقیدہ والٹ مقفل ہے",
-    lblFileVaultDesc: "زکوٰۃ اور حج کے ذاتی ریکارڈ دیکھنے کے لیے پاس ورڈ درج کریں۔",
-    lblFileVaultBtn: "والٹ کھولیں",
 
     // Islamic App Tab Titles
     lblIslNavQuran: "قرآن ریڈر",
@@ -381,8 +301,6 @@ const translations = {
     lblIslNavCalendar: "کیلنڈر",
 
     // Islamic Apps Inner
-    lblQuranTafsirShow: "تفسیر دکھائیں",
-    lblQuranTafsirHide: "تفسیر چھپائیں",
     lblPrayerListTitle: "روزانہ کی نمازیں - قاہرہ، مصر",
     lblPrayerCalcIndicator: "طریقہ: مصری جنرل اتھارٹی برائے سروے",
     lblQiblaTitle: "قبلہ کی سمت (بوصلہ تفاعلی)",
@@ -391,17 +309,10 @@ const translations = {
     lblQiblaBtn: "بوصلہ کی ترتیب درست کریں",
     lblZakatTitle: "زکوٰۃ نصاب کیلکولیٹر",
     lblZakatNisabVal: "حد نصاب (85 گرام سونا):",
-    lblZakatGoldVal: "سونے کی فی گرام قیمت:",
     lblZakatISavings: "کل نقد رقم اور بچت (جس پر ایک قمری سال گزر چکا ہو)",
-    lblZakatIGold: "ملکیتی سونے اور چاندی کے اثاثوں کی مالیت",
-    lblZakatIInvest: "انویسٹمنٹ فنڈز اور شیئرز کی مالیت",
     lblZakatResNisab: "وجوب نصاب کی حیثیت",
     lblZakatResDue: "قابل ادائیگی زکوٰۃ (2.5%)",
     lblCalTitle: "ہجری کیلنڈر مطابقت",
-    lblCalHijriMonth: "ذو الحجہ 1447",
-    lblCalHTitle: "اگلی تعطیل: عید الاضحیٰ",
-    lblCalHDesc: "عید الاضحیٰ 10 ذو الحجہ 1447 کو ہوگی۔ نوٹیفکیشن خودکار ظاہر ہوگا۔",
-    lblCalHTag: "عید تعطیل",
 
     // Launcher Category Buttons
     lblLchAll: "تمام ایپس",
@@ -417,13 +328,6 @@ const translations = {
     lblPsdBtn: "ایپلی کیشنز کے اختیارات",
 
     // Browser Shield BSD
-    lblBshTitle: "براؤزر تحفظ",
-    lblBshTrackers: "14 ٹریکرز بلاک کیے گئے",
-    lblBshDns: "محفوظ DoH فعال",
-    lblBshFilter: "فلٹرنگ: سخت",
-    lblBrQuranTitle: "اسلامی ویب پورٹل",
-    lblBrQuranDesc: "انٹیگریٹڈ اسلامی ڈائریکٹری میں خوش آمدید۔ آیات، احادیث اور فتاویٰ تلاش کریں۔",
-    lblBrQuranBtn: "آیات سرچ کریں",
 
     // Dock Tooltips
     tipBismillah: "بسم اللہ مینو",
@@ -450,7 +354,6 @@ const translations = {
     lblIlmHadithText: "\"تم میں سے بہترین وہ ہے جو قرآن سیکھے اور اسے دوسروں کو سکھائے۔\" (بخاری)"
   },
   fr: {
-    langName: "Français",
     dir: "ltr",
     titleSettings: "Paramètres Tazkiyah",
     titleFiles: "Gestionnaire de Fichiers Hafiz",
@@ -464,7 +367,7 @@ const translations = {
     txtSetupPTitle: "Méthode de Calcul des Prières",
     txtSetupPDesc: "Configurez la méthode de calcul astronomique selon les conventions locales.",
     txtSetupPrTitle: "Profil de Sécurité et Confidentialité",
-    txtSetupPrDesc: "Halal OS protège votre vie privée par défaut. Ajustez votre sécurité ici.",
+    txtSetupPrDesc: "Voici comment vos données sont traitées dès le départ. Vous pouvez le changer plus tard dans les réglages.",
     txtSetupFTitle: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
     txtSetupFDesc: "Au nom d'Allah, le Tout Miséricordieux, le Très Miséricordieux",
     txtSetupFSub: "Votre bureau Halal OS est configuré et prêt. Profitez d'un environnement moderne, souverain et conforme à vos valeurs.",
@@ -478,20 +381,12 @@ const translations = {
     lblSetGenLangDesc: "Changer la langue et la direction de l'interface",
     lblSetGenVer: "Version de Halal OS",
     lblSetPrivTitle: "Tableau de Bord de Confidentialité Amanah",
-    lblSetPrivScore: "Score de Confidentialité : Haute Protection",
-    lblSetPrivScoreDesc: "Télémétrie désactivée, isolation des applications vérifiée.",
-    lblSetPrivShield: "Pare-feu halalfire",
-    lblSetPrivShieldDesc: "Filtrage des requêtes réseau et blocage des traqueurs",
-    lblSetPrivTelemetry: "Bloquer la Télémétrie",
-    lblSetPrivTelemetryDesc: "Interdire la collecte de métadonnées par les serveurs distants",
-    lblSetPrivSandbox: "Isolation des Applications (halalbox)",
-    lblSetPrivSandboxDesc: "Isoler strictement les applications dans des bacs à sable sécurisés",
     lblSetIslTitle: "Préférences Islamiques Natives",
     lblSetIslCalc: "Méthode de Calcul",
     lblSetIslCalcDesc: "Modifier les paramètres géographiques des angles de prière",
     lblSetIslAdhan: "Son de l'Adhan Système",
     lblSetIslAdhanDesc: "Jouer l'Adhan complet lors des heures de prière",
-    lblSetIslLoc: "Coordonnées GPS simulées",
+    lblSetIslLoc: "Position",
     lblSetIslLocDesc: "Définir latitude et longitude pour la Qibla et les prières",
     lblSetAppTitle: "Personnalisation Visuelle",
     lblSetAppTheme: "Thème Système",
@@ -506,20 +401,11 @@ const translations = {
     lblHdkControls: "Curseurs & Interrupteurs",
     lblHdkCrescent: "Indicateur de Progression en Croissant",
     lblHdkCrescentDesc: "Croissant lunaire représentant le temps restant avant la prière.",
-    lblFileNavHome: "Accueil",
-    lblFileNavIslamic: "Documents Islamiques",
-    lblFileNavSecurity: "Sécurité Système",
-    lblFileNavVault: "Coffre-fort Foi",
-    lblFileVaultTitle: "Coffre-fort Verrouillé",
-    lblFileVaultDesc: "Entrez votre mot de passe pour accéder aux registres de Zakat et Hajj.",
-    lblFileVaultBtn: "Déverrouiller le Coffre",
     lblIslNavQuran: "Lecteur Coran",
     lblIslNavPrayer: "Heures de Prière",
     lblIslNavQibla: "Boussole Qibla",
     lblIslNavZakat: "Calculateur Zakat",
     lblIslNavCalendar: "Calendrier Hégirien",
-    lblQuranTafsirShow: "Afficher le Tafsir",
-    lblQuranTafsirHide: "Masquer le Tafsir",
     lblPrayerListTitle: "Prières Quotidiennes - Le Caire, Égypte",
     lblPrayerCalcIndicator: "Méthode : Autorité Générale Égyptienne d'Arpentage",
     lblQiblaTitle: "Direction de la Qibla (Boussole Interactive)",
@@ -528,17 +414,10 @@ const translations = {
     lblQiblaBtn: "Calibrer la Boussole",
     lblZakatTitle: "Calculateur d'Obligation de Zakat",
     lblZakatNisabVal: "Seuil de Nisab (85g d'Or) :",
-    lblZakatGoldVal: "Prix du gramme d'or :",
     lblZakatISavings: "Épargne totale / liquidités (détenues depuis 1 an lunaire)",
-    lblZakatIGold: "Valeur des biens possédés en or et argent",
-    lblZakatIInvest: "Valeur des fonds d'investissement et actions",
     lblZakatResNisab: "Statut d'Éligibilité au Nisab",
     lblZakatResDue: "Zakat à Payer (2.5%)",
     lblCalTitle: "Synchronisation Calendrier Hégirien",
-    lblCalHijriMonth: "Dhou al-Hijja 1447",
-    lblCalHTitle: "Fête à Venir : Aïd al-Adha",
-    lblCalHDesc: "Tombe le 10 Dhou al-Hijja 1447. Notification automatique.",
-    lblCalHTag: "Vacances de l'Aïd",
     lblLchAll: "Toutes les Applications",
     lblLchFaith: "Applications Islamiques",
     lblLchSys: "Outils Système",
@@ -548,13 +427,6 @@ const translations = {
     lblPsdScoreDesc: "Zéro télémétrie, résolution DNS locale",
     lblPsdBlockTitle: "Journal des Blocages (En Direct)",
     lblPsdBtn: "Gérer les Permissions",
-    lblBshTitle: "Protection du Navigateur",
-    lblBshTrackers: "14 Traqueurs Bloqués",
-    lblBshDns: "DoH Sécurisé Actif",
-    lblBshFilter: "Filtre Moral : Strict",
-    lblBrQuranTitle: "Portail Web Islamique",
-    lblBrQuranDesc: "Bienvenue dans le répertoire islamique souverain. Recherchez versets, hadiths et fatwas.",
-    lblBrQuranBtn: "Rechercher",
     tipBismillah: "Menu Bismillah",
     tipSettings: "Paramètres",
     tipFiles: "Gestionnaire de Fichiers",
@@ -577,7 +449,6 @@ const translations = {
     lblIlmHadithText: "\"Le meilleur d'entre vous est celui qui apprend le Coran et l'enseigne.\" (Bukhari)"
   },
   id: {
-    langName: "Bahasa Indonesia",
     dir: "ltr",
     titleSettings: "Pengaturan Tazkiyah",
     titleFiles: "Manajer Berkas Hafiz",
@@ -591,7 +462,7 @@ const translations = {
     txtSetupPTitle: "Metode Perhitungan Waktu Salat",
     txtSetupPDesc: "Konfigurasikan metode perhitungan astronomis untuk menentukan jadwal salat harian sesuai standar lokal.",
     txtSetupPrTitle: "Profil Privasi & Perlindungan",
-    txtSetupPrDesc: "Halal OS mengutamakan privasi secara bawaan. Sesuaikan pengaturan keamanan Anda di sini.",
+    txtSetupPrDesc: "Beginilah data Anda diperlakukan sejak awal. Anda dapat mengubahnya nanti di Pengaturan.",
     txtSetupFTitle: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
     txtSetupFDesc: "Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang",
     txtSetupFSub: "Desktop Halal OS Anda telah dikonfigurasi dan siap digunakan. Nikmati lingkungan kerja yang aman, modern, dan selaras dengan nilai Islam.",
@@ -605,20 +476,12 @@ const translations = {
     lblSetGenLangDesc: "Ganti arah tata letak dan bahasa antarmuka pengguna",
     lblSetGenVer: "Versi Halal OS",
     lblSetPrivTitle: "Dasbor Privasi Amanah",
-    lblSetPrivScore: "Skor Privasi: Perlindungan Tinggi",
-    lblSetPrivScoreDesc: "Semua telemetri dinonaktifkan, isolasi sandbox aplikasi diverifikasi.",
-    lblSetPrivShield: "Perisai Firewall halalfire",
-    lblSetPrivShieldDesc: "Menyaring lalu lintas jaringan dan memblokir pelacak secara menyeluruh",
-    lblSetPrivTelemetry: "Blokir Telemetri & Log",
-    lblSetPrivTelemetryDesc: "Cegah pengumpulan metadata oleh peladen eksternal",
-    lblSetPrivSandbox: "Isolasi Aplikasi Flatpak (halalbox)",
-    lblSetPrivSandboxDesc: "Isolasi ketat aplikasi pihak ketiga dalam sandbox keamanan",
     lblSetIslTitle: "Preferensi Fitur Islami",
     lblSetIslCalc: "Metode Perhitungan",
     lblSetIslCalcDesc: "Ubah parameter sudut geografis jadwal salat",
     lblSetIslAdhan: "Suara Azan Sistem",
     lblSetIslAdhanDesc: "Putar lantunan azan penuh saat masuk waktu salat",
-    lblSetIslLoc: "Koordinat GPS Simulasi",
+    lblSetIslLoc: "Lokasi",
     lblSetIslLocDesc: "Atur lintang dan bujur untuk perhitungan arah kiblat dan jadwal salat",
     lblSetAppTitle: "Kustomisasi Visual",
     lblSetAppTheme: "Tema Sistem",
@@ -633,39 +496,23 @@ const translations = {
     lblHdkControls: "Penggeser & Sakelar",
     lblHdkCrescent: "Indikator Kemajuan Bulan Sabit",
     lblHdkCrescentDesc: "Bentuk bulan sabit yang memetakan sisa waktu sebelum azan.",
-    lblFileNavHome: "Beranda",
-    lblFileNavIslamic: "Dokumen Islami",
-    lblFileNavSecurity: "Inti Keamanan",
-    lblFileNavVault: "Brankas Iman",
-    lblFileVaultTitle: "Brankas Iman Terkunci",
-    lblFileVaultDesc: "Masukkan kata sandi untuk membuka catatan zakat dan haji pribadi.",
-    lblFileVaultBtn: "Buka Brankas",
     lblIslNavQuran: "Pembaca Al-Qur'an",
     lblIslNavPrayer: "Jadwal Salat",
     lblIslNavQibla: "Pencari Kiblat",
     lblIslNavZakat: "Kalkulator Zakat",
     lblIslNavCalendar: "Kalender Hijriah",
-    lblQuranTafsirShow: "Tampilkan Tafsir",
-    lblQuranTafsirHide: "Sembunyikan Tafsir",
     lblPrayerListTitle: "Salat Harian - Kairo, Mesir",
     lblPrayerCalcIndicator: "Metode: Otoritas Umum Survei Mesir",
     lblQiblaTitle: "Arah Kiblat (Kompas Interaktif)",
     lblQiblaAngle: "Sudut Kiblat dari Utara: 136° Timur",
-    lblQiblaDesc: "Putar perangkat Anda atau kompas simulasi hingga jarum merah lurus mengarah ke Ka'bah.",
+    lblQiblaDesc: "Putar perangkat Anda atau kompas hingga jarum merah lurus mengarah ke Ka'bah.",
     lblQiblaBtn: "Kalibrasi Kompas",
     lblZakatTitle: "Kalkulator Kewajiban Nisab Zakat",
     lblZakatNisabVal: "Batas Nisab Terkini (85g Emas):",
-    lblZakatGoldVal: "Harga emas per gram:",
     lblZakatISavings: "Total Tabungan / Uang Tunai (telah mencapai haul 1 tahun Hijriah)",
-    lblZakatIGold: "Nilai aset emas dan perak yang dimiliki",
-    lblZakatIInvest: "Nilai dana investasi dan saham",
     lblZakatResNisab: "Status Kewajiban Nisab",
     lblZakatResDue: "Zakat yang Harus Dibayar (2.5%)",
     lblCalTitle: "Sinkronisasi Kalender Hijriah",
-    lblCalHijriMonth: "Zulhijah 1447",
-    lblCalHTitle: "Hari Besar Mendatang: Iduladha",
-    lblCalHDesc: "Jatuh pada 10 Zulhijah 1447. Pemberitahuan akan muncul otomatis.",
-    lblCalHTag: "Libur Iduladha",
     lblLchAll: "Semua Aplikasi",
     lblLchFaith: "Aplikasi Islami",
     lblLchSys: "Alat Sistem",
@@ -675,13 +522,6 @@ const translations = {
     lblPsdScoreDesc: "Tanpa telemetri, resolusi DNS lokal",
     lblPsdBlockTitle: "Catatan Blokir (Langsung)",
     lblPsdBtn: "Kelola Izin Aplikasi",
-    lblBshTitle: "Perlindungan Peramban",
-    lblBshTrackers: "14 Pelacak Diblokir",
-    lblBshDns: "DoH Aman Aktif",
-    lblBshFilter: "Filter Moral: Ketat",
-    lblBrQuranTitle: "Portal Web Islami",
-    lblBrQuranDesc: "Selamat datang di direktori Islami terintegrasi. Cari ayat, koleksi hadis, dan fatwa.",
-    lblBrQuranBtn: "Cari Ayat",
     tipBismillah: "Menu Bismillah",
     tipSettings: "Pengaturan",
     tipFiles: "Manajer Berkas",
@@ -711,9 +551,6 @@ let setupState = {
   lang: "en",
   dir: "ltr",
   prayerMethod: "egypt",
-  firewallEnabled: true,
-  aminaEnabled: true,
-  syncEnabled: true,
   adaptiveWp: true,
   reducedMotion: false,
   theme: "dark"
@@ -722,33 +559,6 @@ let setupState = {
 // Window depth index tracker
 let maxZIndex = 100;
 let openWindows = new Set();
-
-// Dynamic state extensions for GUI Improvement Plan
-let isFilesListView = false;
-let filesDualPaneActive = false;
-let activeFilesPane = "primary"; // "primary" or "secondary"
-let primaryPaneFolder = "home";
-let secondaryPaneFolder = "islamic";
-let selectedFileName = null; // for Quick Look
-
-// Terminal state extensions
-let terminalTabs = [
-  { id: 0, title: "Kalam-1" }
-];
-let activeTerminalTabId = 0;
-let terminalSplits = 0; // 0 = none
-let terminalHistory = [];
-let terminalHistoryIndex = -1;
-let currentTerminalTheme = "midnight";
-
-// Browser state extensions
-let browserTabs = [
-  { id: 0, title: "Quran Web", url: "https://quran.halalos.org", page: "quran" },
-  { id: 1, title: "Privacy Wiki", url: "https://wiki.halalos.org", page: "wiki" },
-  { id: 2, title: "Block Stats", url: "https://audit.halalos.org", page: "audit" }
-];
-let activeBrowserTabId = 0;
-let browserSplitActive = false;
 
 // Qibla Finder Drag State
 let qiblaRotationAngle = 136; // initial angle
@@ -766,15 +576,6 @@ let fastingInterval = null;
 
 // Dock Context Menu active target
 let contextMenuTargetAppId = null;
-let appPermissions = {
-  "window-settings": { network: false, files: true, camera: false },
-  "window-files": { network: false, files: true, camera: false },
-  "window-terminal": { network: true, files: true, camera: false },
-  "window-browser": { network: true, files: false, camera: false },
-  "window-amina": { network: false, files: false, camera: true },
-  "window-islamic": { network: false, files: false, camera: false },
-  "window-store": { network: true, files: false, camera: false }
-};
 
 // System Live Prayer Times (recalibrated dynamically via NOAA/PrayTimes solar engine)
 const prayerSchedule = {
@@ -785,10 +586,24 @@ const prayerSchedule = {
   Maghrib: "17:02",
   Isha: "18:24"
 };
+/** The choices that must survive a restart. */
+const SETUP_KEY = "halal_setup";
+const SETUP_SAVED = ["lang", "prayerMethod", "latitude", "longitude"];
+function saveSetup() {
+  localStorage.setItem(SETUP_KEY, JSON.stringify(Object.fromEntries(SETUP_SAVED.map((k) => [k, setupState[k]]))));
+}
+/** Says whether the first questions were already answered here. */
+function restoreSetup() {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(SETUP_KEY)); } catch { /* unreadable: ask again */ }
+  if (!saved || !Object.hasOwn(translations, saved.lang)) return false;
+  for (const key of SETUP_SAVED) if (saved[key] !== undefined && saved[key] !== null) setupState[key] = saved[key];
+  return true;
+}
 function syncLivePrayerSchedule() {
   try {
-    const lat = (typeof setupState !== "undefined" && setupState.latitude) || 30.0444;
-    const lng = (typeof setupState !== "undefined" && setupState.longitude) || 31.2357;
+    const lat = (typeof setupState !== "undefined" && setupState.latitude) ?? 30.0444;
+    const lng = (typeof setupState !== "undefined" && setupState.longitude) ?? 31.2357;
     const method = (typeof setupState !== "undefined" && setupState.prayerMethod) || "egyptian";
     const tzOffset = -(new Date().getTimezoneOffset() / 60);
     if (typeof calculateAstronomicalPrayerTimes === "function") {
@@ -796,89 +611,6 @@ function syncLivePrayerSchedule() {
     }
   } catch (e) { /* keep defaults before init */ }
 }
-
-// Graded authentic Hadith collections list
-const internalHadithDb = [
-  { text: "\"Actions are judged by intentions...\" (Sahih al-Bukhari 1)", grade: "Sahih" },
-  { text: "\"None of you truly believes until he wishes for his brother what he wishes for himself.\" (Sahih al-Bukhari 13)", grade: "Sahih" },
-  { text: "\"The best among you are those who have the best manners and character.\" (Sahih al-Bukhari 6035)", grade: "Sahih" },
-  { text: "\"Allah does not look at your appearance or wealth, but rather He looks at your hearts and deeds.\" (Sahih Muslim 2564)", grade: "Sahih" },
-  { text: "\"A good word is charity.\" (Sahih al-Bukhari 2989)", grade: "Sahih" }
-];
-
-// Quran Surahs local content data
-const surahData = {
-  1: {
-    name: "Surah Al-Fatiha",
-    arabicName: "سورة الفاتحة",
-    verses: [
-      { num: 1, ar: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ", en: "In the name of Allah, the Entirely Merciful, the Especially Merciful.", tafsir: "The opening Surah of the Quran, starting with Allah's name. Essential to recite in every prayer unit." },
-      { num: 2, ar: "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", en: "[All] praise is [due] to Allah, Lord of the worlds -", tafsir: "Expression of supreme gratitude for Allah's grace and sustainment of all creation." },
-      { num: 3, ar: "الرَّحْمَنِ الرَّحِيمِ", en: "The Entirely Merciful, the Especially Merciful,", tafsir: "Declaration of His mercy, which encompasses all creations and is specialized to the believers." },
-      { num: 4, ar: "مَالِكِ يَوْمِ الدِّينِ", en: "Sovereign of the Day of Recompense.", tafsir: "Signifies His absolute authority and judgment on the Day of Resurrection." }
-    ]
-  },
-  112: {
-    name: "Surah Al-Ikhlas",
-    arabicName: "سورة الإخلاص",
-    verses: [
-      { num: 1, ar: "قُلْ هُوَ اللَّهُ أَحَدٌ", en: "Say, \"He is Allah, [who is] One,", tafsir: "Declares Tawhid — absolute oneness and unique singularity of God." },
-      { num: 2, ar: "اللَّهُ الصَّمَدُ", en: "Allah, the Eternal Refuge.", tafsir: "He is self-sufficient, and all of creation depends on Him for their needs." },
-      { num: 3, ar: "لَمْ يَلِدْ وَلَمْ يُولَدْ", en: "He neither begets nor is born,", tafsir: "Denies any offspring or parental lineage, separating Him completely from created attributes." },
-      { num: 4, ar: "وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ", en: "Nor is there to Him any equivalent.\"", tafsir: "Nothing is equal, comparable, or rival to Allah in any manner." }
-    ]
-  },
-  113: {
-    name: "Surah Al-Falaq",
-    arabicName: "سورة الفلق",
-    verses: [
-      { num: 1, ar: "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ", en: "Say, \"I seek refuge in the Lord of daybreak", tafsir: "Seeking shelter in God who splits the darkness with the light of morning." },
-      { num: 2, ar: "مِن شَرِّ مَا خَلَقَ", en: "From the evil of that which He created", tafsir: "Refuge from any harm that created entities, human or unseen, might inflict." }
-    ]
-  },
-  114: {
-    name: "Surah An-Nas",
-    arabicName: "سورة الناس",
-    verses: [
-      { num: 1, ar: "قُل * أَعُوذُ بِرَبِّ النَّاسِ", en: "Say, \"I seek refuge in the Lord of mankind,", tafsir: "Refuge in the Creator who manages, guides, and owns all of humanity." },
-      { num: 2, ar: "مَلِكِ النَّاسِ", en: "The Sovereign of mankind,", tafsir: "Reaffirming His absolute dominion over human affairs." }
-    ]
-  }
-};
-
-// Files data system for Hafiz File Manager
-const filesData = {
-  home: [
-    { name: "welcoming_notes.txt", isDir: false, icon: "ti-file-text", size: "1.2 KB", date: "15 Dhul-H 1447", synced: true, tags: ["Faith"] },
-    { name: "islamic_apps.lnk", isDir: false, icon: "ti-link", size: "240 Bytes", date: "15 Dhul-H 1447", synced: true, tags: ["Secure"] },
-    { name: "Photos", isDir: true, icon: "ti-folder", size: "3 items", date: "10 Dhul-H 1447", synced: false, tags: [] }
-  ],
-  islamic: [
-    { name: "glossary.json", isDir: false, icon: "ti-braces", size: "675 Bytes", date: "14 Dhul-H 1447", synced: true, tags: ["Faith"] },
-    { name: "hadith_bukhari.pdf", isDir: false, icon: "ti-file-text", size: "4.8 MB", date: "08 Dhul-H 1447", synced: true, tags: ["Faith"] },
-    { name: "quran_translation_german.txt", isDir: false, icon: "ti-file-text", size: "820 KB", date: "05 Dhul-H 1447", synced: false, tags: ["Faith"] }
-  ],
-  security: [
-    { name: "halalfire.conf", isDir: false, icon: "ti-settings", size: "1.1 KB", date: "15 Dhul-H 1447", synced: true, tags: ["Secure"] },
-    { name: "blocked_hosts.db", isDir: false, icon: "ti-database", size: "48 KB", date: "15 Dhul-H 1447", synced: true, tags: ["Secure"] },
-    { name: "sandbox_profiles.xml", isDir: false, icon: "ti-code", size: "8.4 KB", date: "12 Dhul-H 1447", synced: false, tags: ["Secure"] }
-  ],
-  vault: [
-    { name: "zakat_obligations_1446.xlsx", isDir: false, icon: "ti-table", size: "22 KB", date: "30 Ramadan 1446", synced: true, tags: ["Faith"] },
-    { name: "hajj_travel_documents.pdf", isDir: false, icon: "ti-file-text", size: "2.4 MB", date: "01 Shawwal 1446", synced: true, tags: ["Work"] },
-    { name: "personal_charity_ledger.txt", isDir: false, icon: "ti-file-text", size: "4.5 KB", date: "12 Dhul-H 1447", synced: false, tags: ["Faith"] }
-  ],
-  trash: [
-    { name: "unverified_mirror_list.txt", isDir: false, icon: "ti-file-text", size: "1.8 KB", date: "02 Dhul-H 1447", synced: false, tags: [] }
-  ]
-};
-
-// Active Folder tracker
-let currentFolder = "home";
-let vaultUnlocked = false;
-let isFilesColumnView = false;
-let filesSearchQuery = "";
-let filesActiveTagFilter = "all";
 
 // --- DUAL-MODE SYSTEM BRIDGE (Offline PWA + Local Microservices) ---
 const halalSystemBridge = {
@@ -1006,42 +738,6 @@ const halalSystemBridge = {
     }
   },
 
-  async queryAI(prompt, language = "en") {
-    if (this.services.ai.status !== "online") return null;
-    try {
-      const res = await fetch(`${this.endpoints.ai}/api/v1/chat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, language }),
-        signal: AbortSignal.timeout(6000)
-      });
-      if (!res.ok) return null;
-      const data = await res.json();
-      return data.response || null;
-    } catch {
-      return null;
-    }
-  },
-
-  async installAppPackage(appId) {
-    if (this.services.store.status === "online") {
-      try {
-        const res = await fetch(`${this.endpoints.store}/api/v1/install`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ app_id: String(appId) }),
-          signal: AbortSignal.timeout(4000)
-        });
-        if (res.ok) {
-          return await res.json();
-        }
-      } catch (err) {
-        console.warn("Store backend install fallback to offline simulation:", err);
-      }
-    }
-    return { success: true, simulated: true, app: appId };
-  },
-
   async fetchStoreCatalog() {
     if (this.services.store.status === "online") {
       try {
@@ -1120,26 +816,17 @@ function renderDaemonStatusList() {
 
 // --- 2. INITIALIZATION / BOOT PROCESS ---
 window.addEventListener("DOMContentLoaded", () => {
-  // Simulate system load
-  let bootFill = document.getElementById("boot-fill");
-  let progress = 0;
-  
-  let bootInterval = setInterval(() => {
-    progress += Math.floor(Math.random() * 20) + 5;
-    if (progress >= 100) {
-      progress = 100;
-      clearInterval(bootInterval);
-      setTimeout(() => {
-        // Transition Boot -> Setup
-        document.getElementById("boot-screen").style.opacity = "0";
-        setTimeout(() => {
-          document.getElementById("boot-screen").style.display = "none";
-          document.getElementById("setup-wizard").classList.add("active");
-        }, 800);
-      }, 300);
-    }
-    bootFill.style.width = progress + "%";
-  }, 120);
+  const boot = document.getElementById("boot-screen");
+  document.getElementById("boot-fill").style.width = "100%";
+  const known = restoreSetup();
+  setTimeout(() => {
+    boot.style.opacity = "0";
+    setTimeout(() => {
+      boot.style.display = "none";
+      if (!known) document.getElementById("setup-wizard").classList.add("active");
+    }, 800);
+  }, 300);
+  if (known) applySetup();
 
   // Initialize Clock & Date loop
   updateTopClock();
@@ -1148,19 +835,7 @@ window.addEventListener("DOMContentLoaded", () => {
   // Initialize draggable windows
   makeWindowsDraggable();
 
-  // Populate first folders
-  renderFiles();
-
-  // Set up terminal click listener
-  const termClick = document.getElementById("terminal-click-area-0");
-  if (termClick) {
-    termClick.addEventListener("click", () => {
-      focusTerminal(0);
-    });
-  }
-
   // Populate Quran initial surah
-  loadQuranSurah("1");
 
   // Populate Zakat default calculations
   calculateZakat();
@@ -1174,19 +849,9 @@ window.addEventListener("DOMContentLoaded", () => {
   // Init dock right-click context menu
   initDockContextMenus();
 
-  // Initialize Security UI parameters and permissions grid
-  renderSettingsPermissionsMap();
-  updatePrivacyScore();
-  updateSecurityRecommendations();
-
-  // Initialize Amina AI Suggestion Chips
-  populateAminaChips();
 
   // Load initial HDK Component Code Specimen
   showRustComponentCode("HalalButton");
-
-  // Init files quick look keyboard listener
-  initQuickLookKeyboard();
 
   // Init Qibla drag calibration handle
   initQiblaDragRotation();
@@ -1279,6 +944,8 @@ function computeNextPrayerCountdown(currHour, currMin) {
 function selectSetupLanguage(lang, dir) {
   setupState.lang = lang;
   setupState.dir = dir;
+  document.getElementById("setup-wizard").dir = dir;
+  translateSetupWizard();
 
   // Update selection style
   document.querySelectorAll("#slide-lang .setup-btn-option").forEach((btn, idx) => {
@@ -1326,8 +993,8 @@ function nextSetupStep() {
     }
   } else {
     // Launch! Apply wizard config values to system settings UI
-    applyWizardPreferences();
-    showInshaNotification("Welcome to Halal OS", "All privacy shields are active and calibrated. Bismillah!", "success");
+    applySetup();
+    saveSetup();
   }
   
   translateSetupWizard();
@@ -1364,27 +1031,14 @@ function prevSetupStep() {
   translateSetupWizard();
 }
 
-function applyWizardPreferences() {
-  // Apply Lang & Dir
+/** Puts the saved or just chosen answers to use and shows the desktop. */
+function applySetup() {
   changeSystemLanguage(setupState.lang);
-
-  // Apply checkboxes
-  setupState.firewallEnabled = document.getElementById("chk-halalfire").checked;
-  setupState.aminaEnabled = document.getElementById("chk-amina").checked;
-  setupState.syncEnabled = document.getElementById("chk-sync").checked;
-
-  document.getElementById("settings-chk-firewall").checked = setupState.firewallEnabled;
-  document.getElementById("settings-chk-telemetry").checked = setupState.firewallEnabled;
-  document.getElementById("settings-chk-adhan").checked = true;
-
-  // Sync settings Select inputs
   document.getElementById("settings-lang-select").value = setupState.lang;
   document.getElementById("settings-prayer-select").value = setupState.prayerMethod;
-
-  // Toggle firewall logs
-  toggleFirewall(setupState.firewallEnabled);
-
-  // Hide Wizard, Fade-in Shell
+  document.getElementById("settings-lat").value = setupState.latitude ?? document.getElementById("settings-lat").value;
+  document.getElementById("settings-lng").value = setupState.longitude ?? document.getElementById("settings-lng").value;
+  updateSystemCoordinates();
   document.getElementById("setup-wizard").classList.remove("active");
   document.getElementById("desktop-shell").classList.add("active");
 }
@@ -1393,6 +1047,7 @@ function applyWizardPreferences() {
 function changeSystemLanguage(lang) {
   setupState.lang = lang;
   setupState.dir = translations[lang].dir;
+  if (localStorage.getItem(SETUP_KEY)) saveSetup();
 
   // Apply HTML Direction
   document.documentElement.setAttribute("dir", setupState.dir);
@@ -1421,7 +1076,6 @@ function changeSystemLanguage(lang) {
   // Explicit translations adjustments
   document.getElementById("title-settings").textContent = dict.titleSettings;
   document.getElementById("title-files").textContent = dict.titleFiles;
-  document.getElementById("title-terminal").textContent = dict.titleTerminal;
   document.getElementById("title-browser").textContent = dict.titleBrowser;
   document.getElementById("title-amina").textContent = dict.titleAmina;
   document.getElementById("title-islamic").textContent = dict.titleIslamic;
@@ -1434,10 +1088,20 @@ function changeSystemLanguage(lang) {
   // Re-render prayers list
   renderPrayersList();
   // Re-render files
-  renderFiles();
+  // Re-render the Hijri calendar tab
+  renderHijriCalendar();
 }
 
+const SETUP_FACTS = {
+  en: ["Web filter", "Pages from the lists of adult, gambling and tracking sites are blocked on this computer.", "Amina", "What you ask is answered here. Nothing is sent to a company.", "Cloud", "Off until you sign in to a server that you choose."],
+  ar: ["تصفية الويب", "تُحجب على هذا الجهاز صفحات قوائم المواقع الإباحية والقمار والتتبع.", "أمينة", "تُجاب أسئلتك هنا، ولا يُرسل شيء إلى أي شركة.", "السحابة", "متوقفة حتى تسجّل الدخول إلى خادم تختاره بنفسك."],
+  ur: ["ویب فلٹر", "فحش، جوئے اور ٹریکنگ کی فہرستوں کی سائٹیں اسی کمپیوٹر پر روکی جاتی ہیں۔", "امینہ", "آپ کے سوالوں کا جواب یہیں ملتا ہے، کسی کمپنی کو کچھ نہیں بھیجا جاتا۔", "کلاؤڈ", "بند ہے جب تک آپ اپنے منتخب سرور میں سائن ان نہ کریں۔"],
+  fr: ["Filtre web", "Les sites des listes adultes, de jeux d'argent et de pistage sont bloqués sur cet ordinateur.", "Amina", "Vos questions reçoivent leur réponse ici. Rien n'est envoyé à une entreprise.", "Cloud", "Désactivé jusqu'à votre connexion à un serveur de votre choix."],
+  id: ["Filter web", "Situs dalam daftar dewasa, judi dan pelacak diblokir di komputer ini.", "Amina", "Pertanyaan Anda dijawab di sini. Tidak ada yang dikirim ke perusahaan.", "Cloud", "Mati sampai Anda masuk ke server pilihan Anda."],
+};
+
 function translateSetupWizard() {
+  SETUP_FACTS[setupState.lang].forEach((text, i) => { document.getElementById(`setup-fact-${i}`).textContent = text; });
   const dict = translations[setupState.lang];
   document.getElementById("lbl-setup-back").textContent = dict.lblSetupBack;
   
@@ -1500,7 +1164,6 @@ function varTopBarHeight() {
   return 40; // var topbar height
 }
 
-fnZIndex = 100;
 function focusWindow(win) {
   document.querySelectorAll(".os-window").forEach(w => w.classList.remove("window-active-focus"));
   
@@ -1528,6 +1191,7 @@ function openWindow(id) {
   }
 
   openWindows.add(id);
+  applyDockPins();
   focusWindow(win);
 }
 
@@ -1541,7 +1205,6 @@ function minimizeWindow(id) {
   }
 }
 
-fnMaximize = 0;
 function maximizeWindow(id) {
   const win = document.getElementById(id);
   win.classList.toggle("maximized");
@@ -1558,6 +1221,7 @@ function closeWindow(id) {
   }
 
   openWindows.delete(id);
+  applyDockPins();
 }
 
 // --- 6. SETTINGS SUB PANEL CONTROLS ---
@@ -1704,6 +1368,7 @@ function calculateAstronomicalPrayerTimes(lat, lon, tzOffset, date = new Date(),
 function changePrayerMethod(method) {
   setupState.prayerMethod = method;
   
+  saveSetup();
   const indicator = document.getElementById("lbl-prayer-calc-indicator");
   let label = "Egyptian Survey";
   if (method === "mwl") label = "Muslim World League";
@@ -1720,8 +1385,8 @@ function changePrayerMethod(method) {
   
   if (indicator) indicator.textContent = "Method: " + label;
 
-  const lat = setupState.latitude || 30.0444;
-  const lng = setupState.longitude || 31.2357;
+  const lat = setupState.latitude ?? 30.0444;
+  const lng = setupState.longitude ?? 31.2357;
   const tzOffset = -(new Date().getTimezoneOffset() / 60);
   const computed = calculateAstronomicalPrayerTimes(lat, lng, tzOffset, new Date(), method);
   Object.assign(prayerSchedule, computed);
@@ -1737,6 +1402,7 @@ function updateSystemCoordinates() {
   
   setupState.latitude = lat;
   setupState.longitude = lng;
+  if (localStorage.getItem(SETUP_KEY)) saveSetup();
 
   const tzOffset = -(new Date().getTimezoneOffset() / 60);
   Object.assign(prayerSchedule, calculateAstronomicalPrayerTimes(lat, lng, tzOffset, new Date(), setupState.prayerMethod || "egyptian"));
@@ -1747,7 +1413,7 @@ function updateSystemCoordinates() {
 
 function autoDetectCoordinates() {
   if (navigator.geolocation) {
-    showInshaNotification("Detecting Location", "Requesting GPS telemetry...", "info");
+    showInshaNotification("Detecting Location", "Asking the browser for the position.", "info");
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const lat = position.coords.latitude;
@@ -1758,12 +1424,13 @@ function autoDetectCoordinates() {
         
         setupState.latitude = lat;
         setupState.longitude = lng;
-        
+        saveSetup();
+        updateSystemCoordinates();
         recalculateQibla(lat, lng);
         showInshaNotification("Location Detected", `Lat: ${lat.toFixed(4)}, Lon: ${lng.toFixed(4)}`, "success");
       },
       (error) => {
-        showInshaNotification("Detection Failed", "Access denied or timeout. Retaining mock coordinates.", "warning");
+        showInshaNotification("Detection Failed", "No position received. The coordinates stay as they are.", "warning");
       }
     );
   } else {
@@ -1838,1702 +1505,12 @@ function playAdhanTone() {
   }
 }
 
-function toggleFirewall(checked) {
-  setupState.firewallEnabled = checked;
-  const topShield = document.getElementById("top-shield-icon");
-  const chkFw = document.getElementById("settings-chk-firewall");
-  if (chkFw) chkFw.checked = checked;
-
-  // Sync quick settings button state
-  const qsShieldBtn = document.querySelector(".qs-btn[onclick*='shield']");
-  if (qsShieldBtn) {
-    qsShieldBtn.classList.toggle("active", checked);
-  }
-
-  if (checked) {
-    topShield.className = "ti ti-shield-check privacy-shield-indicator";
-    startAuditLogging();
-    showInshaNotification("Firewall Shield Active", "Outbound telemetry interceptor running.", "success");
-  } else {
-    topShield.className = "ti ti-shield-alert privacy-shield-indicator danger";
-    stopAuditLogging();
-    showInshaNotification("Firewall Deactivated", "Warning: outbound tracking requests unblocked.", "danger");
-  }
-  updatePrivacyScore();
-  updateSecurityRecommendations();
-}
-
-function toggleTelemetry(checked) {
-  const chkTelem = document.getElementById("settings-chk-telemetry");
-  if (chkTelem) chkTelem.checked = checked;
-  if (checked) {
-    showInshaNotification("Telemetry Blocked", "System logs collection suspended.", "success");
-  } else {
-    showInshaNotification("Telemetry Enabled", "Warning: Mirror metadata and package audit metrics logged.", "warning");
-  }
-  updatePrivacyScore();
-  updateSecurityRecommendations();
-}
-
-function toggleSandbox(checked) {
-  const chkSandbox = document.getElementById("settings-chk-sandbox");
-  if (chkSandbox) chkSandbox.checked = checked;
-  if (checked) {
-    showInshaNotification("halalbox Isolation Enabled", "Strict Flatpak sandboxing profiles active.", "success");
-  } else {
-    showInshaNotification("halalbox Isolation Disabled", "Warning: Applications running without sandbox boundaries.", "danger");
-  }
-  updatePrivacyScore();
-  updateSecurityRecommendations();
-}
-
-function updatePrivacyScore() {
-  let score = 0;
-  if (setupState.firewallEnabled) score += 30;
-
-  const chkTelem = document.getElementById("settings-chk-telemetry");
-  if (chkTelem && chkTelem.checked) score += 20;
-
-  const chkSandbox = document.getElementById("settings-chk-sandbox");
-  if (chkSandbox && chkSandbox.checked) score += 20;
-
-  const dohBtn = document.querySelector(".qs-btn[onclick*='doh']");
-  if (dohBtn && dohBtn.classList.contains("active")) score += 10;
-
-  // Revoked app permissions bonus (up to 20 points)
-  let allowedCount = 0;
-  let totalSlots = 0;
-  for (const appId in appPermissions) {
-    for (const perm in appPermissions[appId]) {
-      totalSlots++;
-      if (appPermissions[appId][perm]) allowedCount++;
-    }
-  }
-  let revokedCount = totalSlots - allowedCount;
-  score += Math.round((revokedCount / totalSlots) * 20);
-
-  score = Math.max(0, Math.min(100, score));
-
-  // Determine text classification
-  let labelText = "Privacy Score: High Protection";
-  let labelDesc = "All system analytics disabled, app sandbox verified.";
-  if (score < 90 && score >= 70) {
-    labelText = "Privacy Score: Good Protection";
-    labelDesc = "Some minor telemetry parameters active.";
-  } else if (score < 70 && score >= 50) {
-    labelText = "Privacy Score: Moderate Level";
-    labelDesc = "Vulnerable to background analytical reporting.";
-  } else if (score < 50) {
-    labelText = "Privacy Score: Warning Level";
-    labelDesc = "Warning: outbound tracking requests unblocked.";
-  }
-
-  const radialScore = document.getElementById("psd-radial-score");
-  const settingsRadialScore = document.getElementById("settings-privacy-score");
-  const scoreTitle = document.getElementById("lbl-set-priv-score");
-  const scoreDesc = document.getElementById("lbl-set-priv-score-desc");
-  
-  const scoreColor = score >= 90 ? "var(--color-success)" : (score >= 70 ? "var(--color-gold-light)" : "var(--color-danger)");
-
-  if (radialScore) {
-    radialScore.textContent = score;
-    radialScore.style.background = `radial-gradient(closest-side, #242424 79%, transparent 80% 100%), conic-gradient(${scoreColor} ${score}%, rgba(255,255,255,0.1) 0)`;
-  }
-  if (settingsRadialScore) {
-    settingsRadialScore.textContent = score;
-    settingsRadialScore.style.background = `radial-gradient(closest-side, var(--color-bg-elevated) 79%, transparent 80% 100%), conic-gradient(${scoreColor} ${score}%, rgba(255,255,255,0.1) 0)`;
-  }
-  if (scoreTitle) scoreTitle.textContent = labelText;
-  if (scoreDesc) scoreDesc.textContent = labelDesc;
-}
-
-function updateSecurityRecommendations() {
-  const container = document.getElementById("settings-privacy-recommendations");
-  if (!container) return;
-
-  container.innerHTML = "";
-  let recs = [];
-
-  if (!setupState.firewallEnabled) {
-    recs.push({
-      type: "warning",
-      text: "⚠️ <strong>Enable halalfire Firewall</strong> system-wide to filter tracker domains and protect outbound leaks."
-    });
-  } else {
-    recs.push({
-      type: "success",
-      text: "✅ <strong>Firewall Shield active</strong>. 14+ system tracking domains blocked today."
-    });
-  }
-
-  const chkTelem = document.getElementById("settings-chk-telemetry");
-  if (chkTelem && !chkTelem.checked) {
-    recs.push({
-      type: "warning",
-      text: "⚠️ <strong>Block system telemetry</strong> to prevent logging of mirror updates and package details."
-    });
-  }
-
-  const chkSandbox = document.getElementById("settings-chk-sandbox");
-  if (chkSandbox && !chkSandbox.checked) {
-    recs.push({
-      type: "warning",
-      text: "⚠️ <strong>Enable halalbox App Isolation</strong> to lock third-party binaries in secure sandboxing."
-    });
-  }
-
-  // App permission advice
-  if (appPermissions["window-islamic"] && appPermissions["window-islamic"].network) {
-    recs.push({
-      type: "warning",
-      text: "⚠️ Revoke network access for offline-capable apps like <strong>Islamic native suite</strong> to improve score."
-    });
-  }
-
-  if (recs.length === 0) {
-    recs.push({
-      type: "success",
-      text: "✅ All system protection mechanisms are fully optimized."
-    });
-  }
-
-  recs.forEach(r => {
-    const el = document.createElement("div");
-    el.className = `recommendation-item alert-${r.type === 'warning' ? 'warning' : 'success'}`;
-    el.innerHTML = r.text;
-    container.appendChild(el);
-  });
-}
-
-function renderSettingsPermissionsMap() {
-  const tbody = document.getElementById("settings-permissions-tbody");
-  if (!tbody) return;
-
-  tbody.innerHTML = "";
-
-  const appDisplayNames = {
-    "window-settings": "Tazkiyah Settings",
-    "window-files": "Hafiz File Manager",
-    "window-terminal": "Kalam Terminal",
-    "window-browser": "Halal Browser",
-    "window-amina": "Amina AI Assistant",
-    "window-islamic": "Islamic Suite",
-    "window-store": "Halal App Store"
-  };
-
-  for (const appId in appPermissions) {
-    const perms = appPermissions[appId];
-    const name = appDisplayNames[appId] || appId;
-
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td style="padding: 8px 0; font-weight: 500;">${name}</td>
-      <td style="text-align: center;">
-        <div class="settings-perm-indicator ${perms.network ? 'active' : 'inactive'}" onclick="toggleSettingsAppPermission('${appId}', 'network')"></div>
-      </td>
-      <td style="text-align: center;">
-        <div class="settings-perm-indicator ${perms.files ? 'active' : 'inactive'}" onclick="toggleSettingsAppPermission('${appId}', 'files')"></div>
-      </td>
-      <td style="text-align: center;">
-        <div class="settings-perm-indicator ${perms.camera ? 'active' : 'inactive'}" onclick="toggleSettingsAppPermission('${appId}', 'camera')"></div>
-      </td>
-    `;
-    tbody.appendChild(tr);
-  }
-}
-
-function toggleSettingsAppPermission(appId, type) {
-  contextMenuTargetAppId = appId;
-  toggleDockPermission(type);
-  renderSettingsPermissionsMap();
-}
-
-// Simulated Firewall Audit Logger
-let auditLogInterval;
-function startAuditLogging() {
-  clearInterval(auditLogInterval);
-  const dropdownLogs = document.getElementById("psd-audit-logs");
-  const setLogs = document.getElementById("settings-audit-logs");
-  
-  const sampleTrackers = [
-    "metrics.ubuntu.com", "telemetry.kde.org", "google-analytics.com",
-    "trackers.doubleclick.net", "facebook.com/tr", "ads.yahoo.com"
-  ];
-
-  auditLogInterval = setInterval(() => {
-    const time = new Date().toTimeString().split(' ')[0];
-    const host = sampleTrackers[Math.floor(Math.random() * sampleTrackers.length)];
-    const logLine = `[${time}] Blocked request: ${host}\n`;
-    
-    if (dropdownLogs) dropdownLogs.textContent = logLine + dropdownLogs.textContent;
-    if (setLogs) setLogs.textContent = logLine + setLogs.textContent;
-    
-    // Periodically show firewall block notifications to prove live activity
-    if (Math.random() > 0.6) {
-      showInshaNotification("Firewall Blocked Script", `Intercepted network connection to ${host}`, "warning");
-    }
-  }, 5000);
-}
-
-function stopAuditLogging() {
-  clearInterval(auditLogInterval);
-  const dropdownLogs = document.getElementById("psd-audit-logs");
-  const setLogs = document.getElementById("settings-audit-logs");
-  if (dropdownLogs) dropdownLogs.textContent = "[Firewall Disabled] Security Logs suspended.";
-  if (setLogs) setLogs.textContent = "[Firewall Disabled] Security Logs suspended.";
-}
-
 function togglePrivacyShieldDropdown() {
   const el = document.getElementById("privacy-shield-dropdown");
   el.style.display = el.style.display === "none" ? "flex" : "none";
 }
 
-// --- 7. BROWSER SHIELD & URL LOGIC ---
-function selectBrowserTab(tabIndex) {
-  activeBrowserTabId = tabIndex;
-  
-  document.querySelectorAll(".browser-v-tab").forEach((tab, idx) => {
-    if (idx !== 3) { // skip split tab button
-      tab.classList.toggle("active", idx === tabIndex);
-    }
-  });
-
-  const tab = browserTabs[tabIndex];
-  if (tab) {
-    navigateBrowser(tab.url);
-  }
-}
-
-function toggleBrowserSplit() {
-  browserSplitActive = !browserSplitActive;
-  
-  const secPane = document.getElementById("browser-viewport-secondary");
-  const splitBtn = document.getElementById("browser-v-tab-split");
-  
-  if (browserSplitActive) {
-    secPane.style.display = "flex";
-    splitBtn.classList.add("active");
-    showInshaNotification("Browser Split View Enabled", "Side-by-side reading layout active.", "info");
-  } else {
-    secPane.style.display = "none";
-    splitBtn.classList.remove("active");
-    showInshaNotification("Browser Split View Disabled", "Single view standard active.", "info");
-  }
-}
-
-function handleBrowserGo(e) {
-  if (e.key === "Enter") {
-    navigateBrowser(e.target.value);
-  }
-}
-
-let haramBlockedUrl = "";
-
-function navigateBrowser(url) {
-  const urlEl = document.getElementById("browser-url");
-  urlEl.value = url;
-
-  const quranPage = document.getElementById("browser-page-quran");
-  const wikiPage = document.getElementById("browser-page-wiki");
-  const auditPage = document.getElementById("browser-page-audit");
-  const blockerOverlay = document.getElementById("browser-haram-blocker");
-
-  // Check Haram Blocker
-  const isHaram = ["haram.com", "gamble.net", "winmoney.biz", "betonline.org", "casino.com"].some(domain => url.toLowerCase().includes(domain));
-  
-  if (isHaram) {
-    haramBlockedUrl = url;
-    blockerOverlay.style.display = "flex";
-    quranPage.style.display = "none";
-    wikiPage.style.display = "none";
-    auditPage.style.display = "none";
-    showInshaNotification("Threat Blocked by Faith Filter", `Restricted access attempts to flagged domain: ${url}`, "danger");
-    return;
-  }
-  
-  blockerOverlay.style.display = "none";
-
-  if (url.includes("wiki.halalos.org")) {
-    quranPage.style.display = "none";
-    wikiPage.style.display = "flex";
-    auditPage.style.display = "none";
-    activeBrowserTabId = 1;
-  } else if (url.includes("audit.halalos.org")) {
-    quranPage.style.display = "none";
-    wikiPage.style.display = "none";
-    auditPage.style.display = "flex";
-    activeBrowserTabId = 2;
-  } else {
-    quranPage.style.display = "flex";
-    wikiPage.style.display = "none";
-    auditPage.style.display = "none";
-    activeBrowserTabId = 0;
-  }
-
-  // Update tabs sidebar highlight
-  document.querySelectorAll(".browser-v-tab").forEach((tab, idx) => {
-    if (idx !== 3) { // skip split tab button
-      tab.classList.toggle("active", idx === activeBrowserTabId);
-    }
-  });
-}
-
-function bypassHaramBlocker() {
-  const blockerOverlay = document.getElementById("browser-haram-blocker");
-  blockerOverlay.style.display = "none";
-  
-  // Show page content
-  document.getElementById("browser-page-quran").style.display = "none";
-  document.getElementById("browser-page-wiki").style.display = "none";
-  document.getElementById("browser-page-audit").style.display = "flex"; // route to audit page to log details
-  
-  showInshaNotification("Access Override Logged", "Override approved. Logs transmitted to local security audit filesystem.", "warning");
-}
-
-function browserGoHome() {
-  navigateBrowser("https://quran.halalos.org");
-}
-
-function toggleBrowserShieldDropdown() {
-  const el = document.getElementById("browser-shield-dropdown");
-  el.style.display = el.style.display === "none" ? "flex" : "none";
-}
-
-function searchBrowserQuran() {
-  const searchInput = document.getElementById("browser-search-input").value.trim().toLowerCase();
-  const resultsPane = document.getElementById("browser-quran-result-pane");
-  
-  if (searchInput === "") {
-    resultsPane.innerHTML = `
-      <div class="quran-verse-block">
-        <div class="quran-arabic-text" style="font-size: 22px;">اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ</div>
-        <div class="quran-translation-text" style="font-size: 12px;">"Read! In the name of your Lord who created" (Surah Al-Alaq 96:1)</div>
-      </div>`;
-    return;
-  }
-
-  let resultsHTML = "";
-  for (let sId in surahData) {
-    const surah = surahData[sId];
-    surah.verses.forEach(v => {
-      if (v.en.toLowerCase().includes(searchInput) || surah.name.toLowerCase().includes(searchInput)) {
-        resultsHTML += `
-          <div class="quran-verse-block">
-            <div style="font-size: 10px; color: var(--color-gold-light); margin-bottom:4px;">${surah.name} (${sId}:${v.num})</div>
-            <div class="quran-arabic-text" style="font-size: 20px;">${v.ar}</div>
-            <div class="quran-translation-text" style="font-size: 12px;">"${v.en}"</div>
-          </div>`;
-      }
-    });
-  }
-
-  if (resultsHTML === "") {
-    resultsPane.innerHTML = `<div style="font-size:12px; color:var(--color-text-muted); text-align:center; padding: 12px;">No matches found. Try searching 'Lord' or 'refuge'.</div>`;
-  } else {
-    resultsPane.innerHTML = resultsHTML;
-  }
-}
-
-// --- 8. HAFIZ FILE SYSTEM INTERACTIVE DIRECTORY ---
-function selectFolder(folderName) {
-  if (filesDualPaneActive && activeFilesPane === "secondary") {
-    secondaryPaneFolder = folderName;
-    if (isFilesColumnView) renderFilesColumnView();
-    else renderFilesSec();
-  } else {
-    primaryPaneFolder = folderName;
-    currentFolder = folderName;
-    if (isFilesColumnView) renderFilesColumnView();
-    else renderFiles();
-  }
-  
-  const folder = filesDualPaneActive && activeFilesPane === "secondary" ? secondaryPaneFolder : primaryPaneFolder;
-  document.querySelectorAll(".files-sidebar-item").forEach(item => {
-    item.classList.toggle("active", item.getAttribute("data-dir") === folder);
-  });
-
-  document.getElementById("current-file-path").textContent = `/home/halalos/${folder}/`;
-
-  const vaultOverlay = document.getElementById("vault-auth-overlay");
-  const lockBtn = document.getElementById("btn-lock-vault");
-  const emptyTrashBtn = document.getElementById("btn-empty-trash");
-  
-  if (folder === "trash") {
-    emptyTrashBtn.style.display = "flex";
-  } else {
-    emptyTrashBtn.style.display = "none";
-  }
-  
-  if (folder === "vault" && !vaultUnlocked) {
-    vaultOverlay.style.display = "flex";
-    lockBtn.style.display = "none";
-  } else {
-    vaultOverlay.style.display = "none";
-    if (folder === "vault") {
-      lockBtn.style.display = "flex";
-    } else {
-      lockBtn.style.display = "none";
-    }
-  }
-}
-
-function toggleFilesViewMode() {
-  isFilesColumnView = false;
-  document.getElementById("files-panes-wrapper").style.display = "flex";
-  document.getElementById("files-columns-container").style.display = "none";
-  
-  isFilesListView = !isFilesListView;
-  const btnIcon = document.getElementById("icon-files-view-toggle");
-  if (isFilesListView) {
-    btnIcon.className = "ti ti-list";
-  } else {
-    btnIcon.className = "ti ti-layout-grid";
-  }
-  renderFiles();
-  if (filesDualPaneActive) renderFilesSec();
-}
-
-function toggleFilesColumnView() {
-  isFilesColumnView = !isFilesColumnView;
-  const wrapper = document.getElementById("files-panes-wrapper");
-  const container = document.getElementById("files-columns-container");
-  
-  if (isFilesColumnView) {
-    wrapper.style.display = "none";
-    container.style.display = "flex";
-    renderFilesColumnView();
-  } else {
-    wrapper.style.display = "flex";
-    container.style.display = "none";
-    renderFiles();
-    if (filesDualPaneActive) renderFilesSec();
-  }
-}
-
-function toggleFilesDualPane() {
-  isFilesColumnView = false;
-  document.getElementById("files-panes-wrapper").style.display = "flex";
-  document.getElementById("files-columns-container").style.display = "none";
-  
-  filesDualPaneActive = !filesDualPaneActive;
-  const secPane = document.getElementById("files-pane-secondary");
-  const primHeader = document.getElementById("lbl-pane-primary-title");
-  
-  if (filesDualPaneActive) {
-    secPane.style.display = "flex";
-    primHeader.style.display = "flex";
-    renderFilesSec();
-  } else {
-    secPane.style.display = "none";
-    primHeader.style.display = "none";
-  }
-  
-  renderFiles();
-}
-
-function selectFilesPane(pane) {
-  activeFilesPane = pane;
-  document.getElementById("files-pane-primary").style.background = pane === "primary" ? "rgba(255,255,255,0.01)" : "none";
-  document.getElementById("files-pane-secondary").style.background = pane === "secondary" ? "rgba(255,255,255,0.01)" : "none";
-}
-
-function renderFiles() {
-  const grid = document.getElementById("files-grid-content");
-  grid.innerHTML = "";
-
-  let files = filesData[primaryPaneFolder] || [];
-  if (primaryPaneFolder === "vault" && !vaultUnlocked) return; 
-
-  // Apply Search and Tag Filters
-  if (filesSearchQuery !== "") {
-    files = files.filter(f => f.name.toLowerCase().includes(filesSearchQuery.toLowerCase()));
-  }
-  if (filesActiveTagFilter !== "all") {
-    files = files.filter(f => f.tags && f.tags.includes(filesActiveTagFilter));
-  }
-
-  if (isFilesListView) {
-    const listContainer = document.createElement("div");
-    listContainer.className = "files-list-container";
-    listContainer.innerHTML = `
-      <div class="file-list-header">
-        <div>Name</div>
-        <div>Size</div>
-        <div>Date Modified</div>
-      </div>
-    `;
-    
-    files.forEach(f => {
-      const row = document.createElement("div");
-      row.className = "file-list-row";
-      row.onclick = () => {
-        document.querySelectorAll(".file-list-row").forEach(r => r.classList.remove("selected"));
-        row.classList.add("selected");
-        selectedFileName = f.name;
-        selectFilesPane("primary");
-      };
-      
-      row.ondblclick = () => {
-        openQuickLookDirect(f);
-      };
-
-      const cloudHtml = f.synced ? '<i class="ti ti-cloud-check file-cloud-indicator" title="Synced to Halal Cloud"></i>' : '<i class="ti ti-cloud-upload file-cloud-indicator" style="color: var(--color-text-muted);" title="Sync Pending"></i>';
-      let tagsHtml = "";
-      if (f.tags) {
-        f.tags.forEach(t => { tagsHtml += `<span class="file-tag-badge tag-${t.toLowerCase()}">${t}</span>`; });
-      }
-      
-      row.innerHTML = `
-        <div class="file-list-name-col">
-          <i class="ti ${f.icon}" style="font-size: 16px; color: var(--color-emerald);"></i>
-          <span>${f.name}</span>
-          ${cloudHtml}
-          ${tagsHtml}
-        </div>
-        <div>${f.size}</div>
-        <div>${f.date}</div>
-      `;
-      listContainer.appendChild(row);
-    });
-    grid.appendChild(listContainer);
-  } else {
-    files.forEach(f => {
-      const card = document.createElement("div");
-      card.className = "file-item-card";
-      card.onclick = () => {
-        document.querySelectorAll(".file-item-card").forEach(c => c.classList.remove("selected"));
-        card.classList.add("selected");
-        selectedFileName = f.name;
-        selectFilesPane("primary");
-      };
-
-      card.ondblclick = () => {
-        openQuickLookDirect(f);
-      };
-
-      const cloudHtml = f.synced ? '<i class="ti ti-cloud-check file-cloud-indicator" style="position: absolute; right: 6px; top: 6px;" title="Synced to Halal Cloud"></i>' : '';
-      let tagsHtml = "";
-      if (f.tags) {
-        f.tags.forEach(t => { tagsHtml += `<span class="file-tag-badge tag-${t.toLowerCase()}" style="margin: 2px 0 0 0;">${t}</span>`; });
-      }
-
-      card.innerHTML = `
-        <div style="position: relative; width: 100%; display: flex; flex-direction: column; align-items: center;">
-          <i class="ti ${f.icon} file-item-icon"></i>
-          ${cloudHtml}
-        </div>
-        <div class="file-item-name">${f.name}</div>
-        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
-          ${tagsHtml}
-          <div class="file-item-date">${f.date}</div>
-        </div>
-      `;
-      grid.appendChild(card);
-    });
-  }
-}
-
-function renderFilesSec() {
-  const grid = document.getElementById("files-grid-content-sec");
-  grid.innerHTML = "";
-
-  let files = filesData[secondaryPaneFolder] || [];
-  if (secondaryPaneFolder === "vault" && !vaultUnlocked) return; 
-
-  if (filesSearchQuery !== "") {
-    files = files.filter(f => f.name.toLowerCase().includes(filesSearchQuery.toLowerCase()));
-  }
-  if (filesActiveTagFilter !== "all") {
-    files = files.filter(f => f.tags && f.tags.includes(filesActiveTagFilter));
-  }
-
-  if (isFilesListView) {
-    const listContainer = document.createElement("div");
-    listContainer.className = "files-list-container";
-    listContainer.innerHTML = `
-      <div class="file-list-header">
-        <div>Name</div>
-        <div>Size</div>
-        <div>Date Modified</div>
-      </div>
-    `;
-    
-    files.forEach(f => {
-      const row = document.createElement("div");
-      row.className = "file-list-row";
-      row.onclick = () => {
-        document.querySelectorAll(".file-list-row").forEach(r => r.classList.remove("selected"));
-        row.classList.add("selected");
-        selectedFileName = f.name;
-        selectFilesPane("secondary");
-      };
-      
-      row.ondblclick = () => {
-        openQuickLookDirect(f);
-      };
-      
-      const cloudHtml = f.synced ? '<i class="ti ti-cloud-check file-cloud-indicator"></i>' : '';
-      let tagsHtml = "";
-      if (f.tags) {
-        f.tags.forEach(t => { tagsHtml += `<span class="file-tag-badge tag-${t.toLowerCase()}">${t}</span>`; });
-      }
-
-      row.innerHTML = `
-        <div class="file-list-name-col">
-          <i class="ti ${f.icon}" style="font-size: 16px; color: var(--color-emerald);"></i>
-          <span>${f.name}</span>
-          ${cloudHtml}
-          ${tagsHtml}
-        </div>
-        <div>${f.size}</div>
-        <div>${f.date}</div>
-      `;
-      listContainer.appendChild(row);
-    });
-    grid.appendChild(listContainer);
-  } else {
-    files.forEach(f => {
-      const card = document.createElement("div");
-      card.className = "file-item-card";
-      card.onclick = () => {
-        document.querySelectorAll(".file-item-card").forEach(c => c.classList.remove("selected"));
-        card.classList.add("selected");
-        selectedFileName = f.name;
-        selectFilesPane("secondary");
-      };
-
-      card.ondblclick = () => {
-        openQuickLookDirect(f);
-      };
-
-      const cloudHtml = f.synced ? '<i class="ti ti-cloud-check file-cloud-indicator" style="position: absolute; right: 6px; top: 6px;"></i>' : '';
-      let tagsHtml = "";
-      if (f.tags) {
-        f.tags.forEach(t => { tagsHtml += `<span class="file-tag-badge tag-${t.toLowerCase()}">${t}</span>`; });
-      }
-
-      card.innerHTML = `
-        <div style="position: relative; width: 100%; display: flex; flex-direction: column; align-items: center;">
-          <i class="ti ${f.icon} file-item-icon"></i>
-          ${cloudHtml}
-        </div>
-        <div class="file-item-name">${f.name}</div>
-        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
-          ${tagsHtml}
-          <div class="file-item-date">${f.date}</div>
-        </div>
-      `;
-      grid.appendChild(card);
-    });
-  }
-}
-
-// macOS style Column View rendering
-function renderFilesColumnView() {
-  const colFolders = document.getElementById("files-col-folders");
-  const colFiles = document.getElementById("files-col-files");
-  const colDetail = document.getElementById("files-col-detail");
-
-  colFolders.innerHTML = `
-    <div style="font-size: 10px; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase; margin-bottom: 8px;">Folders</div>
-    <div class="files-sidebar-item ${primaryPaneFolder === 'home' ? 'active' : ''}" onclick="selectFolder('home')"><i class="ti ti-home"></i> Home</div>
-    <div class="files-sidebar-item ${primaryPaneFolder === 'islamic' ? 'active' : ''}" onclick="selectFolder('islamic')"><i class="ti ti-book-2"></i> Islamic Docs</div>
-    <div class="files-sidebar-item ${primaryPaneFolder === 'security' ? 'active' : ''}" onclick="selectFolder('security')"><i class="ti ti-shield"></i> Security Core</div>
-    <div class="files-sidebar-item ${primaryPaneFolder === 'vault' ? 'active' : ''}" onclick="selectFolder('vault')"><i class="ti ti-lock"></i> Faith Vault</div>
-    <div class="files-sidebar-item ${primaryPaneFolder === 'trash' ? 'active' : ''}" onclick="selectFolder('trash')"><i class="ti ti-trash"></i> Trash</div>
-  `;
-
-  colFiles.innerHTML = `<div style="font-size: 10px; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase; margin-bottom: 8px;">Files</div>`;
-  
-  const files = filesData[primaryPaneFolder] || [];
-  if (primaryPaneFolder === "vault" && !vaultUnlocked) {
-    colFiles.innerHTML += `<div style="font-size: 12px; color: var(--color-text-muted); padding: 10px;">Vault is locked. Open from sidebar or unlock primary pane.</div>`;
-    colDetail.innerHTML = "";
-    return;
-  }
-
-  // Draw Column 2 (Files inside selected folder)
-  files.forEach(f => {
-    const item = document.createElement("div");
-    item.className = `files-sidebar-item ${selectedFileName === f.name ? 'active' : ''}`;
-    item.style.padding = "6px 8px";
-    item.onclick = () => {
-      selectedFileName = f.name;
-      renderFilesColumnView();
-    };
-
-    item.ondblclick = () => {
-      openQuickLookDirect(f);
-    };
-
-    const cloudIcon = f.synced ? '<i class="ti ti-cloud-check" style="color: var(--color-emerald); margin-left: auto;"></i>' : '';
-
-    item.innerHTML = `
-      <i class="ti ${f.icon}" style="color: var(--color-emerald);"></i>
-      <span style="font-size: 12px;">${f.name}</span>
-      ${cloudIcon}
-    `;
-    colFiles.appendChild(item);
-  });
-
-  // Draw Column 3 (File Details preview)
-  colDetail.innerHTML = "";
-  if (selectedFileName) {
-    const selectedFileObj = files.find(f => f.name === selectedFileName);
-    if (selectedFileObj) {
-      const tagBadges = selectedFileObj.tags ? selectedFileObj.tags.map(t => `<span class="file-tag-badge tag-${t.toLowerCase()}">${t}</span>`).join(" ") : "None";
-      colDetail.innerHTML = `
-        <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;">
-          <i class="ti ${selectedFileObj.icon}" style="font-size: 64px; color: var(--color-emerald);"></i>
-          <h4 style="font-size: 14px; font-weight: 700;">${selectedFileObj.name}</h4>
-        </div>
-        <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; border-top: 1px solid var(--color-border); padding-top: 16px;">
-          <div><strong>Size:</strong> ${selectedFileObj.size}</div>
-          <div><strong>Modified:</strong> ${selectedFileObj.date}</div>
-          <div><strong>Tags:</strong> ${tagBadges}</div>
-          <div><strong>Cloud Sync:</strong> ${selectedFileObj.synced ? "Synced (Halal Cloud)" : "Pending Sync"}</div>
-          <button class="btn btn-sm" style="margin-top: 12px; justify-content: center;" onclick="const f = filesData['${primaryPaneFolder}'].find(x=>x.name==='${selectedFileName}'); if(f) openQuickLookDirect(f);"><i class="ti ti-eye"></i> Quick Look</button>
-          <button class="btn btn-sm btn-danger" style="justify-content: center; margin-top: 6px;" onclick="triggerDeleteFile('${selectedFileName}')"><i class="ti ti-trash"></i> Delete File</button>
-        </div>
-      `;
-    }
-  } else {
-    colDetail.innerHTML = `<div style="font-size: 12px; color: var(--color-text-muted); text-align: center; margin-top: 40px;">Select a file to view detailed metadata.</div>`;
-  }
-}
-
-// AI-powered natural language query search
-function searchFilesAI(query) {
-  filesSearchQuery = query;
-  if (isFilesColumnView) renderFilesColumnView();
-  else {
-    renderFiles();
-    if (filesDualPaneActive) renderFilesSec();
-  }
-}
-
-// Tag-based filtering
-function filterFilesByTag(tag) {
-  filesActiveTagFilter = tag;
-  if (isFilesColumnView) renderFilesColumnView();
-  else {
-    renderFiles();
-    if (filesDualPaneActive) renderFilesSec();
-  }
-}
-
-// File deletion (moves to Trash)
-function triggerDeleteFile(fileName) {
-  const folder = primaryPaneFolder;
-  const fileIndex = filesData[folder].findIndex(f => f.name === fileName);
-  if (fileIndex > -1) {
-    const [deletedFile] = filesData[folder].splice(fileIndex, 1);
-    filesData.trash.push(deletedFile);
-    selectedFileName = null;
-    showInshaNotification("File Deleted", `${fileName} moved to Trash.`, "warning");
-    
-    if (isFilesColumnView) renderFilesColumnView();
-    else {
-      renderFiles();
-      if (filesDualPaneActive) renderFilesSec();
-    }
-  }
-}
-
-// Empty Trash folder
-function triggerEmptyTrash() {
-  filesData.trash = [];
-  selectedFileName = null;
-  showInshaNotification("Trash Cleared", "Permanently purged all deleted files.", "success");
-  
-  if (isFilesColumnView) renderFilesColumnView();
-  else {
-    renderFiles();
-    if (filesDualPaneActive) renderFilesSec();
-  }
-}
-
-
-function toggleFilesViewMode() {
-  isFilesListView = !isFilesListView;
-  const btnIcon = document.getElementById("icon-files-view-toggle");
-  if (isFilesListView) {
-    btnIcon.className = "ti ti-list";
-  } else {
-    btnIcon.className = "ti ti-layout-grid";
-  }
-  renderFiles();
-  if (filesDualPaneActive) renderFilesSec();
-}
-
-function toggleFilesDualPane() {
-  filesDualPaneActive = !filesDualPaneActive;
-  const secPane = document.getElementById("files-pane-secondary");
-  const primHeader = document.getElementById("lbl-pane-primary-title");
-  
-  if (filesDualPaneActive) {
-    secPane.style.display = "flex";
-    primHeader.style.display = "flex";
-    renderFilesSec();
-  } else {
-    secPane.style.display = "none";
-    primHeader.style.display = "none";
-  }
-  
-  renderFiles();
-}
-
-function selectFilesPane(pane) {
-  activeFilesPane = pane;
-  document.getElementById("files-pane-primary").style.background = pane === "primary" ? "rgba(255,255,255,0.01)" : "none";
-  document.getElementById("files-pane-secondary").style.background = pane === "secondary" ? "rgba(255,255,255,0.01)" : "none";
-}
-
-function renderFiles() {
-  const grid = document.getElementById("files-grid-content");
-  grid.innerHTML = "";
-
-  const files = filesData[primaryPaneFolder];
-  if (primaryPaneFolder === "vault" && !vaultUnlocked) return; 
-
-  if (isFilesListView) {
-    const listContainer = document.createElement("div");
-    listContainer.className = "files-list-container";
-    listContainer.innerHTML = `
-      <div class="file-list-header">
-        <div>Name</div>
-        <div>Size</div>
-        <div>Date Modified</div>
-      </div>
-    `;
-    
-    files.forEach(f => {
-      const row = document.createElement("div");
-      row.className = "file-list-row";
-      row.onclick = () => {
-        document.querySelectorAll(".file-list-row").forEach(r => r.classList.remove("selected"));
-        row.classList.add("selected");
-        selectedFileName = f.name;
-        selectFilesPane("primary");
-      };
-      
-      row.ondblclick = () => {
-        openQuickLookDirect(f);
-      };
-      
-      row.innerHTML = `
-        <div class="file-list-name-col">
-          <i class="ti ${f.icon}" style="font-size: 16px; color: var(--color-emerald);"></i>
-          <span>${f.name}</span>
-        </div>
-        <div>${f.size}</div>
-        <div>${f.date}</div>
-      `;
-      listContainer.appendChild(row);
-    });
-    grid.appendChild(listContainer);
-  } else {
-    files.forEach(f => {
-      const card = document.createElement("div");
-      card.className = "file-item-card";
-      card.onclick = () => {
-        document.querySelectorAll(".file-item-card").forEach(c => c.classList.remove("selected"));
-        card.classList.add("selected");
-        selectedFileName = f.name;
-        selectFilesPane("primary");
-      };
-
-      card.ondblclick = () => {
-        openQuickLookDirect(f);
-      };
-
-      card.innerHTML = `
-        <i class="ti ${f.icon} file-item-icon"></i>
-        <div class="file-item-name">${f.name}</div>
-        <div class="file-item-date">${f.date}</div>
-      `;
-      grid.appendChild(card);
-    });
-  }
-}
-
-function renderFilesSec() {
-  const grid = document.getElementById("files-grid-content-sec");
-  grid.innerHTML = "";
-
-  const files = filesData[secondaryPaneFolder];
-  if (secondaryPaneFolder === "vault" && !vaultUnlocked) return; 
-
-  if (isFilesListView) {
-    const listContainer = document.createElement("div");
-    listContainer.className = "files-list-container";
-    listContainer.innerHTML = `
-      <div class="file-list-header">
-        <div>Name</div>
-        <div>Size</div>
-        <div>Date Modified</div>
-      </div>
-    `;
-    
-    files.forEach(f => {
-      const row = document.createElement("div");
-      row.className = "file-list-row";
-      row.onclick = () => {
-        document.querySelectorAll(".file-list-row").forEach(r => r.classList.remove("selected"));
-        row.classList.add("selected");
-        selectedFileName = f.name;
-        selectFilesPane("secondary");
-      };
-      
-      row.ondblclick = () => {
-        openQuickLookDirect(f);
-      };
-      
-      row.innerHTML = `
-        <div class="file-list-name-col">
-          <i class="ti ${f.icon}" style="font-size: 16px; color: var(--color-emerald);"></i>
-          <span>${f.name}</span>
-        </div>
-        <div>${f.size}</div>
-        <div>${f.date}</div>
-      `;
-      listContainer.appendChild(row);
-    });
-    grid.appendChild(listContainer);
-  } else {
-    files.forEach(f => {
-      const card = document.createElement("div");
-      card.className = "file-item-card";
-      card.onclick = () => {
-        document.querySelectorAll(".file-item-card").forEach(c => c.classList.remove("selected"));
-        card.classList.add("selected");
-        selectedFileName = f.name;
-        selectFilesPane("secondary");
-      };
-
-      card.ondblclick = () => {
-        openQuickLookDirect(f);
-      };
-
-      card.innerHTML = `
-        <i class="ti ${f.icon} file-item-icon"></i>
-        <div class="file-item-name">${f.name}</div>
-        <div class="file-item-date">${f.date}</div>
-      `;
-      grid.appendChild(card);
-    });
-  }
-}
-
-function checkVaultPassword(e) {
-  if (e.key === "Enter") {
-    unlockVault();
-  }
-}
-
-function unlockVault() {
-  const password = document.getElementById("vault-pass-input").value;
-  const errMsg = document.getElementById("vault-error-msg");
-
-  if (password.toLowerCase() === "bismillah") {
-    vaultUnlocked = true;
-    errMsg.style.display = "none";
-    document.getElementById("vault-pass-input").value = "";
-    selectFolder("vault");
-    showInshaNotification("Vault Unlocked", "Encrypted private records accessible.", "success");
-  } else {
-    errMsg.style.display = "block";
-    showInshaNotification("Access Denied", "Incorrect vault password trace logged.", "danger");
-  }
-}
-
-function triggerVaultLock() {
-  vaultUnlocked = false;
-  selectFolder("vault");
-  showInshaNotification("Vault Locked", "Encrypted partitions sealed.", "info");
-}
-
-// --- 9. KALAM TERMINAL INTERACTIVE CLI ENGINE ---
-function focusTerminal() {
-  document.getElementById("terminal-text-input").focus();
-}
-
-const terminalCommands = ["help", "neofetch", "hadith", "quran", "clear", "halalpkg", "theme", "ramadan", "prayer", "salah"];
-
-function handleTerminalKey(e, tabId = 0) {
-  const textInput = document.getElementById(`terminal-text-input-${tabId}`);
-  const val = textInput.value.trim();
-
-  if (e.key === "Tab") {
-    e.preventDefault();
-    const suggestion = document.getElementById(`terminal-suggestion-${tabId}`).textContent;
-    if (suggestion !== "") {
-      textInput.value = suggestion;
-      document.getElementById(`terminal-suggestion-${tabId}`).textContent = "";
-    }
-  }
-
-  if (e.key === "ArrowUp") {
-    e.preventDefault();
-    if (terminalHistory.length > 0) {
-      if (terminalHistoryIndex === -1) {
-        terminalHistoryIndex = terminalHistory.length - 1;
-      } else if (terminalHistoryIndex > 0) {
-        terminalHistoryIndex--;
-      }
-      textInput.value = terminalHistory[terminalHistoryIndex];
-    }
-  }
-
-  if (e.key === "ArrowDown") {
-    e.preventDefault();
-    if (terminalHistoryIndex > -1) {
-      if (terminalHistoryIndex < terminalHistory.length - 1) {
-        terminalHistoryIndex++;
-        textInput.value = terminalHistory[terminalHistoryIndex];
-      } else {
-        terminalHistoryIndex = -1;
-        textInput.value = "";
-      }
-    }
-  }
-
-  if (e.key === "Enter") {
-    if (val !== "") {
-      terminalHistory.push(val);
-      terminalHistoryIndex = -1;
-      executeTerminalCommand(val, tabId);
-      textInput.value = "";
-      document.getElementById(`terminal-suggestion-${tabId}`).textContent = "";
-    }
-  }
-}
-
-function updateTerminalSuggestion(val, tabId = 0) {
-  const sug = document.getElementById(`terminal-suggestion-${tabId}`);
-  if (val === "") {
-    sug.textContent = "";
-    return;
-  }
-
-  const match = terminalCommands.find(cmd => cmd.startsWith(val.toLowerCase()));
-  if (match) {
-    sug.textContent = match;
-  } else {
-    sug.textContent = "";
-  }
-}
-
-function executeTerminalCommand(cmdText, tabId = 0) {
-  const history = document.getElementById(`terminal-history-${tabId}`);
-  
-  const cmdLine = document.createElement("div");
-  cmdLine.className = "terminal-line";
-  cmdLine.innerHTML = `
-    <div class="terminal-prompt-row">
-      <span class="terminal-prompt-symbol">halalos@kalam:~#</span>
-      <span>${cmdText}</span>
-    </div>
-  `;
-  history.appendChild(cmdLine);
-
-  const tokens = cmdText.split(" ");
-  const baseCmd = tokens[0].toLowerCase();
-  
-  const responseBlock = document.createElement("div");
-  responseBlock.style.color = "#E4E4E4";
-  responseBlock.style.paddingLeft = "20px";
-  responseBlock.style.whiteSpace = "pre-wrap";
-  
-  if (baseCmd === "help") {
-    responseBlock.textContent = `Available utilities:
-  neofetch       Display system specification branding details.
-  daemons        Inspect local microservices & Rust daemon status.
-  hadith         Print a graded authentic Hadith statement.
-  quran          Print Surah details and local translation.
-  halalpkg       Package Manager command tool interface.
-  theme [name]   Change console styling (midnight/forest/gold/matrix).
-  ramadan        Display a crescent ASCII countdown widget to Ramadan.
-  prayer/salah   Display the daily prayer schedule and countdown widget.
-  clear          Flush terminal history logs.`;
-  } 
-  else if (baseCmd === "daemons" || baseCmd === "services" || baseCmd === "systemctl") {
-    const sub = tokens[1] ? tokens[1].toLowerCase() : "";
-    if (sub === "ping" || sub === "check") {
-      halalSystemBridge.checkHealth();
-      responseBlock.innerHTML = `<span style="color: var(--color-emerald-active);">Probing local daemon sockets...</span>\nHealth checks dispatched across ports 8088, 8080, 8082, 3000.`;
-    } else {
-      let daemonRows = "";
-      Object.entries(halalSystemBridge.services).forEach(([k, s]) => {
-        const isOnline = s.status === "online" || s.status === "active";
-        const col = isOnline ? "var(--color-emerald-active)" : "var(--color-gold-light)";
-        const mark = isOnline ? "[ACTIVE]" : "[OFFLINE/PWA]";
-        const portStr = s.port ? String(s.port) : "Kernel";
-        daemonRows += `  ${s.name.padEnd(24)} Port ${portStr.padEnd(6)} <span style="color:${col};font-weight:700;">${mark}</span> (${s.latency}ms)\n`;
-      });
-      responseBlock.innerHTML = `
-<span style="color: var(--color-emerald-active); font-weight: 700;">☪ HALAL OS MICROSERVICES & DAEMONS CONTROLLER</span>
-------------------------------------------------------------
-${daemonRows}------------------------------------------------------------
-System Mode: <span style="color:var(--color-emerald-active);font-weight:700;">${halalSystemBridge.isDualModeActive ? "Dual-Mode (Connected)" : "Dual-Mode (Offline Standalone PWA)"}</span>
-Type 'daemons ping' to re-verify live socket connectivity.
-`;
-    }
-  }
-  else if (baseCmd === "neofetch") {
-    responseBlock.innerHTML = `
-<span style="color: var(--color-emerald-active); font-weight:700;">       ☪       </span>   <span style="color: var(--color-gold-light); font-weight: 700;">halalos@kalam</span>
-<span style="color: var(--color-emerald-active); font-weight:700;">    .▄███▄.    </span>   -------------
-<span style="color: var(--color-emerald-active); font-weight:700;">  .███▀ ▀███.  </span>   OS: Halal OS 2.0.0 (trixie)
-<span style="color: var(--color-emerald-active); font-weight:700;">  ███  🕋  ███ </span>   Kernel: Linux 6.6.15-halal-hardened-x86_64
-<span style="color: var(--color-emerald-active); font-weight:700;">  ███.   .███  </span>   Uptime: 2 hours, 18 mins
-<span style="color: var(--color-emerald-active); font-weight:700;">   ▀███████▀   </span>   Shell: bash 5.2.21 (Kalam wrapper)
-<span style="color: var(--color-emerald-active); font-weight:700;">     ▀▀█▀▀     </span>   DE: Halal Desktop v2.0 (GTK4/Rust Compositor)
-                  Local AI Assistant: Amina (Weights: on-device)
-                  Memory: 4125MiB / 16384MiB (25%)
-`;
-  }
-  else if (baseCmd === "hadith") {
-    const randomHadith = internalHadithDb[Math.floor(Math.random() * internalHadithDb.length)];
-    responseBlock.innerHTML = `<span style="color: var(--color-gold-light); font-weight:600;">Authentic Hadith grading: ${randomHadith.grade}</span>\n${randomHadith.text}`;
-  }
-  else if (baseCmd === "quran") {
-    responseBlock.textContent = `Surah load instructions: Use the browser or Islamic suite widgets.
-Quick preview of Surah 112:1-2:
-  قُلْ هُوَ اللَّهُ أَحَدٌ (Say, "He is Allah, [who is] One,")
-  اللَّهُ الصَّمَدُ (Allah, the Eternal Refuge.)`;
-  }
-  else if (baseCmd === "clear") {
-    history.innerHTML = "";
-    return;
-  }
-  else if (baseCmd === "halalpkg") {
-    if (tokens[1] === "install") {
-      const pkg = tokens[2] || "application";
-      responseBlock.innerHTML = `Reading package lists... Done
-Building dependency tree... Done
-Calculating updates... Done
-<span style="color: var(--color-emerald-active);">Fetching package: ${pkg}.hpkg (Atomic rollbacks verified)</span>
-Installing ${pkg} sandbox profile (seccomp enabled)...
-Installation complete. [Package verified via GPG keys]`;
-      showInshaNotification("Package Installed", `Successfully set up ${pkg}.hpkg`, "success");
-    } else {
-      responseBlock.textContent = `halalpkg package manager interface.
-Usage:
-  halalpkg install [package_name]  Installs a verified .hpkg file.`;
-    }
-  }
-  else if (baseCmd === "theme") {
-    const t = tokens[1];
-    if (t === "midnight" || t === "forest" || t === "gold" || t === "matrix") {
-      changeTerminalTheme(t);
-      const sel = document.getElementById("terminal-theme-select");
-      if (sel) sel.value = t;
-      responseBlock.textContent = `Terminal theme set to: ${t.toUpperCase()}`;
-    } else {
-      responseBlock.textContent = `Usage: theme [midnight|forest|gold|matrix]`;
-    }
-  }
-  else if (baseCmd === "ramadan") {
-    responseBlock.innerHTML = `
-<span style="color: var(--color-gold-light); font-weight: 700;">       *   .                  </span>
-<span style="color: var(--color-gold-light); font-weight: 700;">      .  ☪                    </span>
-<span style="color: var(--color-gold-light); font-weight: 700;">        .  *                  </span>
-<span style="color: var(--color-emerald-active); font-weight: 700;">  ============================</span>
-<span style="color: var(--color-emerald-active); font-weight: 700;">    RAMADAN COUNTDOWN TIMER   </span>
-<span style="color: var(--color-emerald-active); font-weight: 700;">  ============================</span>
-  Days remaining: <span style="color: var(--color-gold); font-weight:700;">236 Days</span>
-  Fasting state: <span style="color: var(--color-text-secondary);">Inactive (eating window active)</span>
-  Next Ramadan: 1 Ramadan 1448 AH
-`;
-  }
-  else if (baseCmd === "prayer" || baseCmd === "salah") {
-    syncLivePrayerSchedule();
-    const nextText = (document.getElementById("top-prayer-text") || {}).textContent || "";
-    responseBlock.innerHTML = `
-<span style="color: var(--color-gold-light); font-weight: 700;">  🕌 DAILY SALAH SCHEDULE (${(setupState.method || setupState.prayerMethod || "egyptian").toUpperCase()})</span>
-  ------------------------------
-  Fajr    : ${prayerSchedule.Fajr}
-  Shuruq  : ${prayerSchedule.Shuruq}
-  Dhuhr   : ${prayerSchedule.Dhuhr}
-  Asr     : ${prayerSchedule.Asr}
-  Maghrib : ${prayerSchedule.Maghrib}
-  Isha    : ${prayerSchedule.Isha}
-  ------------------------------
-  Countdown: <span style="color: var(--color-emerald-active); font-weight:700;">${nextText}</span>
-`;
-  }
-  else {
-    responseBlock.textContent = `kalam: command not found: ${baseCmd}. Type 'help' to check utilities.`;
-  }
-
-  history.appendChild(responseBlock);
-  
-  const wrap = document.getElementById(`terminal-click-area-${tabId}`);
-  wrap.scrollTop = wrap.scrollHeight;
-}
-
-function changeTerminalTheme(theme) {
-  currentTerminalTheme = theme;
-  document.querySelectorAll(".terminal-wrapper").forEach(wrap => {
-    wrap.className = `terminal-wrapper theme-${theme}`;
-  });
-  showInshaNotification("Terminal Theme Changed", `Console style set to: ${theme.toUpperCase()}`, "info");
-}
-
-// --- 10. AMINA AI ASSISTANT CHAT ENGINE ---
-function handleAminaKeyUp(e) {
-  if (e.key === "Enter") {
-    submitAminaText();
-  }
-}
-
-function submitAminaText() {
-  const inputEl = document.getElementById("amina-text-input");
-  const query = inputEl.value.trim();
-  if (query === "") return;
-
-  appendAminaBubble(query, "user");
-  inputEl.value = "";
-
-  // Temporarily clear suggestion chips while typing/processing
-  const container = document.getElementById("amina-suggestion-chips");
-  if (container) container.innerHTML = "";
-
-  setTimeout(() => {
-    processAminaQuery(query);
-  }, 400);
-}
-
-function appendAminaBubble(text, sender, isIncremental = false) {
-  const history = document.getElementById("amina-chat-history");
-  const bubble = document.createElement("div");
-  bubble.className = `amina-bubble ${sender}`;
-  
-  if (sender === "user") {
-    bubble.innerHTML = text.replace(/\n/g, "<br>");
-    history.appendChild(bubble);
-    history.scrollTop = history.scrollHeight;
-    return;
-  }
-  
-  // Assistant response
-  history.appendChild(bubble);
-  
-  if (!isIncremental) {
-    bubble.innerHTML = text.replace(/\n/g, "<br>");
-    addBubbleActions(bubble, text);
-    history.scrollTop = history.scrollHeight;
-  } else {
-    // Show typing dots first
-    bubble.innerHTML = `
-      <div class="typing-indicator">
-        <span class="typing-dot"></span>
-        <span class="typing-dot"></span>
-        <span class="typing-dot"></span>
-      </div>
-    `;
-    history.scrollTop = history.scrollHeight;
-    
-    // Simulate thinking delay
-    setTimeout(() => {
-      bubble.innerHTML = "";
-      let index = 0;
-      const speed = 12; // ms per character
-      
-      const interval = setInterval(() => {
-        if (index < text.length) {
-          bubble.innerHTML = text.substring(0, index + 1).replace(/\n/g, "<br>");
-          index++;
-          history.scrollTop = history.scrollHeight;
-        } else {
-          clearInterval(interval);
-          addBubbleActions(bubble, text);
-          speakAminaResponse(text);
-          history.scrollTop = history.scrollHeight;
-        }
-      }, speed);
-    }, 1000);
-  }
-}
-
-function addBubbleActions(bubble, text) {
-  const actions = document.createElement("div");
-  actions.className = "amina-bubble-actions";
-  actions.innerHTML = `
-    <button class="amina-action-btn" onclick="copyAminaText(this, \`${text.replace(/`/g, '\\`').replace(/\$/g, '\\$')}\`)"><i class="ti ti-copy"></i> Copy</button>
-    <button class="amina-action-btn" onclick="speakAminaResponse(\`${text.replace(/`/g, '\\`').replace(/\$/g, '\\$')}\`)"><i class="ti ti-volume"></i> Speak</button>
-  `;
-  bubble.appendChild(actions);
-}
-
-function copyAminaText(btn, text) {
-  navigator.clipboard.writeText(text).then(() => {
-    btn.innerHTML = `<i class="ti ti-check"></i> Copied`;
-    setTimeout(() => {
-      btn.innerHTML = `<i class="ti ti-copy"></i> Copy`;
-    }, 2000);
-  });
-}
-
-function speakAminaResponse(text) {
-  if (!('speechSynthesis' in window)) return;
-  
-  // Strip markdown syntax
-  const cleanText = text.replace(/[*#`_\-]/g, "").replace(/\(.*?\)/g, "").replace(/\[.*?\]/g, "");
-  
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(cleanText);
-  utterance.rate = 1.05;
-  utterance.pitch = 1.05;
-  
-  const voices = window.speechSynthesis.getVoices();
-  const femaleVoice = voices.find(v => v.name.includes("Google US English") || v.name.includes("Zira") || v.name.includes("Female") || v.name.includes("en-US") || v.lang.startsWith("en"));
-  if (femaleVoice) utterance.voice = femaleVoice;
-  
-  window.speechSynthesis.speak(utterance);
-}
-
-function populateAminaChips(chips = ["What time is Fajr?", "Read Al-Ikhlas", "Check Privacy Score", "Switch to Arabic", "Open Files"]) {
-  const container = document.getElementById("amina-suggestion-chips");
-  if (!container) return;
-  container.innerHTML = "";
-  
-  chips.forEach(c => {
-    const el = document.createElement("div");
-    el.className = "amina-suggestion-chip";
-    el.textContent = c;
-    el.onclick = () => submitAminaQueryDirect(c);
-    container.appendChild(el);
-  });
-}
-
-function submitAminaQueryDirect(text) {
-  const inputEl = document.getElementById("amina-text-input");
-  if (inputEl) inputEl.value = text;
-  submitAminaText();
-}
-
-function checkAminaSystemCommands(q) {
-  const ql = q.toLowerCase();
-  
-  if (ql.startsWith("open ")) {
-    const app = ql.replace("open ", "").trim();
-    if (app === "files" || app === "file manager" || app === "hafiz") {
-      openWindow("window-files");
-      return "📁 Opening **Hafiz File Manager** for you.";
-    } else if (app === "browser" || app === "web") {
-      openWindow("window-browser");
-      return "🌐 Opening **Halal Browser**.";
-    } else if (app === "settings" || app === "tazkiyah") {
-      openWindow("window-settings");
-      return "⚙️ Opening **Tazkiyah Settings** panel.";
-    } else if (app === "terminal" || app === "kalam") {
-      openWindow("window-terminal");
-      return "💻 Opening **Kalam Terminal** window.";
-    } else if (app === "islamic" || app === "suite") {
-      openWindow("window-islamic");
-      return "🕌 Opening the **Islamic Native Suite** features.";
-    } else if (app === "amina" || app === "assistant") {
-      openWindow("window-amina");
-      return "🤖 Re-centering **Amina AI** workspace.";
-    }
-  }
-  
-  if (ql.includes("lock vault") || ql.includes("close vault")) {
-    triggerVaultLock();
-    return "🔒 Lock command processed successfully. **Faith Vault** encrypted partitions sealed.";
-  }
-  
-  if (ql.includes("enable firewall") || ql.includes("turn on firewall") || ql.includes("start firewall")) {
-    toggleFirewall(true);
-    return "🛡 **halalfire Firewall Shield** activated system-wide. Threat monitoring logs started.";
-  }
-  
-  if (ql.includes("disable firewall") || ql.includes("turn off firewall") || ql.includes("stop firewall")) {
-    toggleFirewall(false);
-    return "⚠️ Warning: **halalfire Firewall Shield** deactivated. Outbound data unblocked.";
-  }
-  
-  if (ql.includes("switch language to arabic") || ql.includes("change language to arabic") || ql.includes("set language to arabic")) {
-    changeSystemLanguage("ar");
-    return "مرحباً! تم تحويل لغة النظام إلى العربية بنجاح.";
-  }
-  
-  if (ql.includes("switch language to english") || ql.includes("change language to english") || ql.includes("set language to english")) {
-    changeSystemLanguage("en");
-    return "Sure, system language switched back to English.";
-  }
-  
-  return null;
-}
-
-async function processAminaQuery(q) {
-  const queryLower = q.toLowerCase();
-  let response = "";
-  let nextChips = ["What time is Fajr?", "Read Al-Ikhlas", "Check Privacy Score", "Switch to Arabic", "Open Files"];
-
-  // 1. Check if it is a natural language system command
-  const sysCmdReply = checkAminaSystemCommands(q);
-  if (sysCmdReply) {
-    response = sysCmdReply;
-    nextChips = ["Open Browser", "Lock Vault", "Enable Firewall", "What time is Fajr?"];
-  } else {
-    // 2. Try querying live local AI daemon via System Bridge
-    let liveAiResponse = null;
-    try {
-      if (window.halalSystemBridge && typeof window.halalSystemBridge.queryAI === "function") {
-        liveAiResponse = await window.halalSystemBridge.queryAI(q, setupState.lang || "en");
-      }
-    } catch (e) {
-      console.warn("Amina local AI query fallback:", e);
-    }
-
-    if (liveAiResponse) {
-      response = liveAiResponse;
-      nextChips = ["What time is Fajr?", "Read Al-Ikhlas", "Check Privacy Score", "Open Files"];
-    }
-    // 3. Real offline astronomical & local calculation fallbacks
-    else if (queryLower.includes("prayer") || queryLower.includes("salah") || queryLower.includes("time") || queryLower.includes("fajr") || queryLower.includes("maghrib") || queryLower.includes("asr")) {
-      syncLivePrayerSchedule();
-      response = `⏰ **Astronomical Prayer Times Today**:
-- Fajr: ${prayerSchedule.Fajr}
-- Sunrise: ${prayerSchedule.Shuruq}
-- Dhuhr: ${prayerSchedule.Dhuhr}
-- Asr: ${prayerSchedule.Asr}
-- Maghrib: ${prayerSchedule.Maghrib}
-- Isha: ${prayerSchedule.Isha}
-*Next prayer countdown: ${document.getElementById("top-prayer-text") ? document.getElementById("top-prayer-text").textContent : ""}*`;
-      nextChips = ["Read Al-Ikhlas", "Open Islamic Suite", "Check Privacy Score"];
-    }
-    else if (queryLower.includes("quran") || queryLower.includes("verse") || queryLower.includes("ikhlas")) {
-      response = `📖 **Quran Recitation Al-Ikhlas (112:1-2)**:
-- Arabic: قُلْ هُوَ اللَّهُ أَحَدٌ * اللَّهُ الصَّمَدُ
-- English: "Say, 'He is Allah, [who is] One, Allah, the Eternal Refuge.'"
-*(Source: Uthmani Authenticated Corpus)*`;
-      nextChips = ["What time is Maghrib?", "Open Quran Reader", "Switch to Arabic"];
-    }
-    else if (queryLower.includes("zakat") || queryLower.includes("charity") || queryLower.includes("nisab")) {
-      const goldNisabUsd = (85 * 75.0).toFixed(2);
-      response = `🧮 **Zakat Obligation Calculation (2.5% above Nisab)**:
-Standard Gold Nisab is 85g (≈ $${goldNisabUsd}). Silver Nisab is 595g (≈ $565.25).
-*Your calculated Zakat due: ${document.getElementById("zakat-due-value") ? document.getElementById("zakat-due-value").textContent : "$0.00"}*`;
-      nextChips = ["Open Zakat Calculator", "What time is Maghrib?", "Check Privacy Score"];
-    }
-    else if (queryLower.includes("score") || queryLower.includes("privacy") || queryLower.includes("security")) {
-      const radial = document.getElementById("psd-radial-score");
-      const scoreVal = radial ? radial.textContent : "98";
-      response = `🔒 **Amanah Privacy Score: ${scoreVal}/100**
-- Firewall Status: ${setupState.firewallEnabled ? "ACTIVE (Ad-blocking enabled)" : "DEACTIVATED (Warning)"}
-- Telemetry: Blocked
-- Sandbox: Active
-Verify your specific permissions mapping inside Tazkiyah settings.`;
-      nextChips = ["Enable Firewall", "Lock Vault", "Open Settings"];
-    }
-    else if (queryLower.includes("language") || queryLower.includes("arabic")) {
-      response = `🌐 I support multilingual operations. To switch language layout to Arabic, please type **"switch language to Arabic"** or change it in Tazkiyah Settings general tab.`;
-      nextChips = ["Switch to Arabic", "Open Files", "What time is Fajr?"];
-    }
-    else if (queryLower.includes("install")) {
-      response = `📦 You can install verified applications using the package manager. Run \`halalpkg install [app_name]\` in Kalam Terminal.`;
-      nextChips = ["Open Terminal", "Enable Firewall", "Read Al-Ikhlas"];
-    }
-    else {
-      response = `🤖 **Amina AI Local Inference**:
-I processed your request on-device. All metadata resides completely within local memory storage coordinates. How else may I assist your system control or faith preferences?`;
-      nextChips = ["What time is Fajr?", "Check Privacy Score", "Lock Vault"];
-    }
-  }
-
-  appendAminaBubble(response, "assistant", true);
-  
-  // Re-populate suggestion chips after thinking delay
-  setTimeout(() => {
-    populateAminaChips(nextChips);
-  }, 2200);
-}
-
-let micActive = false;
-function toggleAminaVoice() {
-  const mic = document.getElementById("amina-mic");
-  const wave = document.getElementById("amina-voice-wave");
-  micActive = !micActive;
-  
-  if (micActive) {
-    mic.classList.add("active");
-    if (wave) wave.style.display = "flex";
-    
-    setTimeout(() => {
-      if (micActive) {
-        document.getElementById("amina-text-input").value = "What time is Asr prayer?";
-        submitAminaText();
-        toggleAminaVoice(); // turn off
-      }
-    }, 2000);
-  } else {
-    mic.classList.remove("active");
-    if (wave) wave.style.display = "none";
-  }
-}
-
 // --- 11. ISLAMIC SERVICES INNER TAB LOGIC ---
-function selectIslamicSubTab(tabName) {
-  document.querySelectorAll(".islamic-nav-btn").forEach(btn => {
-    btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
-  });
-
-  document.querySelectorAll(".islamic-tab-panel").forEach(panel => {
-    panel.style.display = panel.id === "isl-tab-" + tabName ? "block" : "none";
-  });
-}
-
-// Quran Surah loading
-let showTafsir = false;
-let activeSurahId = "1";
-
-function loadQuranSurah(id) {
-  activeSurahId = id;
-  const surah = surahData[id];
-  document.getElementById("quran-chapter-name").textContent = `${surah.name} (${surah.arabicName})`;
-  document.getElementById("quran-surah-select").value = id;
-
-  renderSurahVerses();
-}
-
-function renderSurahVerses() {
-  const container = document.getElementById("quran-verses-container");
-  container.innerHTML = "";
-
-  const surah = surahData[activeSurahId];
-  let verses = surah.verses;
-
-  if (quranSearchQuery.trim() !== "") {
-    const q = quranSearchQuery.toLowerCase();
-    verses = verses.filter(v => v.ar.includes(q) || v.en.toLowerCase().includes(q) || v.tafsir.toLowerCase().includes(q));
-  }
-
-  if (verses.length === 0) {
-    container.innerHTML = `<div style="text-align: center; color: var(--color-text-muted); font-size: 13px; padding: 20px;">No verses found matching your query.</div>`;
-    return;
-  }
-
-  verses.forEach(v => {
-    const block = document.createElement("div");
-    block.className = "quran-verse-block";
-    block.style.position = "relative";
-    
-    let tafsirHTML = "";
-    if (showTafsir) {
-      tafsirHTML = `<div style="font-size:11px; color: var(--color-gold); background: rgba(255, 255, 255, 0.02); padding: 8px; border-radius: var(--r-small); border-left: 2px solid var(--color-gold); margin-top: 6px;">Tafsir: ${v.tafsir}</div>`;
-    }
-
-    const ref = `${activeSurahId}:${v.num}`;
-    const isBookmarked = quranBookmarks.includes(ref);
-    const bookmarkIcon = isBookmarked ? "ti-bookmark-filled" : "ti-bookmark";
-    const bookmarkColor = isBookmarked ? "var(--color-gold-light)" : "var(--color-text-muted)";
-
-    block.innerHTML = `
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
-        <div class="quran-arabic-text" style="flex: 1;">${v.ar} <span>(${v.num})</span></div>
-        <button class="btn btn-sm" onclick="toggleBookmarkVerse('${ref}')" style="background: none; border: none; padding: 4px; color: ${bookmarkColor}; cursor: pointer;" title="Toggle Bookmark"><i class="ti ${bookmarkIcon}" style="font-size: 16px;"></i></button>
-      </div>
-      <div class="quran-translation-text" style="margin-top: 6px; padding-right: 24px;">${v.en}</div>
-      ${tafsirHTML}
-    `;
-    container.appendChild(block);
-  });
-}
-
-function searchLocalQuran(query) {
-  quranSearchQuery = query;
-  renderSurahVerses();
-}
-
-function toggleBookmarkVerse(ref) {
-  const index = quranBookmarks.indexOf(ref);
-  if (index > -1) {
-    quranBookmarks.splice(index, 1);
-    showInshaNotification("Bookmark Removed", `Verse ${ref} removed.`, "info");
-  } else {
-    quranBookmarks.push(ref);
-    showInshaNotification("Bookmark Saved", `Verse ${ref} added to your library.`, "gold");
-  }
-  updateBookmarksUI();
-  renderSurahVerses();
-}
-
-function updateBookmarksUI() {
-  document.getElementById("quran-bookmarks-count").textContent = quranBookmarks.length;
-  const listEl = document.getElementById("quran-bookmarks-list");
-  listEl.innerHTML = "";
-
-  if (quranBookmarks.length === 0) {
-    listEl.innerHTML = `<div style="color: var(--color-text-muted);">No bookmarks saved yet. Click the bookmark icon next to a verse to save it.</div>`;
-    return;
-  }
-
-  quranBookmarks.forEach(ref => {
-    const [surahId, verseNum] = ref.split(":").map(Number);
-    const surahName = surahData[surahId]?.name || `Surah ${surahId}`;
-    const verseText = surahData[surahId]?.verses.find(v => v.num === verseNum)?.en || "";
-    const truncatedText = verseText.length > 50 ? verseText.substring(0, 50) + "..." : verseText;
-
-    const row = document.createElement("div");
-    row.style.display = "flex";
-    row.style.justify = "space-between";
-    row.style.alignItems = "center";
-    row.style.padding = "6px 8px";
-    row.style.background = "rgba(255,255,255,0.02)";
-    row.style.border = "1px solid var(--color-border)";
-    row.style.borderRadius = "4px";
-    row.style.gap = "8px";
-
-    row.innerHTML = `
-      <div style="cursor: pointer; flex: 1;" onclick="jumpToBookmarkedVerse(${surahId}, ${verseNum})">
-        <strong style="color: var(--color-gold-light); font-size: 11px;">${surahName} (${verseNum})</strong>
-        <div style="font-size: 10px; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px;">"${truncatedText}"</div>
-      </div>
-      <button class="btn btn-sm" onclick="toggleBookmarkVerse('${ref}')" style="background:none; border:none; padding:2px; color:var(--color-danger); cursor:pointer;"><i class="ti ti-trash" style="font-size:12px;"></i></button>
-    `;
-    listEl.appendChild(row);
-  });
-}
-
-function toggleBookmarksList() {
-  const drawer = document.getElementById("quran-bookmarks-drawer");
-  drawer.style.display = drawer.style.display === "none" ? "block" : "none";
-}
-
-function jumpToBookmarkedVerse(surahId, verseNum) {
-  loadQuranSurah(surahId.toString());
-  setTimeout(() => {
-    const container = document.getElementById("quran-verses-container");
-    const blocks = container.querySelectorAll(".quran-verse-block");
-    blocks.forEach(block => {
-      if (block.innerHTML.includes(`(${verseNum})`)) {
-        block.scrollIntoView({ behavior: "smooth", block: "center" });
-        block.style.background = "rgba(212, 160, 23, 0.08)";
-        setTimeout(() => {
-          block.style.background = "none";
-        }, 2000);
-      }
-    });
-  }, 100);
-  toggleBookmarksList();
-}
-
-function toggleQuranTafsir() {
-  showTafsir = !showTafsir;
-  const btnText = document.getElementById("lbl-quran-tafsir");
-  const lang = setupState.lang;
-  
-  if (showTafsir) {
-    btnText.textContent = translations[lang].lblQuranTafsirHide || "Hide Tafsir";
-  } else {
-    btnText.textContent = translations[lang].lblQuranTafsirShow || "Show Tafsir";
-  }
-  renderSurahVerses();
-}
 
 // Prayer Schedule Generation
 function renderPrayersList() {
@@ -3579,157 +1556,11 @@ function renderPrayersList() {
 }
 
 // Qibla Compass Calibration
-function calibrateQiblaCompass() {
-  const needle = document.getElementById("qibla-needle");
-  needle.style.transform = "rotate(420deg)";
-  setTimeout(() => {
-    needle.style.transform = "rotate(136deg)";
-    showInshaNotification("Compass Calibrated", "Kaaba vector lock: 136° East", "gold");
-  }, 1000);
-}
-
-function calculateZakat() {
-  const goldPrice = Number(document.getElementById("zakat-gold-price").value) || 63.76;
-  const silverPrice = Number(document.getElementById("zakat-silver-price").value) || 1.05;
-  const standard = document.getElementById("zakat-metal-standard").value || "gold";
-
-  const savings = Number(document.getElementById("zakat-savings").value) || 0;
-  const goldGrams = Number(document.getElementById("zakat-gold-grams").value) || 0;
-  const silverGrams = Number(document.getElementById("zakat-silver-grams").value) || 0;
-  const business = Number(document.getElementById("zakat-business").value) || 0;
-  const debts = Number(document.getElementById("zakat-debts").value) || 0;
-
-  const goldVal = goldGrams * goldPrice;
-  const silverVal = silverGrams * silverPrice;
-  const netWorth = savings + goldVal + silverVal + business - debts;
-  
-  document.getElementById("zakat-net-worth").textContent = `$${netWorth.toFixed(2)}`;
-
-  let nisabLimit = 85 * goldPrice;
-  if (standard === "silver") {
-    nisabLimit = 595 * silverPrice;
-  }
-
-  document.getElementById("zakat-nisab-display").textContent = `$${nisabLimit.toFixed(2)}`;
-
-  const badge = document.getElementById("zakat-nisab-badge");
-  const dueVal = document.getElementById("zakat-due-value");
-
-  if (netWorth >= nisabLimit && netWorth > 0) {
-    badge.textContent = setupState.lang === "ar" ? "وجبت الزكاة" : (setupState.lang === "ur" ? "واجب" : "Met");
-    badge.className = "tag tag-green";
-    const due = netWorth * 0.025;
-    dueVal.textContent = `$${due.toFixed(2)}`;
-  } else {
-    badge.textContent = setupState.lang === "ar" ? "دون النصاب" : (setupState.lang === "ur" ? "کم" : "Not Met");
-    badge.className = "tag tag-gold";
-    dueVal.textContent = `$0.00`;
-  }
-}
-
-// Calendar Days grid rendering
-const hijriHolidays = {
-  1: { title: "Start of Dhul-Hijjah", desc: "First day of the sacred month of pilgrimage. Good deeds are highly beloved to Allah during these 10 days.", tag: "Sacred Season", type: "gold" },
-  9: { title: "Day of Arafah", desc: "The pinnacle day of Hajj. Fasting is expiation for the sins of the previous and coming year.", tag: "Arafah Day", type: "gold" },
-  10: { title: "Eid al-Adha", desc: "Festival of Sacrifice commemorating Prophet Ibrahim's obedience. Sacrifices and Eid prayers are performed.", tag: "Eid Holiday", type: "success" },
-  11: { title: "Days of Tashreeq (Day 1)", desc: "Days of eating, drinking, and remembrance of Allah following Eid.", tag: "Tashreeq", type: "info" },
-  12: { title: "Days of Tashreeq (Day 2)", desc: "Days of eating, drinking, and remembrance of Allah following Eid.", tag: "Tashreeq", type: "info" },
-  13: { title: "Days of Tashreeq (Day 3)", desc: "Last day of Tashreeq. Pilgrims conclude Hajj rituals in Mina.", tag: "Tashreeq", type: "info" },
-  15: { title: "Yaum al-Bidh (White Day)", desc: "15th of the lunar month. Recommended to fast the three white days (13, 14, 15) of every month.", tag: "Voluntary Fast", type: "info" }
-};
-
-let currentSelectedDay = 15;
-
-function renderHijriCalendar() {
-  const grid = document.getElementById("calendar-days-grid");
-  if (!grid) return;
-  grid.innerHTML = "";
-
-  for (let i = 0; i < 3; i++) {
-    const blank = document.createElement("div");
-    grid.appendChild(blank);
-  }
-
-  for (let d = 1; d <= 29; d++) {
-    const day = document.createElement("div");
-    day.style.padding = "8px 6px";
-    day.style.borderRadius = "4px";
-    day.style.fontSize = "12px";
-    day.style.cursor = "pointer";
-    day.style.textAlign = "center";
-    day.style.transition = "all 0.2s ease";
-    day.onclick = () => selectCalendarDay(d);
-    
-    const isHoliday = hijriHolidays[d] !== undefined;
-    const isSelected = d === currentSelectedDay;
-    
-    if (isSelected) {
-      day.style.background = "var(--color-gold)";
-      day.style.color = "#412402";
-      day.style.fontWeight = "700";
-      day.style.border = "1px solid var(--color-gold)";
-    } else if (isHoliday) {
-      day.style.background = "rgba(212, 160, 23, 0.12)";
-      day.style.border = "1px solid rgba(212, 160, 23, 0.3)";
-      day.style.color = "var(--color-gold-light)";
-    } else {
-      day.style.background = "rgba(255,255,255,0.02)";
-      day.style.border = "1px solid var(--color-border)";
-      day.style.color = "var(--color-text-primary)";
-    }
-
-    day.innerHTML = `
-      <div style="font-size:11px; font-weight:600;">${d}</div>
-      <div style="font-size:8px; opacity:0.8; font-family:var(--font-mono);">${d + 14}</div>
-    `;
-    grid.appendChild(day);
-  }
-  
-  updateHolidayCard();
-}
-
-function selectCalendarDay(day) {
-  currentSelectedDay = day;
-  renderHijriCalendar();
-}
-
-function updateHolidayCard() {
-  const holiday = hijriHolidays[currentSelectedDay];
-  const titleEl = document.getElementById("lbl-cal-h-title");
-  const descEl = document.getElementById("lbl-cal-h-desc");
-  const tagEl = document.getElementById("lbl-cal-h-tag");
-
-  if (!titleEl || !descEl || !tagEl) return;
-
-  if (holiday) {
-    titleEl.textContent = holiday.title;
-    descEl.textContent = holiday.desc;
-    tagEl.textContent = holiday.tag;
-    tagEl.style.display = "inline-block";
-    
-    if (holiday.type === "success") {
-      tagEl.className = "tag tag-green";
-    } else if (holiday.type === "info") {
-      tagEl.className = "tag tag-blue";
-    } else {
-      tagEl.className = "tag tag-gold";
-    }
-  } else {
-    const gregorianDay = currentSelectedDay + 14;
-    titleEl.textContent = `Dhul-Hijjah ${currentSelectedDay}, 1447`;
-    descEl.textContent = `Gregorian equivalence: June ${gregorianDay}, 2026. Standard system faith synchronization active. No major holidays scheduled today.`;
-    tagEl.textContent = "Standard Day";
-    tagEl.className = "tag";
-    tagEl.style.background = "rgba(255,255,255,0.1)";
-    tagEl.style.color = "var(--color-text-secondary)";
-  }
-}
-
 // --- 12. BISMILLAH LAUNCHER APP LOGIC ---
 const appsList = [
   { id: "window-settings", name: "Settings", icon: "ti-settings", cat: "system" },
   { id: "window-files", name: "File Manager", icon: "ti-folder", cat: "system" },
-  { id: "window-terminal", name: "Terminal", icon: "ti-terminal", cat: "system" },
+  { id: "terminal", name: "Terminal", icon: "ti-terminal", cat: "system" },
   { id: "window-browser", name: "Browser", icon: "ti-world", cat: "system" },
   { id: "window-store", name: "Halal Store", icon: "ti-building-store", cat: "system" },
   { id: "window-amina", name: "Amina AI", icon: "ti-sparkles", cat: "system" },
@@ -3779,7 +1610,7 @@ function renderLauncherApps() {
     const dict = translations[setupState.lang];
     if (app.id === "window-settings") displayName = dict.titleSettings;
     if (app.id === "window-files") displayName = dict.titleFiles;
-    if (app.id === "window-terminal") displayName = dict.titleTerminal;
+    if (app.id === "terminal") displayName = dict.titleTerminal;
     if (app.id === "window-browser") displayName = dict.titleBrowser;
     if (app.id === "window-amina") displayName = dict.titleAmina;
     if (app.id === "quran") displayName = dict.lblIslNavQuran;
@@ -3792,10 +1623,12 @@ function renderLauncherApps() {
         openWindow("window-islamic");
         selectIslamicSubTab(app.id);
       } else {
-        openWindow(app.id);
+        launchApp(app.id);
       }
       toggleLauncher();
     };
+
+    if (app.cat === "system") card.oncontextmenu = (e) => showDockMenu(e, app.id);
 
     let bg = "rgba(255,255,255,0.05)";
     let fg = "white";
@@ -3845,7 +1678,7 @@ function filterLauncherApps(query) {
         openWindow("window-islamic");
         selectIslamicSubTab(app.id);
       } else {
-        openWindow(app.id);
+        launchApp(app.id);
       }
       toggleLauncher();
       document.getElementById("menu-search").value = "";
@@ -3899,14 +1732,13 @@ function toggleQSSetting(btn, type) {
   const isActive = btn.classList.contains("active");
   btn.setAttribute("aria-pressed", isActive ? "true" : "false");
   
-  if (type === "shield") {
-    toggleFirewall(isActive);
+  btn.classList.toggle("active"); // the real state changes in the system's own settings
+  btn.setAttribute("aria-pressed", isActive ? "false" : "true");
+  if (type === "shield" || type === "doh") {
+    openWindow("window-settings");
+    selectSettingsSubTab("privacy");
   } else {
-    showInshaNotification(
-      `${type.toUpperCase()} Changed`, 
-      `Simulated hardware module: ${isActive ? 'ENABLED' : 'DISABLED'}`, 
-      isActive ? "success" : "info"
-    );
+    openNativeSettings(type === "bluetooth" ? "bluetooth" : "network");
   }
 }
 
@@ -4072,7 +1904,6 @@ function showRustComponentCode(name) {
   }
 }
 
-fnCopyHdkCode = 0;
 function copyRustComponentCode() {
   const block = document.getElementById("hdk-rust-code-block");
   if (block) {
@@ -4083,7 +1914,13 @@ function copyRustComponentCode() {
 }
 
 // Insha Notification alerts
+/** Shows one line of text from any window. */
+function showInsha(message, type = "info") {
+  showInshaNotification("Halal OS", message, type);
+}
+
 function showInshaNotification(title, message, type = "success") {
+  if (typeof notificationAllowed === "function" && !notificationAllowed(title)) return;
   playNotificationChime();
   const container = document.getElementById("notification-container");
   
@@ -4099,8 +1936,8 @@ function showInshaNotification(title, message, type = "success") {
   toast.innerHTML = `
     <div class="toast-icon">${icon}</div>
     <div class="toast-content">
-      <div class="toast-title">${title}</div>
-      <div class="toast-message">${message}</div>
+      <div class="toast-title">${escapeHtml(title)}</div>
+      <div class="toast-message">${escapeHtml(message)}</div>
     </div>
   `;
 
@@ -4184,32 +2021,23 @@ function startFastingTimer() {
 }
 
 // Dock Context Menu
+function showDockMenu(e, id) {
+  e.preventDefault();
+  contextMenuTargetAppId = id;
+  const menu = document.getElementById("dock-context-menu");
+  menu.style.display = "flex";
+  menu.style.left = `${e.clientX}px`;
+  menu.style.top = `${Math.max(8, Math.min(e.clientY, innerHeight - menu.offsetHeight - 8))}px`;
+  document.getElementById("lbl-dcm-pin").textContent = dockUnpinned.has(id) ? "Pin to Dock" : "Unpin from Dock";
+}
+
 function initDockContextMenus() {
-  const dock = document.querySelector(".amal-bar");
-  
-  dock.addEventListener("contextmenu", (e) => {
-    const dockItem = e.target.closest(".dock-item");
-    if (!dockItem) return;
-    
-    if (dockItem.id === "dock-launcher" || dockItem.id === "dock-quran" || dockItem.id === "dock-prayer" || dockItem.id === "dock-qibla" || dockItem.id === "dock-zakat") {
-      return;
-    }
-    
-    e.preventDefault();
-    contextMenuTargetAppId = dockItem.id.replace("dock-", "");
-    
-    const menu = document.getElementById("dock-context-menu");
-    menu.style.display = "flex";
-    menu.style.left = `${e.clientX}px`;
-    menu.style.top = `${e.clientY - 180}px`;
-    
-    const pinEl = document.getElementById("lbl-dcm-pin");
-    const appInfo = appsList.find(a => a.id === contextMenuTargetAppId);
-    pinEl.textContent = appInfo ? "Unpin from Dock" : "Pin to Dock";
-    
-    updateDockPermissionsUI();
+  applyDockPins();
+  document.querySelector(".amal-bar").addEventListener("contextmenu", (e) => {
+    const item = e.target.closest('.dock-item[id^="dock-window-"], #dock-terminal');
+    if (item) showDockMenu(e, item.id.replace("dock-", ""));
   });
-  
+
   document.addEventListener("click", (e) => {
     const menu = document.getElementById("dock-context-menu");
     if (menu && !e.target.closest(".dock-context-menu") && !e.target.closest(".dock-item")) {
@@ -4218,53 +2046,10 @@ function initDockContextMenus() {
   });
 }
 
-function updateDockPermissionsUI() {
-  if (!contextMenuTargetAppId) return;
-  const perms = appPermissions[contextMenuTargetAppId];
-  if (!perms) return;
-  
-  document.getElementById("dcm-perm-network").classList.toggle("active", perms.network);
-  document.getElementById("dcm-perm-files").classList.toggle("active", perms.files);
-  document.getElementById("dcm-perm-camera").classList.toggle("active", perms.camera);
-}
-
-function toggleDockPermission(type) {
-  if (!contextMenuTargetAppId) return;
-  const perms = appPermissions[contextMenuTargetAppId];
-  if (!perms) return;
-  
-  perms[type] = !perms[type];
-  updateDockPermissionsUI();
-  
-  const win = document.getElementById(contextMenuTargetAppId);
-  if (win) {
-    const dot = win.querySelector(".network-dot");
-    if (dot) {
-      if (perms.network) {
-        dot.className = "network-dot red";
-        dot.title = "Standard Network permissions: full LAN/WAN access";
-      } else if (perms.files) {
-        dot.className = "network-dot yellow";
-        dot.title = "Local network/isolated permissions only";
-      } else {
-        dot.className = "network-dot green";
-        dot.title = "Strict Sandbox: Isolated, zero outbound networking";
-      }
-    }
-  }
-  
-  showInshaNotification("Sandbox Permissions Updated", `Modified sandbox access privileges for ${contextMenuTargetAppId.replace("window-", "")}.`, "info");
-  
-  // Sync back to Settings Permissions Grid and recalculate privacy score
-  renderSettingsPermissionsMap();
-  updatePrivacyScore();
-  updateSecurityRecommendations();
-}
-
 // Custom handler methods for menu items
 function dockMenuLaunch() {
   if (contextMenuTargetAppId) {
-    openWindow(contextMenuTargetAppId);
+    launchApp(contextMenuTargetAppId);
   }
   document.getElementById("dock-context-menu").style.display = "none";
 }
@@ -4276,259 +2061,29 @@ function dockMenuClose() {
   document.getElementById("dock-context-menu").style.display = "none";
 }
 
+/** The terminal is the system's own; everything else is a window of this page. */
+function launchApp(id) {
+  if (id === "terminal") openNativeSettings("terminal"); else openWindow(id);
+}
+
+const dockUnpinned = new Set(JSON.parse(localStorage.getItem("halal_dock_unpinned") || "[]"));
+
+/** An unpinned app is in the dock only while its window is open. */
+function applyDockPins() {
+  document.querySelectorAll('.dock-item[id^="dock-window-"], #dock-terminal').forEach((item) => {
+    const id = item.id.replace("dock-", "");
+    item.style.display = dockUnpinned.has(id) && !openWindows.has(id) ? "none" : "";
+  });
+}
+
 function toggleDockPin() {
-  showInshaNotification("Dock Configuration Changed", "Application shortcut pinned status updated.", "info");
+  if (!dockUnpinned.delete(contextMenuTargetAppId)) dockUnpinned.add(contextMenuTargetAppId);
+  localStorage.setItem("halal_dock_unpinned", JSON.stringify([...dockUnpinned]));
+  applyDockPins();
   document.getElementById("dock-context-menu").style.display = "none";
 }
 
-// File Manager Quick Look
-function initQuickLookKeyboard() {
-  const filesWin = document.getElementById("window-files");
-  
-  document.addEventListener("keydown", (e) => {
-    if (!filesWin.classList.contains("window-active-focus")) return;
-    
-    if (e.key === " " || e.code === "Space") {
-      e.preventDefault();
-      if (selectedFileName) {
-        const folder = filesDualPaneActive && activeFilesPane === "secondary" ? secondaryPaneFolder : primaryPaneFolder;
-        const fileObj = filesData[folder].find(f => f.name === selectedFileName);
-        if (fileObj) {
-          openQuickLookDirect(fileObj);
-        }
-      }
-    }
-  });
-}
-
-function openQuickLookDirect(fileObj) {
-  const overlay = document.getElementById("quick-look-overlay");
-  document.getElementById("ql-filename").textContent = fileObj.name;
-  document.getElementById("ql-meta-size").textContent = fileObj.size;
-  document.getElementById("ql-meta-date").textContent = fileObj.date;
-  
-  let typeLabel = "Generic Document";
-  let content = `Security Metadata Check:
-[Sandbox Level]: Isolated FUSE filesystem mount.
-[Telemetry Log]: Blocked 0 network egress calls.
-[Integrity Signature]: Verified SHA256 matches package standards.`;
-
-  if (fileObj.name.endsWith(".txt")) {
-    typeLabel = "Plain Text File";
-    content = `[File: ${fileObj.name}]\n\n` + 
-              `Welcome to Halal OS! This text file sits securely inside your home sandbox directory. You can edit configurations safely knowing no unauthorized telemetry transmits outside this user partition.`;
-  } else if (fileObj.name.endsWith(".pdf")) {
-    typeLabel = "PDF Document";
-    content = `[Mock PDF Reader Preview]\n\nDocument: ${fileObj.name}\nTotal Pages: 12\n\nThis is a local security preview. PDF plugins are sandboxed with zero socket access to prevent malicious code escalation vulnerabilities.`;
-  } else if (fileObj.name.endsWith(".xlsx")) {
-    typeLabel = "Spreadsheet Ledger";
-    content = `[Zakat Ledger Excel Preview]\n\n` +
-              `Nisab calculations Lunar Year 1446:\n` +
-              `- Total Cash Balance: $12,000.00\n` +
-              `- Total Gold holdings: 24g ($1,500.00)\n` +
-              `- Total Stock Equity: $3,000.00\n` +
-              `- Zakat Obligation: Met (exceeds gold threshold $5,420)\n` +
-              `- Total Zakat Due (2.5%): $412.50\n\n` +
-              `[End Sheet Partition. Encrypted locally]`;
-  } else if (fileObj.name.endsWith(".conf") || fileObj.name.endsWith(".db") || fileObj.name.endsWith(".xml")) {
-    typeLabel = "System Config File";
-    content = `[System Configuration Profile]\n\n` +
-              `# halalfire rule profile v2.0\n` +
-              `dns_resolver_doh = "https://dns.halalos.org/dns-query"\n` +
-              `telemetry_reporting = "off"\n` +
-              `mirror_signing_key_fingerprint = "E129 4F4A B430 918D"\n` +
-              `sandbox_isolation_strictness = "high"`;
-  }
-  
-  document.getElementById("ql-meta-type").textContent = typeLabel;
-  document.getElementById("ql-preview-content").textContent = content;
-  
-  overlay.style.display = "flex";
-}
-
-function closeQuickLook(e) {
-  if (e.target.id === "quick-look-overlay") {
-    document.getElementById("quick-look-overlay").style.display = "none";
-  }
-}
-
-function closeQuickLookDirect() {
-  document.getElementById("quick-look-overlay").style.display = "none";
-}
-
-// Terminal Tabs & splits
-function addNewTerminalTab() {
-  const newId = terminalTabs.length;
-  const tabTitle = `Kalam-${newId + 1}`;
-  terminalTabs.push({ id: newId, title: tabTitle });
-  
-  const tabsBar = document.querySelector(".terminal-tabs-bar");
-  const addBtn = tabsBar.querySelector(".terminal-tab-add");
-  
-  const newTab = document.createElement("div");
-  newTab.className = "terminal-tab";
-  newTab.id = `terminal-tab-${newId}`;
-  newTab.onclick = () => selectTerminalTab(newId);
-  newTab.innerHTML = `<i class="ti ti-terminal"></i> <span id="lbl-term-tab-${newId}">${tabTitle}</span> <div class="terminal-tab-close" onclick="closeTerminalTab(event, ${newId})"><i class="ti ti-x"></i></div>`;
-  
-  tabsBar.insertBefore(newTab, addBtn);
-  selectTerminalTab(newId);
-  showInshaNotification("Terminal Tab Created", `Opened session: ${tabTitle}`, "info");
-}
-
-// Tab closing handler
-function closeTerminalTab(e, id) {
-  e.stopPropagation();
-  if (terminalTabs.length <= 1) {
-    showInshaNotification("Terminal Close Blocked", "Must retain at least one console session active.", "warning");
-    return;
-  }
-  
-  const tabEl = document.getElementById(`terminal-tab-${id}`);
-  if (tabEl) tabEl.remove();
-  
-  terminalTabs = terminalTabs.filter(t => t.id !== id);
-  
-  if (activeTerminalTabId === id) {
-    const nextTab = terminalTabs[0];
-    selectTerminalTab(nextTab.id);
-  }
-}
-
-function selectTerminalTab(id) {
-  activeTerminalTabId = id;
-  document.querySelectorAll(".terminal-tab").forEach(tab => {
-    tab.classList.toggle("active", tab.id === `terminal-tab-${id}`);
-  });
-  
-  showInshaNotification("Tab Switched", `Active Session: Kalam-${id + 1}`, "info");
-}
-
-function splitTerminal(direction) {
-  terminalSplits++;
-  const container = document.getElementById("terminal-panes-container");
-  container.className = `terminal-panes-container split-${direction}`;
-  
-  const splitPane = document.createElement("div");
-  splitPane.className = "terminal-pane";
-  splitPane.id = `terminal-pane-split-${terminalSplits}`;
-  
-  const splitId = terminalSplits;
-  splitPane.innerHTML = `
-    <div class="terminal-wrapper" id="terminal-click-area-split-${splitId}" onclick="focusTerminalSplit(${splitId})">
-      <div class="terminal-banner">☪ KALAM SPLIT SESSION (${direction.toUpperCase()}-${splitId})
-Base: Debian Hardened Sandbox | Live Logs Egress
-Type 'help' to review parameters.
-      </div>
-      <div class="terminal-history" id="terminal-history-split-${splitId}"></div>
-      <div class="terminal-prompt-row">
-        <span class="terminal-prompt-symbol">halalos@split-kalam:~#</span>
-        <div class="terminal-input-wrapper">
-          <input type="text" class="terminal-input" id="terminal-text-input-split-${splitId}" autocomplete="off" spellcheck="false" onkeydown="handleTerminalSplitKey(event, ${splitId})">
-        </div>
-      </div>
-    </div>
-  `;
-  container.appendChild(splitPane);
-  showInshaNotification("Console Split Activated", `Arranged workspace splits: ${direction}`, "info");
-}
-
-function resetTerminalSplits() {
-  const container = document.getElementById("terminal-panes-container");
-  container.className = "terminal-panes-container";
-  
-  const pane0 = document.getElementById("terminal-pane-0");
-  container.innerHTML = "";
-  container.appendChild(pane0);
-  terminalSplits = 0;
-  
-  showInshaNotification("Console Splits Cleared", "Reset terminal view back to single console pane.", "info");
-}
-
-function focusTerminal(id = 0) {
-  const el = document.getElementById(`terminal-text-input-${id}`);
-  if (el) el.focus();
-}
-
-function focusTerminalSplit(splitId) {
-  const el = document.getElementById(`terminal-text-input-split-${splitId}`);
-  if (el) el.focus();
-}
-
-function handleTerminalSplitKey(e, splitId) {
-  const textInput = document.getElementById(`terminal-text-input-split-${splitId}`);
-  const val = textInput.value.trim();
-  
-  if (e.key === "Enter" && val !== "") {
-    executeTerminalSplitCommand(val, splitId);
-    textInput.value = "";
-  }
-}
-
-function executeTerminalSplitCommand(cmdText, splitId) {
-  const history = document.getElementById(`terminal-history-split-${splitId}`);
-  
-  const cmdLine = document.createElement("div");
-  cmdLine.className = "terminal-line";
-  cmdLine.innerHTML = `
-    <div class="terminal-prompt-row">
-      <span class="terminal-prompt-symbol">halalos@split-kalam:~#</span>
-      <span>${cmdText}</span>
-    </div>
-  `;
-  history.appendChild(cmdLine);
-
-  const responseBlock = document.createElement("div");
-  responseBlock.style.color = "#E4E4E4";
-  responseBlock.style.paddingLeft = "20px";
-  responseBlock.style.whiteSpace = "pre-wrap";
-  
-  const baseCmd = cmdText.split(" ")[0].toLowerCase();
-  
-  if (baseCmd === "help") {
-    responseBlock.textContent = `Split pane help summary:
-neofetch       Display system parameters.
-hadith         Print authentic hadith citation.
-clear          Reset log screen.`;
-  } else if (baseCmd === "neofetch") {
-    responseBlock.textContent = `OS: Halal OS 2.0.0 (Hardened Sandbox)\nUptime: 2h 18m\nDE: Halal Desktop Compositor (Wayland)`;
-  } else if (baseCmd === "hadith") {
-    const randomHadith = internalHadithDb[Math.floor(Math.random() * internalHadithDb.length)];
-    responseBlock.textContent = `Grading: ${randomHadith.grade}\n${randomHadith.text}`;
-  } else if (baseCmd === "clear") {
-    history.innerHTML = "";
-    return;
-  } else {
-    responseBlock.textContent = `command not found: ${baseCmd}. Type 'help' for guidelines.`;
-  }
-  
-  history.appendChild(responseBlock);
-  
-  const wrap = document.getElementById(`terminal-click-area-split-${splitId}`);
-  wrap.scrollTop = wrap.scrollHeight;
-}
-
 // Quran audio waveform
-function toggleQuranPlay() {
-  quranAudioPlaying = !quranAudioPlaying;
-  const btnIcon = document.getElementById("icon-quran-audio");
-  const playLbl = document.getElementById("lbl-quran-play");
-  const reciterSelect = document.getElementById("quran-reciter-select");
-  const reciterName = reciterSelect.options[reciterSelect.selectedIndex].text;
-  
-  if (quranAudioPlaying) {
-    btnIcon.className = "ti ti-player-pause";
-    playLbl.textContent = "Pause";
-    showInshaNotification("Recitation Started", `Playing audio recitation by ${reciterName}...`, "gold");
-    startWaveformAnimation();
-  } else {
-    btnIcon.className = "ti ti-player-play";
-    playLbl.textContent = "Listen";
-    showInshaNotification("Recitation Paused", "Audio stream paused.", "info");
-    stopWaveformAnimation();
-  }
-}
-
 function startWaveformAnimation() {
   const canvas = document.getElementById("quran-audio-wave");
   if (!canvas) return;
@@ -4583,63 +2138,6 @@ function stopWaveformAnimation() {
 }
 
 // Qibla Drag Rotator
-function initQiblaDragRotation() {
-  const knob = document.getElementById("qibla-drag-knob");
-  const wheel = document.getElementById("qibla-compass-wheel");
-  const needle = document.getElementById("qibla-needle");
-  
-  if (!knob || !wheel) return;
-  
-  let center = { x: 0, y: 0 };
-  
-  knob.addEventListener("mousedown", (e) => {
-    e.preventDefault();
-    isDraggingQibla = true;
-    
-    const rect = wheel.getBoundingClientRect();
-    center = {
-      x: rect.left + rect.width / 2,
-      y: rect.top + rect.height / 2
-    };
-    
-    document.body.style.cursor = "grabbing";
-  });
-  
-  document.addEventListener("mousemove", (e) => {
-    if (!isDraggingQibla) return;
-    
-    const angleRad = Math.atan2(e.clientY - center.y, e.clientX - center.x);
-    let angleDeg = Math.floor(angleRad * (180 / Math.PI)) + 90;
-    if (angleDeg < 0) angleDeg += 360;
-    
-    qiblaRotationAngle = angleDeg;
-    
-    wheel.style.transform = `rotate(${angleDeg}deg)`;
-    needle.style.transform = `rotate(${136 - angleDeg}deg)`;
-    
-    document.getElementById("lbl-qibla-angle").textContent = `Aligned Rotation Angle: ${angleDeg}°`;
-    
-    const targetAngle = 136;
-    if (Math.abs(angleDeg - targetAngle) < 3 || Math.abs(angleDeg - targetAngle) > 357) {
-      wheel.classList.add("active-lock");
-      document.getElementById("lbl-qibla-angle").innerHTML = `Kaaba Vector Lock achieved: <span style="color:var(--color-emerald-active); font-weight:700;">136° East</span> 🕋`;
-    } else {
-      wheel.classList.remove("active-lock");
-    }
-  });
-  
-  document.addEventListener("mouseup", () => {
-    if (isDraggingQibla) {
-      isDraggingQibla = false;
-      document.body.style.cursor = "default";
-      
-      if (wheel.classList.contains("active-lock")) {
-        showInshaNotification("Kaaba Locked", "Compass alignment locked directly towards Mecca. Prayers accepted.", "gold");
-      }
-    }
-  });
-}
-
 /* ==================== BRAND SYSTEM & DESIGN SYSTEM HANDLERS ==================== */
 
 // Motion Demo — replay animation on Replay button click
@@ -4855,114 +2353,13 @@ function initKeyboardNavigation() {
 
 
 // ===========================
-// SETTINGS TABS � New Handlers
+// SETTINGS TABS – New Handlers
 // ===========================
-function toggleNetworkWifi(on) {
-  showInsha(on ? '?? Wi-Fi enabled' : '?? Wi-Fi disabled', on ? 'success' : 'warning');
-  document.querySelectorAll('.net-wifi-item').forEach(i => { i.style.opacity = on ? '' : '0.4'; i.style.pointerEvents = on ? '' : 'none'; });
-}
-function toggleAirplaneMode(on) {
-  const t = document.getElementById('net-wifi-toggle');
-  if (on && t) { t.checked = false; toggleNetworkWifi(false); }
-  showInsha(on ? '?? Airplane Mode ON' : '?? Airplane Mode OFF', on ? 'warning' : 'success');
-}
-function toggleSettingsVPN(on) {
-  const s = document.getElementById('net-vpn-server');
-  const loc = s ? s.options[s.selectedIndex].text : 'Frankfurt (EU)';
-  showInsha(on ? `?? VPN � ${loc}` : '?? VPN disconnected', on ? 'success' : 'warning');
-}
-function scanNetworks() {
-  const btn = document.getElementById('btn-scan-wifi');
-  if (!btn) return;
-  btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader"></i> Scanning�';
-  setTimeout(() => { btn.disabled = false; btn.innerHTML = '<i class="ti ti-refresh"></i> Scan'; showInsha('?? 4 networks found','success'); }, 2000);
-}
-function connectWifi(el, ssid) {
-  document.querySelectorAll('.net-wifi-item').forEach(i => { i.classList.remove('active'); i.querySelectorAll('.tag-green').forEach(t => t.remove()); });
-  el.classList.add('active');
-  const b = document.createElement('span'); b.className = 'tag tag-green'; b.style.fontSize='9px'; b.textContent='Connected'; el.appendChild(b);
-  showInsha(`?? Connected to ${ssid}`, 'success');
-}
-function showProxyModal() { showInsha('?? Proxy � available in full release','warning'); }
-function initNetworkStats() {
-  setInterval(() => {
-    const u=document.getElementById('net-stat-up'), d=document.getElementById('net-stat-down'), p=document.getElementById('net-stat-ping'), b=document.getElementById('net-stat-blocked');
-    if(u) u.textContent=(Math.random()*5+0.5).toFixed(1);
-    if(d) d.textContent=(Math.random()*80+20).toFixed(1);
-    if(p) p.textContent=Math.floor(Math.random()*30+8);
-    if(b) b.textContent=(parseInt(b.textContent)||847)+Math.floor(Math.random()*3);
-  },3000);
-}
-function toggleBluetooth(on) { showInsha(on?'?? Bluetooth ON':'?? Bluetooth OFF', on?'success':'warning'); }
-function scanBluetooth() {
-  const btn=document.getElementById('btn-bt-scan'); if(!btn) return;
-  btn.disabled=true; btn.innerHTML='<i class="ti ti-loader"></i> Scanning�';
-  setTimeout(()=>{ btn.disabled=false; btn.innerHTML='<i class="ti ti-radar"></i> Scan'; showInsha('?? 2 devices found','success'); },2500);
-}
-function disconnectDevice(btn,name) {
-  const item=btn.closest('.bt-device-item');
-  if(item){item.style.opacity='0.5'; btn.textContent='Connect'; btn.onclick=function(){connectDevice(this,name);}; btn.className='btn btn-sm btn-primary';}
-  showInsha(`?? ${name} disconnected`,'warning');
-}
-function connectDevice(btn,name) {
-  const item=btn.closest('.bt-device-item');
-  if(item){item.style.opacity=''; btn.textContent='Disconnect'; btn.onclick=function(){disconnectDevice(this,name);}; btn.className='btn btn-sm';}
-  showInsha(`?? ${name} connected`,'success');
-}
-function pairDevice(btn,name) {
-  btn.textContent='Pairing�'; btn.disabled=true;
-  setTimeout(()=>{ btn.textContent='Paired ?'; btn.disabled=false; showInsha(`?? ${name} paired`,'success'); },1800);
-}
-function addPrinter() { showInsha('??? Printer setup � full release','warning'); }
-function applyFontScale(val) { const l=document.getElementById('a11y-font-label'); if(l) l.textContent=val+'%'; showInsha(`?? Font: ${val}%`,'success'); }
-function toggleHighContrast(on) {
-  if(on) document.documentElement.setAttribute('data-contrast','high'); else document.documentElement.removeAttribute('data-contrast');
-  showInsha(on?'?? High Contrast ON':'?? High Contrast OFF', on?'success':'warning');
-}
-function applyColorFilter(val) {
-  document.body.style.filter = val==='achromatopsia'?'grayscale(100%)':'none';
-  showInsha(val!=='none'?`??? Filter: ${val}`:'??? Filter removed','success');
-}
-function toggleMagnifier(on) { showInsha(on?'?? Magnifier ON (Super+=)':'?? Magnifier OFF', on?'success':'warning'); }
-function testScreenReader() {
-  if('speechSynthesis' in window){ const u=new SpeechSynthesisUtterance('Halal OS Screen Reader active'); u.rate=0.9; window.speechSynthesis.speak(u); }
-  showInsha('?? Screen Reader test�','success');
-}
-function toggleScreenReader(on) { showInsha(on?'?? Screen Reader ON':'?? Screen Reader OFF', on?'success':'warning'); }
-function toggleDND(on) { showInsha(on?'?? DND � Prayer alerts active':'?? Notifications on', on?'warning':'success'); }
-function cleanCache(type) { const s={system:'2.4 GB',thumbnails:'380 MB',logs:'156 MB'}; showInsha(`?? ${type} � ${s[type]||'?'} freed`,'success'); }
-function emptyTrash() { showInsha('??? Trash emptied � 840 MB freed','success'); }
-function manageSnapshots() { showInsha('?? Snapshot Manager�','success'); setTimeout(()=>openWindow('window-terminal'),600); }
-const _osUptimeStart = Date.now();
-function initAboutUptime() {
-  setInterval(()=>{
-    const el=document.getElementById('about-uptime'); if(!el) return;
-    const s=Math.floor((Date.now()-_osUptimeStart)/1000);
-    el.textContent=`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`;
-  },1000);
-}
-let _autoUpdateOn=true;
-function toggleAutoUpdate() {
-  _autoUpdateOn=!_autoUpdateOn;
-  const b=document.getElementById('btn-auto-update');
-  if(b) b.innerHTML=`<i class="ti ti-refresh"></i> Auto-Update: ${_autoUpdateOn?'ON':'OFF'}`;
-  showInsha(_autoUpdateOn?'?? Auto-updates ON':'?? Auto-updates OFF', _autoUpdateOn?'success':'warning');
-}
-function checkForUpdates() {
-  const el=document.getElementById('about-update-status'); if(!el) return;
-  el.innerHTML=`<div style="padding:8px;color:var(--color-gold)"><i class="ti ti-loader"></i> Checking�</div>`;
-  setTimeout(()=>{ el.innerHTML=`<div style="padding:8px;color:var(--color-emerald)"><i class="ti ti-check"></i> Up to date � v2.0.0</div>`; showInsha('? Up to date','success'); },2500);
-}
-function showLicense() { showInsha('?? MIT � Free open source software','success'); }
-function showPrivacyPolicy() { showInsha('?? No data. No telemetry. No tracking. Ever.','success'); }
-function showCredits() { showInsha('?? Linux, GTK4, Rust, Go, Ollama, AntiGravity AI','success'); }
-function showUpdateNotes() { openWindow('window-terminal'); }
-function openGitHub() { openWindow('window-browser'); showInsha('?? github.com/ahmedfawzyjr/Halal-OS','success'); }
-
-setTimeout(() => { initNetworkStats(); initAboutUptime(); }, 1000);
-
+function showLicense() { showInsha('MIT – Free open source software','success'); }
+function showPrivacyPolicy() { showInsha('Nothing is sent without your choice. See SECURITY.md.','success'); }
+function showCredits() { showInsha('Linux, Debian, KDE Plasma, Chromium, Rust, Go, Python','success'); }
 // ================================================================
-// HALAL OS � COMPREHENSIVE KEYBOARD NAVIGATION, ARIA & A11Y ENGINE
+// HALAL OS – COMPREHENSIVE KEYBOARD NAVIGATION, ARIA & A11Y ENGINE
 // Phase: Accessibility 25?100%, Keyboard Nav 30?100%, Mobile 40?100%
 // ================================================================
 
@@ -4972,7 +2369,7 @@ setTimeout(() => { initNetworkStats(); initAboutUptime(); }, 1000);
 const kbdShortcuts = {
   // Super key shortcuts (simulated with Meta or Ctrl+Shift on web)
   'f': () => openWindow('window-files'),
-  't': () => openWindow('window-terminal'),
+  't': () => launchApp('terminal'),
   'b': () => openWindow('window-browser'),
   ',': () => openWindow('window-settings'),
   'i': () => openWindow('window-islamic'),
@@ -5154,7 +2551,7 @@ function trapFocus(element) {
 }
 
 /* ---------------------------------------------------------------
-   ARIA LIVE REGION � Announce dynamic changes to screen readers
+   ARIA LIVE REGION – Announce dynamic changes to screen readers
    --------------------------------------------------------------- */
 function initAriaLiveRegion() {
   if (document.getElementById('aria-live-region')) return;
@@ -5175,7 +2572,7 @@ function announceToScreenReader(message, priority = 'polite') {
 }
 
 /* ---------------------------------------------------------------
-   ARIA ATTRIBUTES � Dynamically update interactive elements
+   ARIA ATTRIBUTES – Dynamically update interactive elements
    --------------------------------------------------------------- */
 function initDynamicARIA() {
   // Add ARIA labels to all dock items that don't have them
@@ -5364,151 +2761,6 @@ function initTouchEnhancements() {
 
 
 // ================================================================
-// HALAL CLOUD � Window Handler Functions
-// ================================================================
-
-function selectCloudTab(tab) {
-  document.querySelectorAll('.cloud-nav-btn').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.cloud-tab-panel').forEach(p => p.style.display = 'none');
-  const btn = document.querySelector(`[data-cloud-tab="${tab}"]`);
-  const panel = document.getElementById(`cloud-tab-${tab}`);
-  if (btn) btn.classList.add('active');
-  if (panel) {
-    panel.style.display = tab === 'messages' ? 'block' : (tab === 'drive' ? 'flex' : 'block');
-    if (tab === 'drive') panel.style.flexDirection = 'column';
-    if (tab === 'sync') initSyncAnimation();
-  }
-  announceToScreenReader && announceToScreenReader(`Halal Cloud: ${tab} tab opened`);
-}
-
-function initSyncAnimation() {
-  let pct = 67;
-  const bar = document.getElementById('cloud-upload-bar');
-  const pctEl = document.getElementById('cloud-upload-pct');
-  const interval = setInterval(() => {
-    pct = Math.min(100, pct + Math.random() * 2);
-    if (bar) bar.style.width = pct + '%';
-    if (pctEl) pctEl.textContent = Math.floor(pct) + '%';
-    if (pct >= 100) {
-      clearInterval(interval);
-      if (pctEl) pctEl.textContent = 'Complete';
-      showInsha('?? Family_Eid_2026.mp4 � Upload complete!', 'success');
-    }
-  }, 1800);
-}
-
-function searchCloudFiles(query) {
-  const rows = document.querySelectorAll('.cloud-file-row');
-  rows.forEach(row => {
-    const name = row.querySelector('div div')?.textContent?.toLowerCase() || '';
-    row.style.display = name.includes(query.toLowerCase()) ? '' : 'none';
-  });
-}
-
-async function uploadToCloud() {
-  showInsha('☁️ Uploading... Encrypting with AES-256 before transfer', 'success');
-  if (window.halalSystemBridge && typeof window.halalSystemBridge.syncCloudPush === "function") {
-    try {
-      await window.halalSystemBridge.syncCloudPush({
-        type: "file_upload",
-        timestamp: new Date().toISOString(),
-        encryption: "AES-256-GCM"
-      });
-    } catch (e) {
-      console.warn("Cloud sync push fallback:", e);
-    }
-  }
-  setTimeout(() => showInsha('🔒 Upload complete — E2E Encrypted & Synced', 'success'), 2500);
-}
-
-function createCloudFolder() {
-  const name = prompt('New folder name:') || 'New Folder';
-  showInsha(`?? Folder "${name}" created in Halal Cloud`, 'success');
-}
-
-function cloudNavHome() {
-  document.getElementById('cloud-path').textContent = 'My Drive';
-  showInsha('?? Navigated to root', 'success');
-}
-
-function openCloudFile(name, type) {
-  showInsha(`?? Opening ${name} (${type}) from Halal Cloud�`, 'success');
-}
-
-function selectContact(el, name) {
-  document.querySelectorAll('.cloud-contact').forEach(c => c.classList.remove('active'));
-  el.classList.add('active');
-  const nameEl = document.getElementById('cloud-chat-name');
-  if (nameEl) nameEl.textContent = name;
-}
-
-async function sendCloudMessage() {
-  const input = document.getElementById('cloud-msg-input');
-  const area = document.getElementById('cloud-messages-area');
-  if (!input || !area || !input.value.trim()) return;
-  const msg = input.value.trim();
-  const div = document.createElement('div');
-  div.style.cssText = 'display:flex;gap:8px;justify-content:flex-end';
-  div.innerHTML = `<div style="background:var(--color-emerald);color:white;padding:8px 12px;border-radius:12px 12px 2px 12px;font-size:12px;max-width:70%">${msg}</div>`;
-  area.appendChild(div);
-  area.scrollTop = area.scrollHeight;
-  input.value = '';
-
-  // Synchronize with local cloud daemon if available
-  if (window.halalSystemBridge && typeof window.halalSystemBridge.syncCloudPush === "function") {
-    try {
-      await window.halalSystemBridge.syncCloudPush({
-        type: "chat_message",
-        text: msg,
-        timestamp: new Date().toISOString()
-      });
-    } catch (e) {
-      console.warn("Cloud chat push fallback:", e);
-    }
-  }
-
-  // Simulated reply
-  setTimeout(() => {
-    const reply = document.createElement('div');
-    reply.style.cssText = 'display:flex;gap:8px;';
-    reply.innerHTML = `<div style="width:24px;height:24px;border-radius:50%;background:rgba(27,94,32,0.3);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0">M</div><div style="background:rgba(255,255,255,0.06);padding:8px 12px;border-radius:12px 12px 12px 2px;font-size:12px;max-width:70%">JazakAllah khair! 🤲</div>`;
-    area.appendChild(reply);
-    area.scrollTop = area.scrollHeight;
-  }, 1200);
-}
-
-function startBackup() {
-  const btn = event.target.closest('button');
-  if (btn) { btn.innerHTML = '<i class="ti ti-loader"></i> Backing up�'; btn.disabled = true; }
-  setTimeout(() => {
-    if (btn) { btn.innerHTML = '<i class="ti ti-refresh"></i> Backup Now'; btn.disabled = false; }
-    showInsha('?? Backup complete � 4.2 GB encrypted to Halal Cloud', 'success');
-  }, 3000);
-}
-
-function restoreBackup(date) {
-  showInsha(`?? Restore from ${date} � feature available in full release`, 'warning');
-}
-
-function revokeApp(app) {
-  showInsha(`?? ${app} � access revoked from Halal ID`, 'warning');
-}
-
-function exportEncryptionKey() {
-  showInsha('?? Encryption key export � requires 2FA verification in full release', 'warning');
-}
-
-function viewAuditLog() {
-  showInsha('?? Audit Log: 24 events this week � No unauthorized access detected', 'success');
-}
-
-function upgradeCloudStorage() {
-  showInsha('?? Upgrade to Halal Cloud Pro � 2TB for $4.99/mo. Coming soon!', 'success');
-}
-
-
-
-// ================================================================
 // SOUND ENGINE & CUSTOM CURSOR INTERACTIVITY
 // ================================================================
 let audioContext = null;
@@ -5590,6 +2842,7 @@ function playWindowCloseSound() {
 }
 
 function playNotificationChime() {
+  if (typeof access !== "undefined" && !access.sound) return;
   try {
     const ctx = getAudioContext();
     const now = ctx.currentTime;
@@ -5677,196 +2930,6 @@ function initCustomCursor() {
 // 4. Prayer Times & Hijri Calendar Engine
 // ================================================================
 
-/* --- 1. QURAN SURAH DATASET (11 Surahs in Uthmani Script + Tafsir) --- */
-const SURAH_DATA = {
-  1: {
-    id: 1,
-    name_en: "Al-Fatiha",
-    name_ar: "الفاتحة",
-    title: "Surah Al-Fatiha (سورة الفاتحة)",
-    type: "Meccan",
-    total_verses: 7,
-    verses: [
-      { number: 1, text_ar: "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ", text_en: "In the name of Allah, the Entirely Merciful, the Especially Merciful.", tafsir: "The opening of the Quran and the greatest Surah, encapsulating all fundamental Islamic theology and servitude." },
-      { number: 2, text_ar: "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ", text_en: "[All] praise is [due] to Allah, Lord of the worlds.", tafsir: "Praise belongs unconditionally to the Creator and Sustainer of all existence." },
-      { number: 3, text_ar: "ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ", text_en: "The Entirely Merciful, the Especially Merciful.", tafsir: "Ar-Rahman is general mercy for all creation; Ar-Raheem is specific mercy for the believers." },
-      { number: 4, text_ar: "مَـٰلِكِ يَوْمِ ٱلدِّينِ", text_en: "Sovereign of the Day of Recompense.", tafsir: "Absolute ruler and judge on the Day of Resurrection where justice is fully rendered." },
-      { number: 5, text_ar: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", text_en: "It is You we worship and You we ask for help.", tafsir: "The core covenant of Tawhid: devotion exclusively to Allah and seeking assistance only from Him." },
-      { number: 6, text_ar: "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ", text_en: "Guide us to the straight path.", tafsir: "Supplication for steadfastness upon the upright way of divine truth." },
-      { number: 7, text_ar: "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ", text_en: "The path of those upon whom You have bestowed favor, not of those who have evoked [Your] anger or of those who are astray.", tafsir: "The path of prophets and the righteous, avoiding rebellion and misguidance." }
-    ]
-  },
-  2: {
-    id: 2,
-    name_en: "Al-Baqarah (Key Ayat)",
-    name_ar: "البقرة (آيات مختارة)",
-    title: "Surah Al-Baqarah - Ayat Al-Kursi & Amanar-Rasul (سورة البقرة)",
-    type: "Medinan",
-    total_verses: 3,
-    verses: [
-      { number: 255, text_ar: "اللَّهُ لَا إِلَـٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ", text_en: "Allah - there is no deity except Him, the Ever-Living, the Sustainer of [all] existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.", tafsir: "Ayat Al-Kursi (The Throne Verse) is the greatest verse in the Holy Quran, containing ten independent divine attributes of majesty." },
-      { number: 285, text_ar: "آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ ۚ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ ۚ وَقَالُوا سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ", text_en: "The Messenger has believed in what was revealed to him from his Lord, and [so have] the believers. All of them have believed in Allah and His angels and His books and His messengers, [saying], 'We make no distinction between any of His messengers.' And they say, 'We hear and we obey. [We seek] Your forgiveness, our Lord, and to You is the [final] destination.'", tafsir: "First of the two concluding verses of Al-Baqarah, declaring the complete articles of Islamic faith and obedience." },
-      { number: 286, text_ar: "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَا إِن نَّسِينَا أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ ۖ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا ۚ أَنتَ مَوْلَانَا فَانصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ", text_en: "Allah does not charge a soul except [with that within] its capacity. It will have [the consequence of] what [good] it gained, and it will bear [the consequence of] what [evil] it earned. 'Our Lord, do not impose blame upon us if we have forgotten or erred. Our Lord, and lay not upon us a burden like that which You laid upon those before us. Our Lord, and burden us not with that which we have no ability to bear. And pardon us; and forgive us; and have mercy upon us. You are our protector, so give us victory over the disbelieving people.'", tafsir: "The profound closing supplication affirming divine mercy, individual accountability, and seeking refuge and victory in Allah." }
-    ]
-  },
-  36: {
-    id: 36,
-    name_en: "Ya-Sin",
-    name_ar: "يس",
-    title: "Surah Ya-Sin - Verses 1-12 (سورة يس)",
-    type: "Meccan",
-    total_verses: 12,
-    verses: [
-      { number: 1, text_ar: "يسٓ", text_en: "Ya, Seen.", tafsir: "Disjointed letters (Al-Muqatta'at), Allah alone knows their definitive wisdom, pointing to the miraculous nature of the Quran." },
-      { number: 2, text_ar: "وَٱلْقُرْءَانِ ٱلْحَكِيمِ", text_en: "By the wise Qur'an.", tafsir: "An oath by the Quran which is filled with divine wisdom, clear legislation, and undeniable proof." },
-      { number: 3, text_ar: "إِنَّكَ لَمِنَ ٱلْمُرْسَلِينَ", text_en: "Indeed you, [O Muhammad], are from among the messengers,", tafsir: "Direct confirmation from Allah affirming the true prophethood of Muhammad (peace be upon him)." },
-      { number: 4, text_ar: "عَلَىٰ صِرَٰطٍ مَّسْتَقِيمٍ", text_en: "On a straight path.", tafsir: "Established upon the true religion and straight creed." },
-      { number: 5, text_ar: "تَنزِيلَ ٱلْعَزِيزِ ٱلرَّحِيمِ", text_en: "[This is] a revelation of the Exalted in Might, the Merciful,", tafsir: "The Quran descended from the Almighty in retribution and Merciful to His faithful servants." },
-      { number: 6, text_ar: "لِتُنذِرَ قَوْمًا مَّآ أُنذِرَ ءَابَآؤُهُمْ فَهُمْ غَـٰفِلُونَ", text_en: "That you may warn a people whose forefathers were not warned, so they are unaware.", tafsir: "Sent to warn the Arabs who had not received a recent prophet, living in heedlessness." },
-      { number: 7, text_ar: "لَقَدْ حَقَّ ٱلْقَوْلُ عَلَىٰٓ أَكْثَرِهِمْ فَهُمْ لَا يُؤْمِنُونَ", text_en: "Already the word has come into effect upon most of them, so they do not believe.", tafsir: "The divine decree of punishment became deserved due to their persistent rejection." },
-      { number: 8, text_ar: "إِنَّا جَعَلْنَا فِىٓ أَعْنَـٰقِهِمْ أَغْلَـٰلًا فَهِىَ إِلَى ٱلْأَذْقَانِ فَهُم مُّقْمَحُونَ", text_en: "Indeed, We have put shackles on their necks, and they are to their chins, so their heads are held up.", tafsir: "A vivid depiction of spiritual blindness and arrogance that impedes bowing to truth." },
-      { number: 9, text_ar: "وَجَعَلْنَا مِنۢ بَيْنِ أَيْدِيهِمْ سَدًّا وَمِنْ خَلْفِهِمْ سَدًّا فَأَغْشَيْنَـٰهُمْ فَهُمْ لَا يُبْصِرُونَ", text_en: "And We have put before them a barrier and behind them a barrier and covered them, so they do not see.", tafsir: "Spiritual barrier and covering preventing stubborn deniers from observing divine signs." },
-      { number: 10, text_ar: "وَسَوَآءٌ عَلَيْهِمْ ءَأَنذَرْتَهُمْ أَمْ لَمْ تُنذِرْهُمْ لَا يُؤْمِنُونَ", text_en: "And it is all the same for them whether you warn them or do not warn them - they will not believe.", tafsir: "Warning will only benefit those who have an open heart to divine revelation." },
-      { number: 11, text_ar: "إِنَّمَا تُنذِرُ مَنِ ٱتَّبَعَ ٱلذِّكْرَ وَخَشِىَ ٱلرَّحْمَـٰنَ بِٱلْغَيْبِ ۖ فَبَشِّرْهُ بِمَغْفِرَةٍ وَأَجْرٍ كَرِيمٍ", text_en: "You can only warn one who follows the message and fears the Most Merciful unseen. So give him good tidings of forgiveness and noble reward.", tafsir: "Rejoice those who follow the Quran and fear Allah inwardly with glad tidings of paradise." },
-      { number: 12, text_ar: "إِنَّا نَحْنُ نُحْىِ ٱلْمَوْتَىٰ وَنَكْتُبُ مَا قَدَّمُوا۟ وَءَاثَـٰرَهُمْ ۚ وَكُلَّ شَىْءٍ أَحْصَيْنَـٰهُ فِىٓ إِمَامٍ مُّبِينٍ", text_en: "Indeed, it is We who bring the dead to life and record what they have put forth and what they left behind, and all things We have enumerated in a clear register.", tafsir: "Affirmation of resurrection and the preservation of every deed and legacy in the Preserved Tablet." }
-    ]
-  },
-  55: {
-    id: 55,
-    name_en: "Ar-Rahman",
-    name_ar: "الرحمن",
-    title: "Surah Ar-Rahman - Verses 1-16 (سورة الرحمن)",
-    type: "Medinan",
-    total_verses: 16,
-    verses: [
-      { number: 1, text_ar: "ٱلرَّحْمَـٰنُ", text_en: "The Most Merciful", tafsir: "Allah opens with His great name expressing boundless grace." },
-      { number: 2, text_ar: "عَلَّمَ ٱلْقُرْءَانَ", text_en: "Taught the Qur'an,", tafsir: "The greatest gift to mankind is teaching them the Noble Quran." },
-      { number: 3, text_ar: "خَلَقَ ٱلْإِنسَـٰنَ", text_en: "Created man,", tafsir: "Brought human beings into existence with perfect design." },
-      { number: 4, text_ar: "عَلَّمَهُ ٱلْبَيَانَ", text_en: "[And] taught him eloquence.", tafsir: "Endowed humanity with clear speech, intellect, and expression." },
-      { number: 5, text_ar: "ٱلشَّمْسُ وَٱلْقَمَرُ بِحُسْبَانٍ", text_en: "The sun and the moon [move] by precise calculation,", tafsir: "Celestial precision running in ordained mathematical orbits." },
-      { number: 6, text_ar: "وَٱلنَّجْمُ وَٱلشَّجَرُ يَسْجُدَانِ", text_en: "And the stars and trees prostrate.", tafsir: "All creation submits obediently to their Lord." },
-      { number: 7, text_ar: "وَٱلسَّمَآءَ رَفَعَهَا وَوَضَعَ ٱلْمِيزَانَ", text_en: "And the heaven He raised and imposed the balance", tafsir: "Elevated the cosmos and instituted balance and justice." },
-      { number: 8, text_ar: "أَلَّا تَطْغَوْا۟ فِى ٱلْمِيزَانِ", text_en: "That you not transgress within the balance.", tafsir: "Ordering fair dealings and prohibiting injustice." },
-      { number: 9, text_ar: "وَأَقِيمُوا۟ ٱلْوَزْنَ بِٱلْقِسْطِ وَلَا تُخْسِرُوا۟ ٱلْمِيزَانَ", text_en: "And establish weight in justice and do not make deficient the balance.", tafsir: "Maintain equity in all transactions." },
-      { number: 10, text_ar: "وَٱلْأَرْضَ وَضَعَهَا لِلْأَنَامِ", text_en: "And the earth He laid [out] for the creatures.", tafsir: "Made the earth habitable and fertile for all living creatures." },
-      { number: 11, text_ar: "فِيهَا فَـٰكِهَةٌ وَٱلنَّخْلُ ذَاتُ ٱلْأَكْمَامِ", text_en: "Therein is fruit and palm trees having sheaths [of dates]", tafsir: "Providing diverse fruits, dates, and nourishment." },
-      { number: 12, text_ar: "وَٱلْحَبُّ ذُو ٱلْعَصْفِ وَٱلرَّيْحَانُ", text_en: "And grain having husks and scented plants.", tafsir: "Grains for food and sweet-scented plants for joy." },
-      { number: 13, text_ar: "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ", text_en: "So which of the favors of your Lord would you deny?", tafsir: "The profound refrain addressed to mankind and jinn reminding them of countless divine blessings." },
-      { number: 14, text_ar: "خَلَقَ ٱلْإِنسَـٰنَ مِن صَلْصَـٰلٍ كَٱلْفَخَّارِ", text_en: "He created man from clay like [that of] pottery.", tafsir: "Describing the physical origin of humanity from dried clay." },
-      { number: 15, text_ar: "وَخَلَقَ ٱلْجَآنَّ مِن مَّارِجٍ مِّن نَّارٍ", text_en: "And He created the jinn from a smokeless flame of fire.", tafsir: "Describing the creation of the jinn world from smokeless fire." },
-      { number: 16, text_ar: "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ", text_en: "So which of the favors of your Lord would you deny?", tafsir: "Reiterating acknowledgment of divine mastery and grace." }
-    ]
-  },
-  67: {
-    id: 67,
-    name_en: "Al-Mulk",
-    name_ar: "الملك",
-    title: "Surah Al-Mulk - Verses 1-10 (سورة الملك)",
-    type: "Meccan",
-    total_verses: 10,
-    verses: [
-      { number: 1, text_ar: "تَبَـٰرَكَ ٱلَّذِى بِيَدِهِ ٱلْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَىْءٍ قَدِيرٌ", text_en: "Blessed is He in whose hand is dominion, and He is over all things competent -", tafsir: "Exalted is Allah, the Absolute Sovereign of the universe possessing complete omnipotence." },
-      { number: 2, text_ar: "ٱلَّذِى خَلَقَ ٱلْمَوْتَ وَٱلْحَيَوٰةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًا ۚ وَهُوَ ٱلْعَزِيزُ ٱلْغَفُورُ", text_en: "[He] who created death and life to test you [as to] which of you is best in deed - and He is the Exalted in Might, the Forgiving -", tafsir: "Life and death are ordained to test moral sincerity and devotion in action." },
-      { number: 3, text_ar: "ٱلَّذِى خَلَقَ سَبْعَ سَمَـٰوَٰتٍ طِبَاقًا ۖ مَّا تَرَىٰ فِى خَلْقِ ٱلرَّحْمَـٰنِ مِن تَفَـٰوُتٍ ۖ فَٱرْجِعِ ٱلْبَصَرَ هَلْ تَرَىٰ مِن فُطُورٍ", text_en: "[And] who created seven heavens in layers. You do not see in the creation of the Most Merciful any inconsistency. So return [your] vision [to the sky]; do you see any breaks?", tafsir: "The cosmos is created with supreme flawlessness and harmony without cracks or defects." },
-      { number: 4, text_ar: "ثُمَّ ٱرْجِعِ ٱلْبَصَرَ كَرَّتَيْنِ يَنقَلِبْ إِلَيْكَ ٱلْبَصَرُ خَاسِئًا وَهُوَ حَسِيرٌ", text_en: "Then return [your] vision twice again. [Your] vision will return to you humbled while it is fatigued.", tafsir: "Even if scrutinized repeatedly, the observer finds only awe-inspiring perfection." },
-      { number: 5, text_ar: "وَلَقَدْ زَيَّنَّا ٱلسَّمَآءَ ٱلدُّنْيَا بِمَصَـٰبِيحَ وَجَعَلْنَـٰهَا رُجُومًا لِّلشَّيَـٰطِينِ ۖ وَأَعْتَدْنَا لَهُمْ عَذَابَ ٱلسَّعِيرِ", text_en: "And We have certainly beautified the nearest heaven with stars and have made [from] them missiles to drive away the devils and have prepared for them the punishment of the Blaze.", tafsir: "Stars serve as celestial beauty, navigation guidance, and protection." },
-      { number: 6, text_ar: "وَلِلَّذِينَ كَفَرُوا۟ بِرَبِّهِمْ عَذَابُ جَهَنَّمَ ۖ وَبِئْسَ ٱلْمَصِيرُ", text_en: "And for those who disbelieved in their Lord is the punishment of Hell, and wretched is the destination.", tafsir: "Consequence awaiting those who obstinately reject their Creator." },
-      { number: 7, text_ar: "إِذَآ أُلْقُوا۟ فِيهَا سَمِعُوا۟ لَهَا شَهِيقًا وَهِىَ تَفُورُ", text_en: "When they are thrown into it, they hear from it a [dreadful] inhaling while it boils up.", tafsir: "Depiction of the terrifying roar of Hellfire." },
-      { number: 8, text_ar: "تَكَادُ تَمَيَّزُ مِنَ ٱلْغَيْظِ ۖ كُلَّمَآ أُلْقِىَ فِيهَا فَوْجٌ سَأَلَهُمْ خَزَنَتُهَآ أَلَمْ يَأْتِكُمْ نَذِيرٌ", text_en: "It almost bursts with rage. Every time a company is thrown into it, its keepers ask them, 'Did there not come to you a warner?'", tafsir: "Angels question inmates confirming that clear divine messengers had indeed arrived." },
-      { number: 9, text_ar: "قَالُوا۟ بَلَىٰ قَدْ جَآءَنَا نَذِيرٌ فَكَذَّبْنَا وَقُلْنَا مَا نَزَّلَ ٱللَّهُ مِن شَىْءٍ إِنْ أَنتُمْ إِلَّا فِى ضَلَـٰلٍ كَبِيرٍ", text_en: "They will say, 'Yes, a warner had come to us, but we denied and said, \"Allah has not sent down anything. You are not except in great error.\"'", tafsir: "Honest admission of past arrogance and denial of truth in worldly life." },
-      { number: 10, text_ar: "وَقَالُوا۟ لَوْ كُنَّا نَسْمَعُ أَوْ نَعْقِلُ مَا كُنَّا فِىٓ أَصْحَـٰبِ ٱلسَّعِيرِ", text_en: "And they will say, 'If only we had been listening or reasoning, we would not be among the companions of the Blaze.'", tafsir: "Expressing remorse over not applying rational thought and sincere listening to divine guidance." }
-    ]
-  },
-  103: {
-    id: 103,
-    name_en: "Al-Asr",
-    name_ar: "العصر",
-    title: "Surah Al-Asr (سورة العصر)",
-    type: "Meccan",
-    total_verses: 3,
-    verses: [
-      { number: 1, text_ar: "وَٱلْعَصْرِ", text_en: "By time,", tafsir: "An oath by the passage of time which witnesses the deeds of mankind." },
-      { number: 2, text_ar: "إِنَّ ٱلْإِنسَـٰنَ لَفِى خُسْرٍ", text_en: "Indeed, mankind is in loss,", tafsir: "Every human is inherently in loss and depletion of life capital." },
-      { number: 3, text_ar: "إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّـٰلِحَـٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ", text_en: "Except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience.", tafsir: "The four pillars of salvation: sound faith, righteous action, mutual counsel to truth, and patient perseverance." }
-    ]
-  },
-  108: {
-    id: 108,
-    name_en: "Al-Kawthar",
-    name_ar: "الكوثر",
-    title: "Surah Al-Kawthar (سورة الكوثر)",
-    type: "Meccan",
-    total_verses: 3,
-    verses: [
-      { number: 1, text_ar: "إِنَّآ أَعْطَيْنَـٰكَ ٱلْكَوْثَرَ", text_en: "Indeed, We have granted you, [O Muhammad], al-Kawthar.", tafsir: "Al-Kawthar represents immense goodness and the blessed celestial river in Paradise granted to the Prophet." },
-      { number: 2, text_ar: "فَصَلِّ لِرَبِّكَ وَٱنْحَرْ", text_en: "So pray to your Lord and sacrifice [to Him alone].", tafsir: "Direct command to offer prayer and sacrifice exclusively to Allah in gratitude." },
-      { number: 3, text_ar: "إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ", text_en: "Indeed, your enemy is the one cut off.", tafsir: "Those who hate the Prophet are the ones truly severed from divine mercy and noble legacy." }
-    ]
-  },
-  109: {
-    id: 109,
-    name_en: "Al-Kafirun",
-    name_ar: "الكافرون",
-    title: "Surah Al-Kafirun (سورة الكافرون)",
-    type: "Meccan",
-    total_verses: 6,
-    verses: [
-      { number: 1, text_ar: "قُلْ يَـٰٓأَيُّهَا ٱلْكَـٰفِرُونَ", text_en: "Say, 'O disbelievers,", tafsir: "Direct address distinguishing the monotheistic creed from falsehood." },
-      { number: 2, text_ar: "لَآ أَعْبُدُ مَا تَعْبُدُونَ", text_en: "I do not worship what you worship.", tafsir: "Complete disavowal of idol worship and compromise in faith." },
-      { number: 3, text_ar: "وَلَآ أَنتُمْ عَـٰبِدُونَ مَآ أَعْبُدُ", text_en: "Nor are you worshippers of what I worship.", tafsir: "Clarifying the fundamental divergence in true worship." },
-      { number: 4, text_ar: "وَلَآ أَنَا۠ عَابِدٌۭ مَّا عَبَدتُّمْ", text_en: "Nor will I be a worshipper of what you worship.", tafsir: "Reaffirming unwavering commitment to Islamic monotheism." },
-      { number: 5, text_ar: "وَلَآ أَنتُمْ عَـٰبِدُونَ مَآ أَعْبُدُ", text_en: "Nor will you be worshippers of what I worship.", tafsir: "Reiterating complete spiritual distinction." },
-      { number: 6, text_ar: "لَكُمْ دِينُكُمْ وَلِىَ دِينِ", text_en: "For you is your religion, and for me is my religion.'", tafsir: "Declaration of freedom of conscience and firm adherence to the divine religion." }
-    ]
-  },
-  112: {
-    id: 112,
-    name_en: "Al-Ikhlas",
-    name_ar: "الإخلاص",
-    title: "Surah Al-Ikhlas (سورة الإخلاص)",
-    type: "Meccan",
-    total_verses: 4,
-    verses: [
-      { number: 1, text_ar: "قُلْ هُوَ ٱللَّهُ أَحَدٌ", text_en: "Say, 'He is Allah, [who is] One,", tafsir: "Declaration of absolute uniqueness, singularity, and indivisibility of God." },
-      { number: 2, text_ar: "ٱللَّهُ ٱلصَّمَدُ", text_en: "Allah, the Eternal Refuge.", tafsir: "As-Samad: the Self-Sufficient Master upon whom all creation depends while He depends on none." },
-      { number: 3, text_ar: "لَمْ يَلِدْ وَلَمْ يُولَدْ", text_en: "He neither begets nor is born,", tafsir: "Transcendent above reproduction, physical ancestry, or offspring." },
-      { number: 4, text_ar: "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ", text_en: "Nor is there to Him any equivalent.'", tafsir: "Nothing in creation is comparable or equal to Allah in essence, attributes, or actions." }
-    ]
-  },
-  113: {
-    id: 113,
-    name_en: "Al-Falaq",
-    name_ar: "الفلق",
-    title: "Surah Al-Falaq (سورة الفلق)",
-    type: "Meccan",
-    total_verses: 5,
-    verses: [
-      { number: 1, text_ar: "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ", text_en: "Say, 'I seek refuge in the Lord of daybreak", tafsir: "Seeking protection with the Lord who cleaves the dawn from the dark night." },
-      { number: 2, text_ar: "مِن شَرِّ مَا خَلَقَ", text_en: "From the evil of that which He created", tafsir: "Refuge from all perils and harms existing among creations." },
-      { number: 3, text_ar: "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ", text_en: "And from the evil of darkness when it settles", tafsir: "Refuge from nocturnal evils and hidden dangers of the night." },
-      { number: 4, text_ar: "وَمِن شَرِّ ٱلنَّفَّـٰثَـٰتِ فِى ٱلْعُقَدِ", text_en: "And from the evil of the blowers in knots", tafsir: "Protection from witchcraft, sorcery, and divisive malice." },
-      { number: 5, text_ar: "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ", text_en: "And from the evil of an envier when he envies.'", tafsir: "Protection from jealousy, the evil eye, and destructive envy." }
-    ]
-  },
-  114: {
-    id: 114,
-    name_en: "An-Nas",
-    name_ar: "الناس",
-    title: "Surah An-Nas (سورة الناس)",
-    type: "Meccan",
-    total_verses: 6,
-    verses: [
-      { number: 1, text_ar: "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ", text_en: "Say, 'I seek refuge in the Lord of mankind,", tafsir: "Seeking sanctuary in the Cherisher and Guardian of all humanity." },
-      { number: 2, text_ar: "مَلِكِ ٱلنَّاسِ", text_en: "The Sovereign of mankind,", tafsir: "The True Sovereign King who exercises supreme authority over humanity." },
-      { number: 3, text_ar: "إِلَـٰهِ ٱلنَّاسِ", text_en: "The God of mankind,", tafsir: "The only Deity worthy of worship by all people." },
-      { number: 4, text_ar: "مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ", text_en: "From the evil of the retreating whisperer -", tafsir: "Protection from Satan who whispers suggestions and withdraws when Allah is remembered." },
-      { number: 5, text_ar: "ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ", text_en: "Who whispers into the breasts of mankind -", tafsir: "Targeting the hearts and souls with doubt, desire, and confusion." },
-      { number: 6, text_ar: "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ", text_en: "From among the jinn and mankind.'", tafsir: "Warning against corrupting whisperers among both spiritual jinn and human companions." }
-    ]
-  }
-};
-
-/* --- Reciter CDN Mapping for EveryAyah CDN --- */
 const RECITERS_MAP = {
   alafasy: { name: "Mishary Alafasy", dir: "Alafasy_128kbps" },
   abdulbasit: { name: "Abdul Basit (Murattal)", dir: "Abdul_Basit_Murattal_192kbps" },
@@ -5914,10 +2977,19 @@ function initQuranAudioElement() {
     });
 
     quranPlayerState.audio.addEventListener('error', (e) => {
-      console.warn("EveryAyah CDN stream error/offline, activating WebAudio harmonic synth fallback:", e);
-      playOfflineAyahSynth();
+      console.warn("Recitation could not be loaded:", e);
+      reciteFailed();
     });
   }
+}
+
+/** Nothing but a real recitation is ever played: without one, say so. */
+function reciteFailed() {
+  quranPlayerState.isPlaying = false;
+  updateQuranPlayerControls();
+  renderQuranVerses();
+  stopQuranWaveform();
+  showInsha("This recitation is not stored on the computer yet. Connect to the internet to hear it once; after that it also plays offline.", "warning");
 }
 
 function formatAudioTime(seconds) {
@@ -5932,26 +3004,6 @@ function getAyahAudioUrl(surahId, verseNumber, reciterKey) {
   const sStr = String(surahId).padStart(3, '0');
   const vStr = String(verseNumber).padStart(3, '0');
   return `https://everyayah.com/data/${reciter.dir}/${sStr}${vStr}.mp3`;
-}
-
-/* --- Tajweed Highlighting Rules Engine --- */
-function renderTajweedText(text) {
-  if (!text) return '';
-  if (text.includes('class="tajweed-')) return text;
-  
-  let formatted = text;
-  // 1. Madd (Letters with Maddah: ٓ or آ)
-  formatted = formatted.replace(/([^\s\u064B-\u0652]?[\u0653]|[\u0622])/g, '<span class="tajweed-madd">$1</span>');
-  // 2. Ghunnah (Noon/Meem with Shaddah)
-  formatted = formatted.replace(/([\u0646\u0645]\u0651)/g, '<span class="tajweed-ghunnah">$1</span>');
-  // 3. Qalqalah (ق، ط، ب، ج، د with Sukoon: ْ)
-  formatted = formatted.replace(/([\u0642\u0637\u0628\u062c\u062f]\u0652)/g, '<span class="tajweed-qalqalah">$1</span>');
-  // 4. Iqlab (Noon/Tanween followed by Baa)
-  formatted = formatted.replace(/([\u0646\u064B-\u064D][\u06E2\u06E8]?\s*[\u0628])/g, '<span class="tajweed-iqlab">$1</span>');
-  // 5. Idgham (Tanween or Noon before Yarmaloon with Shaddah)
-  formatted = formatted.replace(/([\u0646\u0652]?\s*[\u064A\u0631\u0645\u0644\u0648\u0646]\u0651)/g, '<span class="tajweed-idgham">$1</span>');
-
-  return formatted;
 }
 
 /* --- Quran Audio Offline Proactive Cache --- */
@@ -6002,6 +3054,8 @@ function selectIslamicSubTab(tab) {
     if (!document.getElementById('quran-verses-container').children.length) {
       loadQuranSurah(quranPlayerState.currentSurahId);
     }
+  } else if (tab === 'hadith') {
+    renderHadith();
   } else if (tab === 'prayer') {
     renderPrayerTimes();
   } else if (tab === 'qibla') {
@@ -6010,6 +3064,8 @@ function selectIslamicSubTab(tab) {
   } else if (tab === 'zakat') {
     calculateZakat();
     renderZakatLedger();
+  } else if (tab === 'study') {
+    renderStudy();
   } else if (tab === 'calendar') {
     renderHijriCalendar();
   }
@@ -6017,88 +3073,8 @@ function selectIslamicSubTab(tab) {
   announceToScreenReader && announceToScreenReader(`Islamic Suite: ${tab} view active`);
 }
 
-function loadQuranSurah(surahId) {
-  surahId = parseInt(surahId) || 1;
-  const surah = SURAH_DATA[surahId] || SURAH_DATA[1];
-  quranPlayerState.currentSurahId = surahId;
-  quranPlayerState.currentVerseIndex = 0;
-
-  const titleEl = document.getElementById('quran-chapter-name');
-  if (titleEl) titleEl.textContent = surah.title;
-
-  const selectEl = document.getElementById('quran-surah-select');
-  if (selectEl && selectEl.value !== String(surahId)) selectEl.value = String(surahId);
-
-  renderQuranVerses();
-  updateQuranPlayerControls();
-}
-
-function renderQuranVerses(filterText = '') {
-  const container = document.getElementById('quran-verses-container');
-  if (!container) return;
-
-  const surah = SURAH_DATA[quranPlayerState.currentSurahId] || SURAH_DATA[1];
-  const query = filterText.toLowerCase().trim();
-  const bookmarks = getSavedBookmarks();
-
-  let html = '';
-  surah.verses.forEach((v, idx) => {
-    const matches = !query || 
-      v.text_ar.includes(query) || 
-      v.text_en.toLowerCase().includes(query) || 
-      v.tafsir.toLowerCase().includes(query);
-
-    if (!matches) return;
-
-    const isPlayingThis = (quranPlayerState.isPlaying && quranPlayerState.currentVerseIndex === idx);
-    const isBookmarked = bookmarks.some(b => b.surah === surah.id && b.ayah === v.number);
-    const activeClass = isPlayingThis ? 'active-verse-playing' : '';
-
-    html += `
-      <div class="quran-verse-card ${activeClass}" id="verse-card-${surah.id}-${v.number}" data-index="${idx}" style="margin-bottom: 12px; padding: 12px; border-radius: var(--r-small); background: rgba(255,255,255,0.02); border: 1px solid ${isPlayingThis ? 'var(--color-gold)' : 'rgba(255,255,255,0.06)'}; transition: all 0.25s ease;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.04); padding-bottom: 6px;">
-          <div style="display: flex; align-items: center; gap: 6px;">
-            <span class="tag tag-gold" style="font-family: var(--font-mono); font-size: 10px; font-weight: 700;">${surah.id}:${v.number}</span>
-            <span style="font-size: 11px; color: var(--color-text-muted);">${surah.name_en} (${surah.type})</span>
-          </div>
-          <div style="display: flex; gap: 6px;">
-            <button class="btn btn-sm btn-icon" onclick="playAyahAudio(${idx})" title="Listen to this verse" style="padding: 2px 6px; font-size: 11px; color: ${isPlayingThis ? 'var(--color-gold-light)' : 'var(--color-text-primary)'};">
-              <i class="ti ${isPlayingThis ? 'ti-player-pause' : 'ti-volume'}"></i>
-            </button>
-            <button class="btn btn-sm btn-icon" onclick="toggleVerseBookmark(${surah.id}, ${v.number})" title="${isBookmarked ? 'Remove Bookmark' : 'Bookmark Verse'}" style="padding: 2px 6px; font-size: 11px; color: ${isBookmarked ? 'var(--color-gold)' : 'var(--color-text-muted)'};">
-              <i class="ti ${isBookmarked ? 'ti-bookmark-filled' : 'ti-bookmark'}"></i>
-            </button>
-            <button class="btn btn-sm btn-icon" onclick="copyAyahText(${surah.id}, ${v.number})" title="Copy Verse" style="padding: 2px 6px; font-size: 11px; color: var(--color-text-muted);">
-              <i class="ti ti-copy"></i>
-            </button>
-          </div>
-        </div>
-        
-        <div class="quran-verse-arabic" style="font-family: 'Amiri', 'Traditional Arabic', serif; font-size: 21px; line-height: 2.2; text-align: right; direction: rtl; color: var(--color-text-primary); margin-bottom: 8px;">
-          ${renderTajweedText(v.text_ar)} <span style="font-size: 15px; color: var(--color-gold); font-family: var(--font-mono); margin: 0 4px;">﴿${v.number}﴾</span>
-        </div>
-        
-        <div class="quran-verse-english" style="font-size: 13px; line-height: 1.5; color: rgba(255,255,255,0.85); margin-bottom: 6px;">
-          ${v.text_en}
-        </div>
-
-        <div class="quran-verse-tafsir" style="display: ${quranPlayerState.showTafsir ? 'block' : 'none'}; font-size: 11px; line-height: 1.4; color: var(--color-gold-light); background: rgba(212, 160, 23, 0.07); border-right: 3px solid var(--color-gold); padding: 6px 10px; border-radius: 2px; margin-top: 6px;">
-          <strong>Tafsir / Explanation:</strong> ${v.tafsir}
-        </div>
-      </div>
-    `;
-  });
-
-  if (!html) {
-    html = `<div style="text-align: center; padding: 24px; color: var(--color-text-muted); font-size: 13px;">No matching verses found for "${escapeHtml(query)}".</div>`;
-  }
-
-  container.innerHTML = html;
-  updateBookmarksBadge();
-}
-
 function updateQuranPlayerControls() {
-  const surah = SURAH_DATA[quranPlayerState.currentSurahId] || SURAH_DATA[1];
+  const surah = SURAH_DATA[quranPlayerState.currentSurahId];
   const total = surah.verses.length;
   const currentNum = surah.verses[quranPlayerState.currentVerseIndex]?.number || 1;
 
@@ -6128,7 +3104,7 @@ function updateQuranPlayerControls() {
 
 function playAyahAudio(index = 0) {
   initQuranAudioElement();
-  const surah = SURAH_DATA[quranPlayerState.currentSurahId] || SURAH_DATA[1];
+  const surah = SURAH_DATA[quranPlayerState.currentSurahId];
   if (index < 0 || index >= surah.verses.length) index = 0;
 
   quranPlayerState.currentVerseIndex = index;
@@ -6148,17 +3124,17 @@ function playAyahAudio(index = 0) {
       playPromise.then(() => {
         quranPlayerState.isPlaying = true;
         updateQuranPlayerControls();
-        renderQuranVerses(quranPlayerState.searchFilter);
+        renderQuranVerses();
         startQuranWaveform();
         scrollVerseIntoView(surah.id, verse.number);
       }).catch(err => {
         console.warn("Direct play interrupted or blocked by browser autoplay policy / offline:", err);
         // Fallback to offline harmonic synth
-        playOfflineAyahSynth();
+        reciteFailed();
       });
     }
   } catch(e) {
-    playOfflineAyahSynth();
+    reciteFailed();
   }
 }
 
@@ -6168,23 +3144,21 @@ function toggleQuranPlay() {
     if (quranPlayerState.audio) quranPlayerState.audio.pause();
     quranPlayerState.isPlaying = false;
     updateQuranPlayerControls();
-    renderQuranVerses(quranPlayerState.searchFilter);
+    renderQuranVerses();
     stopQuranWaveform();
   } else {
     playAyahAudio(quranPlayerState.currentVerseIndex);
   }
 }
 
-function nextQuranAyah() {
-  const surah = SURAH_DATA[quranPlayerState.currentSurahId] || SURAH_DATA[1];
+async function nextQuranAyah() {
+  const surah = SURAH_DATA[quranPlayerState.currentSurahId];
   if (quranPlayerState.currentVerseIndex + 1 < surah.verses.length) {
     playAyahAudio(quranPlayerState.currentVerseIndex + 1);
   } else {
     // Cycle to next Surah if available
-    const surahKeys = Object.keys(SURAH_DATA).map(Number).sort((a,b) => a - b);
-    const currIdx = surahKeys.indexOf(quranPlayerState.currentSurahId);
-    if (currIdx !== -1 && currIdx + 1 < surahKeys.length) {
-      loadQuranSurah(surahKeys[currIdx + 1]);
+    if (quranPlayerState.currentSurahId < 114) {
+      await loadQuranSurah(quranPlayerState.currentSurahId + 1);
       playAyahAudio(0);
     } else {
       stopQuranAudio();
@@ -6207,7 +3181,7 @@ function stopQuranAudio() {
   }
   quranPlayerState.isPlaying = false;
   updateQuranPlayerControls();
-  renderQuranVerses(quranPlayerState.searchFilter);
+  renderQuranVerses();
   stopQuranWaveform();
 }
 
@@ -6243,14 +3217,18 @@ function changeQuranReciter(reciterId) {
 }
 
 function setQuranVolume(vol) {
-  quranPlayerState.volume = parseFloat(vol) || 0.8;
+  quranPlayerState.volume = Math.max(0, Math.min(1, Number(vol)));
+  for (const [id, scale] of [['quran-audio-volume', 1], ['qs-volume-slider', 100]]) {
+    const slider = document.getElementById(id);
+    if (slider) slider.value = quranPlayerState.volume * scale;
+  }
   if (quranPlayerState.audio) {
     quranPlayerState.audio.volume = quranPlayerState.volume;
   }
 }
 
 function onQuranAyahEnded() {
-  const surah = SURAH_DATA[quranPlayerState.currentSurahId] || SURAH_DATA[1];
+  const surah = SURAH_DATA[quranPlayerState.currentSurahId];
   
   if (quranPlayerState.repeatMode === 'ayah') {
     playAyahAudio(quranPlayerState.currentVerseIndex);
@@ -6278,12 +3256,7 @@ function toggleQuranTafsir() {
   quranPlayerState.showTafsir = !quranPlayerState.showTafsir;
   const lbl = document.getElementById('lbl-quran-tafsir');
   if (lbl) lbl.textContent = quranPlayerState.showTafsir ? 'Hide Tafsir' : 'Show Tafsir';
-  renderQuranVerses(quranPlayerState.searchFilter);
-}
-
-function searchLocalQuran(query) {
-  quranPlayerState.searchFilter = query;
-  renderQuranVerses(query);
+  renderQuranVerses();
 }
 
 function copyAyahText(surahId, verseNum) {
@@ -6330,7 +3303,7 @@ function toggleVerseBookmark(surahId, ayahNum) {
   }
 
   localStorage.setItem('halal_quran_bookmarks', JSON.stringify(bookmarks));
-  renderQuranVerses(quranPlayerState.searchFilter);
+  renderQuranVerses();
   renderBookmarksList();
 }
 
@@ -6372,55 +3345,9 @@ function renderBookmarksList() {
 }
 
 function jumpToBookmark(surahId, ayahNum) {
-  loadQuranSurah(surahId);
-  const surah = SURAH_DATA[surahId];
-  if (surah) {
-    const idx = surah.verses.findIndex(v => v.number === ayahNum);
-    if (idx !== -1) {
-      quranPlayerState.currentVerseIndex = idx;
-      scrollVerseIntoView(surahId, ayahNum);
-    }
-  }
+  loadQuranSurah(surahId, ayahNum);
 }
 
-/* --- WebAudio Fallback Synth for Headless/Offline Ayah Audition --- */
-function playOfflineAyahSynth() {
-  try {
-    const ctx = getAudioContext();
-    const now = ctx.currentTime;
-    
-    // Maqam Rast acoustic intervals
-    const freqs = [261.63, 293.66, 320.00, 349.23, 392.00];
-    const baseFreq = freqs[quranPlayerState.currentVerseIndex % freqs.length];
-
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(baseFreq, now);
-    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.5, now + 1.2);
-
-    gain.gain.setValueAtTime(0.08, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + 1.2);
-
-    quranPlayerState.isPlaying = true;
-    updateQuranPlayerControls();
-    startQuranWaveform();
-
-    setTimeout(() => {
-      onQuranAyahEnded();
-    }, 1300);
-  } catch(e) {
-    quranPlayerState.isPlaying = false;
-    updateQuranPlayerControls();
-  }
-}
 
 /* --- Waveform Visualizer --- */
 function startQuranWaveform() {
@@ -6429,6 +3356,7 @@ function startQuranWaveform() {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
+  canvas.classList.add('playing');
   canvas.width = canvas.parentElement.clientWidth || 300;
   canvas.height = 36;
   let phase = 0;
@@ -6469,6 +3397,7 @@ function stopQuranWaveform() {
   if (canvas) {
     const ctx = canvas.getContext('2d');
     if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.classList.remove('playing');
   }
 }
 
@@ -6656,6 +3585,7 @@ function toggleQiblaGyro() {
 
     if (window.DeviceOrientationEvent) {
       window.addEventListener('deviceorientation', handleOrientationEvent, true);
+      window.addEventListener('deviceorientationabsolute', handleOrientationEvent, true);
       showInsha('📱 Device Orientation Sensor engaged', 'info');
     } else {
       showInsha('Orientation Sensor not available in environment', 'warning');
@@ -6664,13 +3594,15 @@ function toggleQiblaGyro() {
     if (btn) btn.classList.remove('active');
     if (txt) txt.textContent = 'Sensor';
     window.removeEventListener('deviceorientation', handleOrientationEvent, true);
+    window.removeEventListener('deviceorientationabsolute', handleOrientationEvent, true);
     showInsha('Orientation Sensor disengaged', 'info');
   }
 }
 
 function handleOrientationEvent(e) {
   if (!qiblaState.isGyroActive) return;
-  const compassHeading = e.webkitCompassHeading || (360 - e.alpha);
+  if (e.webkitCompassHeading === undefined && !e.absolute) return; // a relative angle says nothing about north
+  const compassHeading = e.webkitCompassHeading ?? (360 - e.alpha);
   if (compassHeading !== undefined && !isNaN(compassHeading)) {
     const relativeAngle = (qiblaState.bearing - compassHeading + 360) % 360;
     const needle = document.getElementById('qibla-needle');
@@ -6726,24 +3658,24 @@ function initQiblaDragRotation() {
    3. BAYT AL-MAL: ZAKAT NISAB ENGINE & OBLIGATION LEDGER
    ================================================================ */
 const ZAKAT_RATES = {
-  USD: { symbol: "$", rateVsUsd: 1.0 },
-  EUR: { symbol: "€", rateVsUsd: 0.92 },
-  GBP: { symbol: "£", rateVsUsd: 0.79 },
-  SAR: { symbol: "﷼", rateVsUsd: 3.75 },
-  AED: { symbol: "د.إ", rateVsUsd: 3.67 },
-  EGP: { symbol: "ج.م", rateVsUsd: 48.50 },
-  TRY: { symbol: "₺", rateVsUsd: 34.10 },
-  PKR: { symbol: "₨", rateVsUsd: 278.50 },
-  MYR: { symbol: "RM", rateVsUsd: 4.42 }
+  USD: { symbol: "$" },
+  EUR: { symbol: "€" },
+  GBP: { symbol: "£" },
+  SAR: { symbol: "﷼" },
+  AED: { symbol: "د.إ" },
+  EGP: { symbol: "ج.م" },
+  TRY: { symbol: "₺" },
+  PKR: { symbol: "₨" },
+  MYR: { symbol: "RM" }
 };
 
 let zakatState = {
   currency: "USD",
   metalStandard: "gold", // 'gold' (85g) or 'silver' (595g)
-  goldPricePerGram: 63.76,
-  silverPricePerGram: 1.05,
+  goldPricePerGram: 0, // typed in by the person: there is no price feed
+  silverPricePerGram: 0,
   netZakatable: 0,
-  nisabLimit: 5419.60,
+  nisabLimit: 0,
   isNisabMet: false,
   zakatDue: 0,
   assetBreakdown: {}
@@ -6788,8 +3720,8 @@ function calculateZakat() {
   const standard = document.getElementById('zakat-metal-standard')?.value || zakatState.metalStandard;
   zakatState.metalStandard = standard;
 
-  const goldPrice = parseFloat(document.getElementById('zakat-gold-price')?.value) || 63.76;
-  const silverPrice = parseFloat(document.getElementById('zakat-silver-price')?.value) || 1.05;
+  const goldPrice = parseFloat(document.getElementById('zakat-gold-price')?.value) || 0;
+  const silverPrice = parseFloat(document.getElementById('zakat-silver-price')?.value) || 0;
   zakatState.goldPricePerGram = goldPrice;
   zakatState.silverPricePerGram = silverPrice;
 
@@ -6798,7 +3730,7 @@ function calculateZakat() {
   zakatState.nisabLimit = nisab;
 
   const nisabDisplay = document.getElementById('zakat-nisab-display');
-  if (nisabDisplay) nisabDisplay.textContent = `${sym}${nisab.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  if (nisabDisplay) nisabDisplay.textContent = nisab <= 0 ? '—' : `${sym}${nisab.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   // Read Asset Form inputs
   const savings = parseFloat(document.getElementById('zakat-savings')?.value) || 0;
@@ -6815,7 +3747,8 @@ function calculateZakat() {
   const netZakatable = Math.max(0, grossAssets - debts);
 
   zakatState.netZakatable = netZakatable;
-  zakatState.isNisabMet = netZakatable >= nisab;
+  const priceMissing = nisab <= 0 || (goldGrams > 0 && !goldPrice) || (silverGrams > 0 && !silverPrice);
+  zakatState.isNisabMet = !priceMissing && netZakatable >= nisab;
   zakatState.zakatDue = zakatState.isNisabMet ? (netZakatable * 0.025) : 0;
 
   zakatState.assetBreakdown = {
@@ -6835,7 +3768,10 @@ function calculateZakat() {
   if (netWorthEl) netWorthEl.textContent = `${sym}${netZakatable.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   if (badgeEl) {
-    if (zakatState.isNisabMet) {
+    if (priceMissing) {
+      badgeEl.className = 'tag tag-gold';
+      badgeEl.textContent = 'Enter today\'s price (أدخل سعر اليوم)';
+    } else if (zakatState.isNisabMet) {
       badgeEl.className = 'tag tag-green';
       badgeEl.textContent = 'Met (وجبت)';
     } else {
@@ -7000,12 +3936,12 @@ function renderZakatLedger() {
         totalPaid += (parseFloat(r.amount) || 0);
         html += `
           <tr style="border-bottom: 1px solid rgba(255,255,255,0.03);">
-            <td style="padding: 6px 8px; font-family: var(--font-mono);">${r.date}</td>
-            <td style="padding: 6px 8px;"><span class="tag tag-gold" style="font-size: 10px;">${r.categoryName || r.category}</span></td>
+            <td style="padding: 6px 8px; font-family: var(--font-mono);">${escapeHtml(r.date)}</td>
+            <td style="padding: 6px 8px;"><span class="tag tag-gold" style="font-size: 10px;">${escapeHtml(r.categoryName || r.category)}</span></td>
             <td style="padding: 6px 8px; color: var(--color-text-primary);">${escapeHtml(r.recipient)}</td>
-            <td style="padding: 6px 8px; text-align: right; font-family: var(--font-mono); font-weight: 700; color: var(--color-emerald-active);">${currSym}${r.amount.toFixed(2)}</td>
+            <td style="padding: 6px 8px; text-align: right; font-family: var(--font-mono); font-weight: 700; color: var(--color-emerald-active);">${escapeHtml(currSym)}${(parseFloat(r.amount) || 0).toFixed(2)}</td>
             <td style="padding: 6px 8px; text-align: center;">
-              <button class="btn btn-sm btn-icon" onclick="deleteZakatRecord('${r.id}')" title="Delete record" style="color: var(--color-danger); font-size: 11px;"><i class="ti ti-trash"></i></button>
+              <button class="btn btn-sm btn-icon" data-record="${escapeHtml(r.id)}" onclick="deleteZakatRecord(this.dataset.record)" title="Delete record" style="color: var(--color-danger); font-size: 11px;"><i class="ti ti-trash"></i></button>
             </td>
           </tr>
         `;
@@ -7026,7 +3962,15 @@ function renderZakatLedger() {
   }
 }
 
-/* --- Official Zakat Certificate Generator --- */
+/* --- The printable record of zakat payments --- */
+/** The same figures always give the same number, so a changed paper shows. */
+function certificateNumber(state, ledger) {
+  const text = JSON.stringify([state.currency, state.netZakatable, state.nisabLimit, state.zakatDue, ledger]);
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  return `HOS-ZKT-${hash.toString(16).padStart(8, '0').toUpperCase()}`;
+}
+
 function openZakatCertificate() {
   const modal = document.getElementById('modal-zakat-certificate');
   if (!modal) return;
@@ -7038,7 +3982,7 @@ function openZakatCertificate() {
 
   // Generate Reference ID
   const refEl = document.getElementById('cert-ref-number');
-  if (refEl) refEl.textContent = `HOS-ZKT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+  if (refEl) refEl.textContent = certificateNumber(zakatState, ledger);
 
   // Gregorian Date
   const gregEl = document.getElementById('cert-date-gregorian');
@@ -7046,7 +3990,7 @@ function openZakatCertificate() {
 
   // Hijri Date
   const hijriEl = document.getElementById('cert-date-hijri');
-  if (hijriEl) hijriEl.textContent = "1448-03-22 AH";
+  if (hijriEl) hijriEl.textContent = formatHijriDate(new Date());
 
   // Financial Table
   const assetsEl = document.getElementById('cert-total-assets');
@@ -7069,7 +4013,7 @@ function openZakatCertificate() {
       badgeEl.textContent = 'Partially Disbursed (أداء جزئي)';
     } else {
       badgeEl.className = 'cert-val tag tag-gold';
-      badgeEl.textContent = 'Assessment Verified (تم توثيق الوجوب)';
+      badgeEl.textContent = 'Not paid yet (لم تُدفع بعد)';
     }
   }
 
@@ -7102,7 +4046,7 @@ function renderPrayerTimes() {
     { name_en: "Fajr", name_ar: "الفجر", time: prayerSchedule.Fajr, icon: "ti-sun" },
     { name_en: "Sunrise", name_ar: "الشروق", time: prayerSchedule.Shuruq, icon: "ti-sunrise" },
     { name_en: "Dhuhr", name_ar: "الظهر", time: prayerSchedule.Dhuhr, icon: "ti-sun-filled" },
-    { name_en: "Asr", name_ar: "العصر", time: prayerSchedule.Asr, icon: "ti-cloud-sun" },
+    { name_en: "Asr", name_ar: "العصر", time: prayerSchedule.Asr, icon: "ti-sun-low" },
     { name_en: "Maghrib", name_ar: "المغرب", time: prayerSchedule.Maghrib, icon: "ti-sunset-2" },
     { name_en: "Isha", name_ar: "العشاء", time: prayerSchedule.Isha, icon: "ti-moon-stars" }
   ];
@@ -7132,52 +4076,104 @@ function renderPrayerTimes() {
   container.innerHTML = html;
 }
 
+const HIJRI_EVENTS = [
+  { month: 1, day: 1, en: "Islamic New Year", ar: "رأس السنة الهجرية", ur: "اسلامی نیا سال", fr: "Nouvel an hégirien", id: "Tahun Baru Islam" },
+  { month: 1, day: 10, en: "Day of Ashura", ar: "يوم عاشوراء", ur: "یوم عاشورہ", fr: "Achoura", id: "Hari Asyura" },
+  { month: 9, day: 1, en: "Start of Ramadan", ar: "بداية شهر رمضان", ur: "آغازِ رمضان", fr: "Début du Ramadan", id: "Awal Ramadan" },
+  { month: 9, day: 27, en: "Laylat al-Qadr (27th night)", ar: "ليلة القدر (27 رمضان)", ur: "لیلۃ القدر (27 رمضان)", fr: "Laylat al-Qadr (27e nuit)", id: "Lailatulqadar (malam ke-27)" },
+  { month: 10, day: 1, en: "Eid al-Fitr", ar: "عيد الفطر المبارك", ur: "عید الفطر", fr: "Aïd al-Fitr", id: "Idulfitri" },
+  { month: 12, day: 9, en: "Day of Arafah", ar: "يوم عرفة", ur: "یوم عرفہ", fr: "Jour d'Arafat", id: "Hari Arafah" },
+  { month: 12, day: 10, en: "Eid al-Adha", ar: "عيد الأضحى المبارك", ur: "عید الاضحیٰ", fr: "Aïd al-Adha", id: "Iduladha" }
+];
+
+const UPCOMING_LABEL = {
+  en: "Upcoming: ", ar: "المناسبة القادمة: ", ur: "اگلی مناسبت: ", fr: "À venir : ", id: "Mendatang: "
+};
+
+/** "Rajab 1448" for a date, with the month name in the system language. */
+function hijriMonthTitle(date, lang) {
+  const h = gregorianToHijri(date);
+  const name = lang === "en"
+    ? HIJRI_MONTH_NAMES[h.month]
+    : new Intl.DateTimeFormat(`${lang}-u-ca-islamic-civil`, { month: "long" }).format(date);
+  return `${name} ${h.year}`;
+}
+
+/** First event on or after `from`; every event recurs within one Hijri year (at most 355 days). */
+function nextHijriEvent(from) {
+  for (let daysLeft = 0; daysLeft <= 355; daysLeft++) {
+    const date = new Date(from.getFullYear(), from.getMonth(), from.getDate() + daysLeft);
+    const h = gregorianToHijri(date);
+    const event = HIJRI_EVENTS.find((e) => e.month === h.month && e.day === h.day);
+    if (event) return { event, date, daysLeft };
+  }
+  return null;
+}
+
 function renderHijriCalendar() {
   const container = document.getElementById('calendar-days-grid');
   if (!container) return;
 
-  let html = '';
-  // 30 days grid for Dhul-Hijjah 1447
-  for (let day = 1; day <= 30; day++) {
-    const isToday = (day === 15);
-    const isFriday = ((day + 4) % 7 === 0);
-    const isEid = (day >= 10 && day <= 13);
+  const lang = setupState.lang || "en";
+  const now = new Date();
+  const today = gregorianToHijri(now);
+  const dayAt = (day) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - today.day + day);
+  const monthLength = gregorianToHijri(dayAt(30)).month === today.month ? 30 : 29;
+  const shortDate = new Intl.DateTimeFormat(`${lang}-u-nu-latn`, { day: "numeric", month: "short" });
+  const pad = (n) => String(n).padStart(2, "0");
+
+  let html = '<div data-blank></div>'.repeat(dayAt(1).getDay());
+  for (let day = 1; day <= monthLength; day++) {
+    const date = dayAt(day);
+    const event = HIJRI_EVENTS.find((e) => e.month === today.month && e.day === day);
 
     let bg = 'rgba(255,255,255,0.02)';
-    let border = 'rgba(255,255,255,0.04)';
-    let color = 'white';
+    let border = 'var(--color-border)';
+    let color = 'var(--color-text-primary)';
 
-    if (isToday) {
+    if (day === today.day) {
       bg = 'rgba(212, 160, 23, 0.2)';
       border = 'var(--color-gold)';
       color = 'var(--color-gold-light)';
-    } else if (isEid) {
+    } else if (event) {
       bg = 'rgba(27, 94, 32, 0.2)';
       border = 'var(--color-emerald)';
       color = 'var(--color-emerald-active)';
     }
 
     html += `
-      <div style="background: ${bg}; border: 1px solid ${border}; border-radius: 4px; padding: 8px 4px; text-align: center; color: ${color};">
+      <div ${day === today.day ? 'aria-current="date" ' : ''}data-day="${day}" data-date="${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}"${event ? ` title="${event[lang]}"` : ''} style="background: ${bg}; border: 1px solid ${border}; border-radius: 4px; padding: 8px 4px; text-align: center; color: ${color};">
         <div style="font-size: 13px; font-weight: 700;">${day}</div>
-        <div style="font-size: 9px; color: var(--color-text-muted); margin-top: 2px;">${isFriday ? 'Jumuah' : 'Sep ' + day}</div>
+        <div style="font-size: 9px; color: var(--color-text-muted); margin-top: 2px;">${shortDate.format(date)}</div>
       </div>
     `;
   }
-
   container.innerHTML = html;
+
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  setText("lbl-cal-hijri-month", hijriMonthTitle(now, lang));
+
+  const next = nextHijriEvent(now);
+  if (next) {
+    const longDate = new Intl.DateTimeFormat(`${lang === "en" ? "en-GB" : lang}-u-nu-latn`, { day: "numeric", month: "long", year: "numeric" });
+    setText("lbl-cal-h-title", UPCOMING_LABEL[lang] + next.event[lang]);
+    setText("lbl-cal-h-desc", `${next.event.day} ${hijriMonthTitle(next.date, lang)} · ${longDate.format(next.date)}`);
+    setText("lbl-cal-h-tag", new Intl.RelativeTimeFormat(`${lang}-u-nu-latn`, { numeric: "auto" }).format(next.daysLeft, "day"));
+  }
 }
 
 function escapeHtml(str) {
-  if (!str) return '';
-  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }
 
 /* --- Initialize Native Islamic Suite & Desktop Bridge on Startup --- */
 document.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => {
     initQiblaDragRotation();
-    loadQuranSurah(1);
     updateQiblaDisplay(30.0444, 31.2357, "Cairo, Egypt");
     calculateZakat();
     renderZakatLedger();
@@ -7229,7 +4225,7 @@ function toggleAthanMute() {
 
 function testAdhanAudio() {
   if (typeof playOfflineAyahSynth === 'function') {
-    playOfflineAyahSynth();
+    reciteFailed();
   }
   if (typeof showInshaNotification === 'function') {
     showInshaNotification("Adhan Audio Test", "Sovereign sound synthesized successfully", "gold");
@@ -7242,12 +4238,41 @@ function testAdhanAudio() {
    5. SOVEREIGN DESKTOP WIDGETS RUNTIME
    ================================================================ */
 
+const HIJRI_MONTH_NAMES = {
+  1: "Muharram", 2: "Safar", 3: "Rabi al-Awwal", 4: "Rabi al-Thani", 5: "Jumada al-Ula", 6: "Jumada al-Akhirah",
+  7: "Rajab", 8: "Shaban", 9: "Ramadan", 10: "Shawwal", 11: "Dhul-Qadah", 12: "Dhul-Hijjah"
+};
+
+/** Tabular Gregorian-to-Hijri conversion; same algorithm as islamic/prayer_calc.py and hdk/src/hijri.rs. */
+function gregorianToHijri(date) {
+  const div = (a, b) => Math.trunc(a / b);
+  const jd = Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000) + 2440588;
+  let l = jd - 1948440 + 10632;
+  const n = div(l - 1, 10631);
+  l = l - 10631 * n + 354;
+  const j = div(10985 - l, 5316) * div(50 * l, 17719) + div(l, 5670) * div(43 * l, 15238);
+  l = l - div(30 - j, 15) * div(17719 * j, 50) - div(j, 16) * div(15238 * j, 43) + 29;
+  const month = div(24 * l, 709);
+  return { year: 30 * n + j - 30, month, day: l - div(709 * month, 24) };
+}
+
+function formatHijriDate(date) {
+  const h = gregorianToHijri(date);
+  return `${h.day} ${HIJRI_MONTH_NAMES[h.month]} ${h.year}`;
+}
+
+function formatTime12h(hhmm) {
+  const [h, m] = hhmm.split(":").map(Number);
+  return `${String(h % 12 || 12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
+}
+
 function updateDesktopWidgets() {
   try {
     const now = new Date();
     const currTotalMin = now.getHours() * 60 + now.getMinutes();
     
-    // 1. Prayer Times Calculation & Synchronization
+    // 1. Prayer Times Calculation & Synchronization (recomputed so the times roll over with the date)
+    syncLivePrayerSchedule();
     if (typeof prayerSchedule !== 'undefined') {
       const parsedPrayers = {};
       for (let p in prayerSchedule) {
@@ -7295,26 +4320,25 @@ function updateDesktopWidgets() {
       const countEl = document.getElementById("widget-next-prayer-countdown");
       if (countEl) countEl.textContent = countdownText;
 
-      const gridEl = document.getElementById("widget-prayers-grid");
-      if (gridEl) {
-        gridEl.innerHTML = Object.entries(prayerSchedule).map(([pName, pTime]) => `
-          <div class="widget-prayer-item ${pName === nextP ? 'active' : ''}">
-            <span class="widget-p-name">${pName}</span>
-            <span class="widget-p-time">${pTime}</span>
-          </div>
-        `).join("");
-      }
+      const widgetKeys = { fajr: "Fajr", sunrise: "Shuruq", dhuhr: "Dhuhr", asr: "Asr", maghrib: "Maghrib", isha: "Isha" };
+      document.querySelectorAll("#widget-prayer-list .widget-prayer-item").forEach((item) => {
+        const key = item.dataset.prayer;
+        const timeEl = document.getElementById(`w-${key}-time`);
+        if (timeEl) timeEl.textContent = formatTime12h(prayerSchedule[widgetKeys[key]]);
+        item.classList.toggle("active", widgetKeys[key] === nextP);
+      });
     }
 
     // 2. Hijri & Gregorian Calendar Widget
-    const hijriBadge = document.getElementById("widget-hijri-date-badge");
-    const gregBadge = document.getElementById("widget-gregorian-date");
-    const topHijriEl = document.getElementById("top-hijri-date");
-    if (hijriBadge && topHijriEl) {
-      hijriBadge.textContent = topHijriEl.textContent || "15 Dhul-Hijjah 1447 AH";
-    }
-    if (gregBadge) {
-      gregBadge.textContent = now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    const hijriText = formatHijriDate(now);
+    ["top-hijri-date", "widget-hijri-date-display"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = hijriText;
+    });
+    const gregEl = document.getElementById("widget-gregorian-date-display");
+    if (gregEl) {
+      const part = (options) => now.toLocaleDateString("en-GB", options);
+      gregEl.textContent = `${part({ weekday: "long" })}, ${part({ day: "numeric", month: "long", year: "numeric" })}`;
     }
 
     // 3. Daily Hadith Quote Widget
@@ -7349,7 +4373,6 @@ window.openApp = openApp;
 window.toggleQuranPlay = typeof toggleQuranPlay === 'function' ? toggleQuranPlay : () => {};
 window.toggleAthanMute = toggleAthanMute;
 window.testAdhanAudio = testAdhanAudio;
-window.renderTajweedText = renderTajweedText;
 window.cacheQuranAudio = cacheQuranAudio;
 window.updateDesktopWidgets = updateDesktopWidgets;
 window.initDesktopWidgets = initDesktopWidgets;
@@ -7368,7 +4391,7 @@ function initTauriBridge() {
       try {
         let nextPrayer = "Fajr";
         let timeRemaining = "1h 30m";
-        let hijriDate = "15 Dhul-Hijjah 1447";
+        const hijriDate = formatHijriDate(new Date());
 
         const topPrayerEl = document.getElementById("top-prayer-text");
         if (topPrayerEl && topPrayerEl.textContent) {
@@ -7377,11 +4400,6 @@ function initTauriBridge() {
             nextPrayer = parts[0];
             timeRemaining = parts[1];
           }
-        }
-
-        const hijriEl = document.getElementById("top-hijri-date") || document.getElementById("lbl-cal-hijri-month");
-        if (hijriEl && hijriEl.textContent) {
-          hijriDate = hijriEl.textContent.trim();
         }
 
         invoke('update_tray_prayer_status', {
@@ -7407,7 +4425,6 @@ if (typeof module !== 'undefined' && module.exports) {
     toggleAthanMute,
     initTauriBridge,
     testAdhanAudio,
-    renderTajweedText,
     cacheQuranAudio,
     updateDesktopWidgets,
     initDesktopWidgets
@@ -7417,36 +4434,10 @@ if (typeof module !== 'undefined' && module.exports) {
 /* ================================================================
    6. HALAL STORE & DEVELOPER PORTAL + WCAG ACCESSIBILITY (v3 GUI)
    ================================================================ */
-const FALLBACK_FOSS_CATALOG = [
-  { id: '1', slug: 'quran-kareem', name: 'Quran Kareem Reader', category: 'Islamic Suite', version: '2.4.0', license: 'GPLv3', rating: 5.0, icon: 'ti-book', installed: true, description: 'Complete Uthmani Quran with offline audio and tafsir.' },
-  { id: '2', slug: 'amina-ai', name: 'Amina AI Assistant', category: 'AI & Productivity', version: '2.0.0', license: 'MIT', rating: 4.9, icon: 'ti-sparkles', installed: true, description: 'Offline local AI assistant with FTS5 Islamic RAG.' },
-  { id: '3', slug: 'prayer-qibla-suite', name: 'Mawaqeet & Qibla', category: 'Islamic Suite', version: '2.1.0', license: 'MIT', rating: 4.95, icon: 'ti-compass', installed: true, description: '12-method astronomical prayer & spherical Qibla.' },
-  { id: '4', slug: 'zakat-calculator', name: 'Amanah Zakat Calc', category: 'Finance', version: '1.8.0', license: 'MIT', rating: 4.85, icon: 'ti-coins', installed: true, description: 'Shariah-compliant Zakat accounting.' },
-  { id: '5', slug: 'safa-browser', name: 'Safa Clean Browser', category: 'Internet & Security', version: '3.1.2', license: 'MPL-2.0', rating: 4.9, icon: 'ti-world-shield', installed: true, description: 'Faith-safe filtering proxy & DoH shield.' },
-  { id: '6', slug: 'kalam-shell', name: 'Kalam Terminal', category: 'System Tools', version: '2.0.0', license: 'MIT', rating: 4.95, icon: 'ti-terminal-2', installed: true, description: 'RTL-aware sovereign terminal & halalpkg.' },
-  { id: '7', slug: 'hafiz-files', name: 'Hafiz Encrypted Vault', category: 'System Tools', version: '2.2.0', license: 'MIT', rating: 4.8, icon: 'ti-folder', installed: true, description: 'AES-256-GCM / ChaCha20 / PQC vault.' },
-  { id: '9', slug: 'libreoffice', name: 'LibreOffice Suite', category: 'Productivity', version: '24.8.3', license: 'MPL-2.0', rating: 4.8, icon: 'ti-file-text', installed: false, description: 'Full offline office suite with RTL Arabic.' },
-  { id: '10', slug: 'gimp', name: 'GIMP Image Editor', category: 'Media & Design', version: '2.10.38', license: 'GPLv3', rating: 4.7, icon: 'ti-photo-edit', installed: false, description: 'Open-source image editing studio.' },
-  { id: '11', slug: 'inkscape', name: 'Inkscape Vector Studio', category: 'Media & Design', version: '1.4.0', license: 'GPLv3', rating: 4.9, icon: 'ti-vector-bezier', installed: false, description: 'Ideal for Islamic geometric art & SVG.' },
-  { id: '12', slug: 'kdenlive', name: 'Kdenlive Video Editor', category: 'Media & Design', version: '24.08.2', license: 'GPLv3', rating: 4.8, icon: 'ti-movie', installed: false, description: 'Multi-track open-source video editor.' },
-  { id: '13', slug: 'obs-studio', name: 'OBS Studio', category: 'Media & Design', version: '30.2.3', license: 'GPLv2+', rating: 4.9, icon: 'ti-video', installed: false, description: 'Lecture recording & streaming studio.' },
-  { id: '14', slug: 'vlc-media', name: 'VLC Media Player', category: 'Media & Design', version: '3.0.21', license: 'GPLv2+', rating: 4.9, icon: 'ti-player-play', installed: false, description: 'Zero-ad offline media player.' },
-  { id: '15', slug: 'thunderbird', name: 'Thunderbird Mail', category: 'Communication', version: '128.4.0', license: 'MPL-2.0', rating: 4.8, icon: 'ti-mail', installed: false, description: 'OpenPGP encrypted email & calendar.' },
-  { id: '16', slug: 'keepassxc', name: 'KeePassXC Vault', category: 'Privacy & Security', version: '2.7.9', license: 'GPLv3', rating: 5.0, icon: 'ti-key', installed: false, description: 'Offline Argon2id password vault.' },
-  { id: '17', slug: 'nextcloud-desktop', name: 'Nextcloud Desktop', category: 'Productivity', version: '3.14.2', license: 'GPLv2+', rating: 4.8, icon: 'ti-cloud-lock', installed: false, description: 'Self-hosted sovereign cloud sync.' },
-  { id: '18', slug: 'signal-desktop', name: 'Signal Messenger', category: 'Communication', version: '7.32.0', license: 'AGPLv3', rating: 4.9, icon: 'ti-message-lock', installed: false, description: 'End-to-end encrypted private chat.' },
-  { id: '19', slug: 'element-matrix', name: 'Element (Matrix)', category: 'Communication', version: '1.11.84', license: 'Apache-2.0', rating: 4.7, icon: 'ti-users-group', installed: false, description: 'Federated chat for mosque communities.' },
-  { id: '20', slug: 'vscodium', name: 'VSCodium IDE', category: 'Development', version: '1.95.2', license: 'MIT', rating: 4.9, icon: 'ti-code', installed: false, description: 'Telemetry-free open-source code editor.' },
-  { id: '21', slug: 'blender', name: 'Blender 3D Suite', category: 'Media & Design', version: '4.2.3', license: 'GPLv3', rating: 4.9, icon: 'ti-cube', installed: false, description: 'Offline 3D modeling & architecture.' },
-  { id: '22', slug: 'audacity', name: 'Audacity Audio', category: 'Media & Design', version: '3.7.0', license: 'GPLv3', rating: 4.8, icon: 'ti-wave-sine', installed: false, description: 'Edit Quran recitations & podcasts.' },
-  { id: '23', slug: 'anki-srs', name: 'Anki Flashcards', category: 'Education', version: '24.06.3', license: 'AGPLv3', rating: 4.9, icon: 'ti-cards', installed: false, description: 'Spaced repetition for Hifz & study.' },
-  { id: '24', slug: 'calibre-ebook', name: 'Calibre Library', category: 'Education', version: '7.21.0', license: 'GPLv3', rating: 4.8, icon: 'ti-books', installed: false, description: 'Offline PDF/EPUB Islamic library.' }
-];
-
-let storeCatalogCache = FALLBACK_FOSS_CATALOG.slice();
+let storeCatalogCache = [];
+let storeOffline = false;
 let storeActiveCategory = 'all';
 let storeSearchQuery = '';
-let uiFontScaleStep = 1.0;
 
 function switchStoreTab(tab) {
   const catBtn = document.getElementById('store-tab-catalog');
@@ -7461,6 +4452,26 @@ function switchStoreTab(tab) {
   catPanel.style.display = isDev ? 'none' : 'grid';
   if (catsBar) catsBar.style.display = isDev ? 'none' : 'flex';
   devPanel.style.display = isDev ? 'flex' : 'none';
+  if (isDev) storeAnalytics();
+}
+
+function storeSourceLabel(app) {
+  const type = app.source && app.source.type;
+  return { builtin: 'Part of Halal OS', apt: 'Debian', flatpak: 'Flathub' }[type] || (app.origin ? 'Community listing' : 'Halal Store');
+}
+
+const storeJobs = new Map(); // app id -> text shown while its job runs, or why it failed
+
+function storeButton(app) {
+  const job = storeJobs.get(String(app.id));
+  const busy = job && job.running;
+  const builtin = app.source && app.source.type === 'builtin';
+  const noSource = app.origin && !(app.source && app.source.type);
+  const label = busy ? job.text : builtin ? 'Built in' : noSource ? 'Waiting for review' : app.installed ? 'Remove' : 'Install';
+  const off = busy || builtin || noSource;
+  return `<button type="button" class="btn btn-sm ${app.installed || off ? '' : 'btn-primary'}" style="width:100%;justify-content:center;" ${off ? 'disabled' : ''} onclick="${app.installed ? 'removeStoreApp' : 'installStoreApp'}('${escapeHtml(app.id)}')">${label}</button>
+      ${!off && !app.installed ? `<button type="button" class="btn btn-sm" style="width:100%;justify-content:center;" title="Newer, less tested" onclick="installStoreApp('${escapeHtml(app.id)}', 'beta')">Install test version</button>` : ''}
+      ${job && job.error ? `<div role="alert" style="font-size:11px;color:var(--color-danger)">${escapeHtml(job.error)}</div>` : ''}`;
 }
 
 function renderHalalStoreCatalog() {
@@ -7474,37 +4485,35 @@ function renderHalalStoreCatalog() {
     if (!q) return true;
     return `${app.name} ${app.slug} ${app.category} ${app.description || ''}`.toLowerCase().includes(q);
   });
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="store-empty" role="status">${storeOffline ? 'The store service does not answer. Installed apps keep working. <button type="button" class="btn btn-sm" onclick="loadHalalStoreCatalog()">Try again</button>' : 'No app matches.'}</div>`;
+    return;
+  }
   grid.innerHTML = filtered.map((app) => `
     <article class="store-card">
       <div class="store-card-head">
         <div class="store-card-icon"><i class="ti ${app.icon || 'ti-package'}"></i></div>
         <div>
-          <div class="store-card-title">${app.name}</div>
-          <div class="store-card-sub">v${app.version} • ${app.license || 'FOSS'}</div>
+          <div class="store-card-title">${escapeHtml(app.name)}</div>
+          <div class="store-card-sub">${storeSourceLabel(app)} • ${escapeHtml(app.license || 'FOSS')}${app.version ? ` • ${escapeHtml(app.version)}` : ''}</div>
         </div>
       </div>
-      <div class="store-card-desc">${app.description || ''}</div>
+      <div class="store-card-desc">${escapeHtml(app.description || '')}</div>
       <div class="store-card-meta">
-        <span class="verified-badge"><i class="ti ti-shield-check"></i> Verified</span>
-        <span>⭐ ${Number(app.rating || 4.8).toFixed(1)}</span>
+        <span class="verified-badge">${app.origin ? 'Not reviewed' : '<i class="ti ti-shield-check"></i> In the catalog'}</span>
+        ${app.rating ? `<span>⭐ ${Number(app.rating).toFixed(1)}</span>` : ''}
       </div>
-      <button type="button" class="btn btn-sm ${app.installed ? '' : 'btn-primary'}" style="width:100%;justify-content:center;" onclick="installStoreApp('${app.id}')">
-        <i class="ti ${app.installed ? 'ti-check' : 'ti-download'}"></i> ${app.installed ? 'Installed' : 'Install'}
-      </button>
+      ${storeButton(app)}
     </article>`).join('');
 }
 
 async function loadHalalStoreCatalog() {
   try {
     const res = await fetch('http://127.0.0.1:8080/api/v1/catalog');
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data.data) && data.data.length > 0) {
-        storeCatalogCache = data.data;
-      }
-    }
-  } catch (_) {
-    // Graceful offline fallback keeps curated catalog usable
+    storeCatalogCache = await res.json();
+    storeOffline = false;
+  } catch {
+    storeOffline = true; // the last list stays, if there was one
   }
   renderHalalStoreCatalog();
 }
@@ -7521,20 +4530,49 @@ function filterStoreApps(q) {
   renderHalalStoreCatalog();
 }
 
-async function installStoreApp(appId) {
-  const item = storeCatalogCache.find((a) => String(a.id) === String(appId));
-  if (!item || item.installed) return;
+/** Starts a job in the store service and follows it until the package manager ends. */
+async function runStoreJob(appId, action, runningText, channel = '') {
+  const id = String(appId);
+  const app = storeCatalogCache.find((a) => String(a.id) === id);
+  if (!app || (storeJobs.get(id) || {}).running) return;
+  const show = (job) => { storeJobs.set(id, job); renderHalalStoreCatalog(); };
+  show({ running: true, text: runningText });
+  const store = 'http://127.0.0.1:8080/api/v1';
   try {
-    const res = await fetch('http://127.0.0.1:8080/api/v1/install', {
+    const res = await fetch(`${store}/${action}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ app_id: String(appId) })
+      body: JSON.stringify({ app_id: id, channel })
     });
-    if (res.ok) item.installed = true;
-  } catch (_) {
-    item.installed = true;
+    const reply = await res.json();
+    if (!res.ok) return show({ error: reply.message || `Error ${res.status}` });
+    let job = reply.data;
+    while (job.state === 'running') {
+      await new Promise((r) => setTimeout(r, 1500));
+      job = (await (await fetch(`${store}/jobs/${job.id}`)).json()).data;
+    }
+    app.installed = Boolean(job.version);
+    app.version = job.version || '';
+    show(job.state === 'done' ? {} : { error: job.error });
+  } catch {
+    show({ error: 'The store service did not answer. Nothing was confirmed.' });
   }
-  renderHalalStoreCatalog();
+}
+
+const installStoreApp = (appId, channel) => runStoreJob(appId, 'install', 'Installing…', channel);
+const removeStoreApp = (appId) => runStoreJob(appId, 'uninstall', 'Removing…');
+
+/** Shows what the private statistics would say about this computer, and takes the choice. */
+async function storeAnalytics(agreed) {
+  const box = document.getElementById('store-analytics');
+  try {
+    const res = await fetch('http://127.0.0.1:8080/api/v1/analytics', agreed === undefined ? {} : { method: 'POST', body: JSON.stringify({ agreed }) });
+    const { data } = await res.json();
+    const said = Object.entries(data.report).filter(([, yes]) => yes).map(([slug]) => slug).join(', ') || 'none';
+    box.innerHTML = `<label><input type="checkbox" id="store-analytics-agree" onchange="storeAnalytics(this.checked)" ${data.agreed ? 'checked' : ''}> Help choose apps with private statistics</label>
+      <p>Each answer is true only ${Math.round(data.truth_probability * 100)} times in 100, so nobody can tell what you have. Without your consent nothing is sent. ${data.server ? `Sent once a month to ${escapeHtml(data.server)}.` : 'No server is set, so nothing is sent at all.'}</p>
+      <p>Your report would claim: ${escapeHtml(said)}</p>`;
+  } catch { box.textContent = 'The store service does not answer.'; }
 }
 
 async function submitDeveloperApp(event) {
@@ -7555,24 +4593,11 @@ async function submitDeveloperApp(event) {
       body: JSON.stringify(payload)
     });
     const j = await res.json();
-    if (statusEl) statusEl.textContent = res.ok ? `Submitted & Ed25519-signed: ${payload.slug}` : `Rejected: ${j.message || res.status}`;
+    if (statusEl) statusEl.textContent = res.ok ? `Listed for review: ${payload.slug}. It can be installed after a maintainer adds its source.` : `Rejected: ${j.message || res.status}`;
     if (res.ok) loadHalalStoreCatalog();
   } catch (_) {
-    if (statusEl) statusEl.textContent = 'App Store daemon (:8080) offline — submit via PR to app-store/registry/apps/ instead.';
+    if (statusEl) statusEl.textContent = 'The store service does not answer. Submit via PR to app-store/registry/apps/ instead.';
   }
-}
-
-function toggleHighContrastMode(btn) {
-  const on = document.body.classList.toggle('high-contrast');
-  if (btn) {
-    btn.classList.toggle('active', on);
-    btn.setAttribute('aria-pressed', String(on));
-  }
-}
-
-function cycleUiFontScale() {
-  uiFontScaleStep = uiFontScaleStep >= 1.2 ? 1.0 : Math.round((uiFontScaleStep + 0.1) * 10) / 10;
-  document.documentElement.style.setProperty('--ui-font-scale', String(uiFontScaleStep));
 }
 
 function toggleDesktopTheme() {
@@ -7612,9 +4637,9 @@ window.loadHalalStoreCatalog = loadHalalStoreCatalog;
 window.selectStoreCategory = selectStoreCategory;
 window.filterStoreApps = filterStoreApps;
 window.installStoreApp = installStoreApp;
+window.removeStoreApp = removeStoreApp;
 window.submitDeveloperApp = submitDeveloperApp;
-window.toggleHighContrastMode = toggleHighContrastMode;
-window.cycleUiFontScale = cycleUiFontScale;
+window.storeAnalytics = storeAnalytics;
 window.toggleDesktopTheme = toggleDesktopTheme;
 window.snapFocusedWindow = snapFocusedWindow;
 
@@ -7628,7 +4653,7 @@ if (typeof document !== 'undefined') {
         if (icon) icon.className = savedTheme === 'light' ? 'ti ti-moon' : 'ti ti-sun';
       }
     } catch (_) {}
-    renderHalalStoreCatalog();
+    loadHalalStoreCatalog();
   });
 }
 

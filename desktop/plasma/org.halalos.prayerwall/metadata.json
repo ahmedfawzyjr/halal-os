@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "org.halalos.prayerwall",
+    "Name": "Halal OS prayer times",
+    "Name[ar]": "مواقيت الصلاة",
+    "Description": "A picture with the next prayer and today's times, made for the lock screen.",
+    "Icon": "preferences-system-time",
+    "License": "MIT",
+    "ServiceTypes": ["Plasma/Wallpaper"]
+  },
+  "KPackageStructure": "Plasma/Wallpaper"
+}

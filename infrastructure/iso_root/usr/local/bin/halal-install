@@ -1,0 +1,17 @@
+#!/bin/bash
+# Starts the disk installer from the live session.
+if [ ! -e /usr/sbin/sfdisk.real ]; then
+    # Only the live session, which is in memory, gets the stand-in
+    sudo mv /usr/sbin/sfdisk /usr/sbin/sfdisk.real
+    sudo install -m 755 /usr/local/lib/halal-install/sfdisk /usr/sbin/sfdisk
+fi
+# udisks opens partitions as soon as they appear; it rests while the disk is divided
+sudo systemctl --runtime mask --now udisks2.service
+finish() {
+    # Calamares leaves the new system mounted
+    findmnt -rno TARGET | grep '^/tmp/calamares-root-' | sort -r | while read -r mount; do sudo umount "$mount"; done
+    sudo systemctl --runtime unmask udisks2.service
+}
+trap finish EXIT
+# A computer that goes to sleep halfway is left without a system
+sudo -E systemd-inhibit --what=idle:sleep --who="Halal OS" --why="Installing" calamares -D6 "$@"

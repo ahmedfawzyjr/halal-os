@@ -13,6 +13,8 @@ type E2EMessage struct {
 	Ciphertext string    `json:"ciphertext"`
 	Nonce      string    `json:"nonce"`
 	SentAt     time.Time `json:"sent_at"`
+
+	Attachments []string `json:"attachments,omitempty"`
 }
 
 // ChannelPost represents a message posted to an Islamic community channel.

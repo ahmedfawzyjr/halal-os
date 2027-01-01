@@ -24,9 +24,7 @@ jobs:
 
       - name: Audit ${{ matrix.module }} dependencies
         working-directory: ${{ matrix.module }}
-        run: cargo audit || true
-        # 'or true' allows audit to report without failing the build
-        # Remove '|| true' once you want to enforce zero-vulnerability policy
+        run: cargo audit
 
   go-vulnerability-scan:
     name: Go Vulnerability Scan
@@ -37,7 +35,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.22'
+          go-version: '1.27.5'
           cache: false
 
       - name: Install govulncheck
@@ -45,15 +43,15 @@ jobs:
 
       - name: Scan cloud/
         working-directory: cloud
-        run: govulncheck ./... || true
+        run: govulncheck ./...
 
       - name: Scan app-store/
         working-directory: app-store
-        run: govulncheck ./... || true
+        run: govulncheck ./...
 
       - name: Scan microservices/
         working-directory: microservices
-        run: govulncheck ./... || true
+        run: govulncheck ./...
 
   halal-self-audit:
     name: Halal OS Automated Security Self-Audit
@@ -82,7 +80,7 @@ jobs:
       - name: Check ai/ dependencies
         run: |
           if [ -f ai/requirements.txt ]; then
-            safety check -r ai/requirements.txt || true
+            safety check -r ai/requirements.txt
           fi
 
   secret-scanning:

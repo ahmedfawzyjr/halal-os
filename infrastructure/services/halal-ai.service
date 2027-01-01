@@ -13,6 +13,11 @@ Restart=on-failure
 RestartSec=5s
 Environment=PYTHONUNBUFFERED=1
 Environment=HALAL_AI_OFFLINE=1
+Environment=HALAL_ACTIONS=session
+EnvironmentFile=-/etc/halal-os/browser.env
+Environment=HALAL_AI_DB_PATH=/var/lib/halal-os/ai/amina_knowledge.db
+Environment=HALAL_WHISPER_CPP_MODEL=/usr/local/lib/halal-speech/ggml-base-q5_1.bin
+StateDirectory=halal-os/ai
 
 # Security Hardening
 ProtectSystem=strict

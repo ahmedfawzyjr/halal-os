@@ -7,10 +7,11 @@ Type=simple
 User=halal
 Group=halal
 WorkingDirectory=/usr/share/halalos/app-store
-ExecStart=/usr/local/bin/app-store
+ExecStart=/usr/local/bin/app-store -port 8080
 Restart=always
 RestartSec=3s
-Environment=PORT=8080
+Environment=HALAL_STORE_DATA_DIR=/var/lib/halal-os/store
+StateDirectory=halal-os/store
 
 # Hardening
 ProtectSystem=full

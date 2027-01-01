@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="Halal OS">
   <link rel="stylesheet" href="index.css">
   <!-- Tabler Icons CDN -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <link rel="stylesheet" href="assets/icons/tabler/tabler-icons.css">
 </head>
 <body class="wp-dhuhr">
 
@@ -59,9 +59,6 @@
             <button class="setup-btn-option" onclick="selectSetupLanguage('id', 'ltr')" aria-label="Choose Indonesian LTR">
               <span>🇮🇩</span> Bahasa Indonesia
             </button>
-            <button class="setup-btn-option" onclick="selectSetupLanguage('de', 'ltr')" aria-label="Choose German LTR">
-              <span>🇩🇪</span> Deutsch
-            </button>
           </div>
         </div>
 
@@ -71,42 +68,42 @@
           <p style="font-size: 13px; color: var(--color-text-secondary);" id="txt-setup-p-desc">Configure the method used for calculating daily prayer times according to local conventions.</p>
           <div class="setup-checkbox-list" role="radiogroup" aria-label="Prayer time calculation method options" style="max-height: 220px; overflow-y: auto; padding-right: 4px;">
             <div class="setup-checkbox-item" onclick="selectSetupPrayerMethod(this, 'egypt')" role="radio" aria-checked="true" tabindex="0" aria-label="Egyptian General Authority of Survey calculation method. Standard in Egypt, Sudan, parts of Middle East">
-              <input type="radio" name="prayer-method" checked id="pm-egypt" tabindex="-1">
+              <input type="radio" name="prayer-method" checked id="pm-egypt" aria-label="Egyptian Authority" tabindex="-1">
               <div>
                 <div style="font-size: 13px; font-weight: 600;">Egyptian General Authority of Survey</div>
                 <div style="font-size: 11px; color: var(--color-text-muted);">Standard in Egypt, Sudan, parts of Middle East</div>
               </div>
             </div>
             <div class="setup-checkbox-item" onclick="selectSetupPrayerMethod(this, 'mwl')" role="radio" aria-checked="false" tabindex="0" aria-label="Muslim World League calculation method. Standard in Europe, most of Asia">
-              <input type="radio" name="prayer-method" id="pm-mwl" tabindex="-1">
+              <input type="radio" name="prayer-method" id="pm-mwl" aria-label="Muslim World League" tabindex="-1">
               <div>
                 <div style="font-size: 13px; font-weight: 600;">Muslim World League (MWL)</div>
                 <div style="font-size: 11px; color: var(--color-text-muted);">Standard in Europe, most of Asia</div>
               </div>
             </div>
             <div class="setup-checkbox-item" onclick="selectSetupPrayerMethod(this, 'isna')" role="radio" aria-checked="false" tabindex="0" aria-label="Islamic Society of North America calculation method. Standard in USA, Canada">
-              <input type="radio" name="prayer-method" id="pm-isna" tabindex="-1">
+              <input type="radio" name="prayer-method" id="pm-isna" aria-label="ISNA" tabindex="-1">
               <div>
                 <div style="font-size: 13px; font-weight: 600;">Islamic Society of North America (ISNA)</div>
                 <div style="font-size: 11px; color: var(--color-text-muted);">Standard in USA, Canada</div>
               </div>
             </div>
             <div class="setup-checkbox-item" onclick="selectSetupPrayerMethod(this, 'karachi')" role="radio" aria-checked="false" tabindex="0" aria-label="University of Islamic Sciences, Karachi calculation method. Standard in Pakistan, India, Bangladesh">
-              <input type="radio" name="prayer-method" id="pm-karachi" tabindex="-1">
+              <input type="radio" name="prayer-method" id="pm-karachi" aria-label="Karachi" tabindex="-1">
               <div>
                 <div style="font-size: 13px; font-weight: 600;">University of Islamic Sciences, Karachi</div>
                 <div style="font-size: 11px; color: var(--color-text-muted);">Standard in Pakistan, India, Bangladesh</div>
               </div>
             </div>
             <div class="setup-checkbox-item" onclick="selectSetupPrayerMethod(this, 'makkah')" role="radio" aria-checked="false" tabindex="0" aria-label="Umm al-Qura University, Makkah calculation method. Standard in Saudi Arabia">
-              <input type="radio" name="prayer-method" id="pm-makkah" tabindex="-1">
+              <input type="radio" name="prayer-method" id="pm-makkah" aria-label="Umm al-Qura, Makkah" tabindex="-1">
               <div>
                 <div style="font-size: 13px; font-weight: 600;">Umm al-Qura University, Makkah</div>
                 <div style="font-size: 11px; color: var(--color-text-muted);">Standard in Saudi Arabia</div>
               </div>
             </div>
             <div class="setup-checkbox-item" onclick="selectSetupPrayerMethod(this, 'tehran')" role="radio" aria-checked="false" tabindex="0" aria-label="Institute of Geophysics, University of Tehran calculation method. Standard in Iran, parts of Shia communities">
-              <input type="radio" name="prayer-method" id="pm-tehran" tabindex="-1">
+              <input type="radio" name="prayer-method" id="pm-tehran" aria-label="Tehran" tabindex="-1">
               <div>
                 <div style="font-size: 13px; font-weight: 600;">Institute of Geophysics, University of Tehran</div>
                 <div style="font-size: 11px; color: var(--color-text-muted);">Standard in Iran, parts of Shia communities</div>
@@ -119,28 +116,28 @@
         <div class="setup-slide" id="slide-privacy">
           <h2 style="font-size: 20px; font-weight: 700;" id="txt-setup-pr-title">Privacy & Protection</h2>
           <p style="font-size: 13px; color: var(--color-text-secondary);" id="txt-setup-pr-desc">Halal OS blocks tracking by default. Adjust your privacy preferences below.</p>
-          <div class="setup-checkbox-list" role="group" aria-label="Privacy and Protection Profiles">
-            <label class="setup-checkbox-item" role="checkbox" aria-checked="true" tabindex="0" aria-label="Enable halalfire Network Shield. App-level tracker block and secure DoH router.">
-              <input type="checkbox" checked id="chk-halalfire" tabindex="-1">
+          <div class="setup-checkbox-list">
+            <div class="setup-checkbox-item" style="cursor: default;">
+              <i class="ti ti-shield-check" aria-hidden="true"></i>
               <div>
-                <div style="font-size: 13px; font-weight: 600;">Enable halalfire Network Shield</div>
-                <div style="font-size: 11px; color: var(--color-text-muted);">App-level tracker block and secure DoH router.</div>
+                <div style="font-size: 13px; font-weight: 600;" id="setup-fact-0">Web filter</div>
+                <div style="font-size: 12px; color: var(--color-text-secondary);" id="setup-fact-1">Pages from the lists of adult, gambling and tracking sites are blocked on this computer.</div>
               </div>
-            </label>
-            <label class="setup-checkbox-item" role="checkbox" aria-checked="true" tabindex="0" aria-label="On-Device Amina AI Assistance. Processes commands locally. Zero cloud latency or telemetry.">
-              <input type="checkbox" checked id="chk-amina" tabindex="-1">
+            </div>
+            <div class="setup-checkbox-item" style="cursor: default;">
+              <i class="ti ti-sparkles" aria-hidden="true"></i>
               <div>
-                <div style="font-size: 13px; font-weight: 600;">On-Device Amina AI Assistance</div>
-                <div style="font-size: 11px; color: var(--color-text-muted);">Processes commands locally. Zero cloud latency or telemetry.</div>
+                <div style="font-size: 13px; font-weight: 600;" id="setup-fact-2">Amina</div>
+                <div style="font-size: 12px; color: var(--color-text-secondary);" id="setup-fact-3">What you ask is answered here. Nothing is sent to a company.</div>
               </div>
-            </label>
-            <label class="setup-checkbox-item" role="checkbox" aria-checked="true" tabindex="0" aria-label="End-to-End Encrypted Cloud Sync. Synch bookmarks and prayer logs to self-hosted Halal Cloud.">
-              <input type="checkbox" checked id="chk-sync" tabindex="-1">
+            </div>
+            <div class="setup-checkbox-item" style="cursor: default;">
+              <i class="ti ti-cloud-lock" aria-hidden="true"></i>
               <div>
-                <div style="font-size: 13px; font-weight: 600;">End-to-End Encrypted Cloud Sync</div>
-                <div style="font-size: 11px; color: var(--color-text-muted);">Synch bookmarks and prayer logs to self-hosted Halal Cloud.</div>
+                <div style="font-size: 13px; font-weight: 600;" id="setup-fact-4">Cloud</div>
+                <div style="font-size: 12px; color: var(--color-text-secondary);" id="setup-fact-5">Off until you sign in to a server that you choose.</div>
               </div>
-            </label>
+            </div>
           </div>
         </div>
 
@@ -189,7 +186,7 @@
       </div>
       <div class="hp-center">
         <div class="hp-clock" id="top-clock" onclick="openWindow('window-islamic'); selectIslamicSubTab('calendar')" tabindex="0" role="button" aria-label="Open Calendar Window">12:18 PM</div>
-        <div style="font-size: 11px; color: var(--color-gold-light); font-weight: 500; cursor: pointer; margin-left: 8px;" id="top-hijri-date" onclick="openWindow('window-islamic'); selectIslamicSubTab('calendar')" tabindex="0" role="button" aria-label="Open Hijri Calendar Tab">15 Dhul-Hijjah 1447</div>
+        <div style="font-size: 11px; color: var(--color-gold-light); font-weight: 500; cursor: pointer; margin-left: 8px;" id="top-hijri-date" onclick="openWindow('window-islamic'); selectIslamicSubTab('calendar')" tabindex="0" role="button" aria-label="Open Hijri Calendar Tab"></div>
       </div>
       <div class="hp-right">
         <div class="hp-icon-btn" title="Toggle Light / Dark Theme" id="theme-quick-btn" onclick="toggleDesktopTheme()" tabindex="0" role="button" aria-label="Toggle Light or Dark Theme">
@@ -259,25 +256,21 @@
       <div id="privacy-shield-dropdown" class="glass-panel-elevated" style="position: absolute; right: 16px; top: 46px; width: 320px; border-radius: var(--r-medium); padding: 18px; display: none; flex-direction: column; gap: 14px; z-index: 2000; box-shadow: 0 10px 30px rgba(0,0,0,0.35);">
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <div style="font-weight: 700; font-size: 14px;" id="lbl-psd-title">halalfire Network Audit</div>
-          <span class="tag tag-green" style="font-size: 10px;" id="lbl-psd-status">Active Protection</span>
+          <span class="tag tag-green" style="font-size: 10px;" id="lbl-psd-status">…</span>
         </div>
         <div class="privacy-score-widget" style="padding: 10px; gap: 12px; background: rgba(255,255,255,0.02); border: 1px solid var(--color-border);">
-          <div class="ps-radial" id="psd-radial-score" style="width: 52px; height: 52px; font-size: 16px; background: radial-gradient(closest-side, #242424 79%, transparent 80% 100%), conic-gradient(var(--color-success) 98%, rgba(255,255,255,0.1) 0);">98</div>
+          <div class="ps-radial" id="psd-radial-score" style="width: 52px; height: 52px; font-size: 16px; ">–</div>
           <div>
             <div style="font-size: 12px; font-weight: 600;" id="lbl-psd-score-title">Security Core Health</div>
-            <div style="font-size: 11px; color: var(--color-text-muted);" id="lbl-psd-score-desc">Zero telemetry, local DNS resolution</div>
+            <div style="font-size: 11px; color: var(--color-text-muted);" id="lbl-psd-score-desc">Checking…</div>
           </div>
         </div>
         <div>
           <div style="font-size: 11px; font-weight: 600; color: var(--color-text-secondary); margin-bottom: 6px;" id="lbl-psd-block-title">Block Log (Live)</div>
-          <div class="privacy-audit-logs" id="psd-audit-logs" style="height: 100px;">
-            [04:15:32] Blocked tracker: telemetry.kde.org
-            [04:20:10] Blocked analytic: google-analytics.com
-            [04:22:44] Blocked tracker: metrics.debian.org
-          </div>
+          <div class="privacy-audit-logs" id="psd-audit-logs" style="height: 100px;"></div>
         </div>
         <button class="btn btn-sm btn-primary" style="width: 100%; justify-content: center;" onclick="openWindow('window-settings'); selectSettingsSubTab('privacy')">
-          <i class="ti ti-settings"></i> <span id="lbl-psd-btn">Manage Permissions</span>
+          <i class="ti ti-settings"></i> <span id="lbl-psd-btn">Privacy settings</span>
         </button>
       </div>
 
@@ -289,11 +282,11 @@
         <div class="qs-slider-group">
           <div class="qs-slider-item">
             <i class="ti ti-volume" style="width: 16px;"></i>
-            <input type="range" class="hdk-slider" min="0" max="100" value="80" style="flex: 1;" aria-label="Volume Level" id="qs-volume-slider">
+            <input type="range" class="hdk-slider" min="0" max="100" value="80" style="flex: 1;" aria-label="Recitation volume" title="Recitation volume" id="qs-volume-slider" oninput="setQuranVolume(this.value / 100)">
           </div>
           <div class="qs-slider-item">
             <i class="ti ti-brightness-up" style="width: 16px;"></i>
-            <input type="range" class="hdk-slider" min="0" max="100" value="90" style="flex: 1;" aria-label="Screen Brightness" id="qs-brightness-slider">
+            <input type="range" class="hdk-slider" min="30" max="100" value="100" style="flex: 1;" aria-label="Brightness of Halal OS" title="Brightness of Halal OS" id="qs-brightness-slider" oninput="document.getElementById('desktop-dim').style.opacity = 1 - this.value / 100">
           </div>
         </div>
         <div class="qs-grid" role="group" aria-label="Quick Setting Toggles">
@@ -301,11 +294,11 @@
           <button class="qs-btn active" onclick="toggleQSSetting(this, 'shield')" aria-pressed="true" aria-label="Toggle Firewall"><i class="ti ti-shield-check"></i> <span id="lbl-qs-fw">Firewall</span></button>
           <button class="qs-btn" onclick="toggleQSSetting(this, 'bluetooth')" aria-pressed="false" aria-label="Toggle Bluetooth"><i class="ti ti-bluetooth"></i> <span>Bluetooth</span></button>
           <button class="qs-btn active" onclick="toggleQSSetting(this, 'doh')" aria-pressed="true" aria-label="Toggle Secure DNS"><i class="ti ti-lock-square"></i> <span id="lbl-qs-dns">Secure DNS</span></button>
-          <button class="qs-btn" onclick="toggleHighContrastMode(this)" aria-pressed="false" aria-label="Toggle High Contrast Mode"><i class="ti ti-contrast-2"></i> <span>Contrast</span></button>
+          <button class="qs-btn" onclick="toggleHighContrastMode()" id="qs-contrast" aria-pressed="false" aria-label="Toggle High Contrast Mode"><i class="ti ti-contrast-2"></i> <span>Contrast</span></button>
           <button class="qs-btn" onclick="cycleUiFontScale(this)" aria-label="Increase UI Text Scale"><i class="ti ti-text-size"></i> <span>Text A+</span></button>
         </div>
         <div class="qs-footer">
-          <div style="font-size: 11px; color: var(--color-text-secondary);" aria-label="Battery status 94 percent"><i class="ti ti-battery-4"></i> Battery: 94%</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary);" id="qs-battery"></div>
           <button class="btn btn-sm" onclick="openWindow('window-settings'); selectSettingsSubTab('general')" id="lbl-qs-set-btn" aria-label="Open Tazkiyah Settings General panel">Settings</button>
         </div>
       </div>
@@ -333,12 +326,12 @@
           </div>
           <div class="widget-body">
             <div class="widget-prayer-grid" id="widget-prayer-list">
-              <div class="widget-prayer-item" data-prayer="fajr"><span>Fajr</span><strong id="w-fajr-time">04:12 AM</strong></div>
-              <div class="widget-prayer-item" data-prayer="sunrise"><span>Sunrise</span><strong id="w-sunrise-time">05:38 AM</strong></div>
-              <div class="widget-prayer-item active" data-prayer="dhuhr"><span>Dhuhr</span><strong id="w-dhuhr-time">12:18 PM</strong></div>
-              <div class="widget-prayer-item" data-prayer="asr"><span>Asr</span><strong id="w-asr-time">03:45 PM</strong></div>
-              <div class="widget-prayer-item" data-prayer="maghrib"><span>Maghrib</span><strong id="w-maghrib-time">06:58 PM</strong></div>
-              <div class="widget-prayer-item" data-prayer="isha"><span>Isha</span><strong id="w-isha-time">08:24 PM</strong></div>
+              <div class="widget-prayer-item" data-prayer="fajr"><span>Fajr</span><strong id="w-fajr-time">--:--</strong></div>
+              <div class="widget-prayer-item" data-prayer="sunrise"><span>Sunrise</span><strong id="w-sunrise-time">--:--</strong></div>
+              <div class="widget-prayer-item" data-prayer="dhuhr"><span>Dhuhr</span><strong id="w-dhuhr-time">--:--</strong></div>
+              <div class="widget-prayer-item" data-prayer="asr"><span>Asr</span><strong id="w-asr-time">--:--</strong></div>
+              <div class="widget-prayer-item" data-prayer="maghrib"><span>Maghrib</span><strong id="w-maghrib-time">--:--</strong></div>
+              <div class="widget-prayer-item" data-prayer="isha"><span>Isha</span><strong id="w-isha-time">--:--</strong></div>
             </div>
           </div>
         </div>
@@ -358,8 +351,8 @@
           </div>
           <div class="widget-body">
             <div class="widget-date-badge">
-              <div class="widget-hijri-month" id="widget-hijri-date-display">15 Dhul-Hijjah 1447</div>
-              <div class="widget-gregorian" id="widget-gregorian-date-display">Saturday, 12 September 2026</div>
+              <div class="widget-hijri-month" id="widget-hijri-date-display"></div>
+              <div class="widget-gregorian" id="widget-gregorian-date-display"></div>
               <div class="widget-event-pill" id="widget-fasting-badge">
                 <i class="ti ti-sparkles"></i>
                 <span id="widget-fasting-text">Sunnah Fasting: Mon &amp; Thu</span>
@@ -436,7 +429,7 @@
                       <div class="settings-row-title" id="lbl-set-gen-lang">System Language</div>
                       <div class="settings-row-desc" id="lbl-set-gen-lang-desc">Switch layout direction and UI language</div>
                     </div>
-                    <select id="settings-lang-select" onchange="changeSystemLanguage(this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: var(--color-text-primary); padding: 6px 12px; border-radius: var(--r-small); outline: none;">
+                    <select id="settings-lang-select" aria-label="Language" onchange="changeSystemLanguage(this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: var(--color-text-primary); padding: 6px 12px; border-radius: var(--r-small); outline: none;">
                       <option value="en">English (LTR)</option>
                       <option value="ar">العربية (RTL)</option>
                       <option value="ur">اردو (RTL)</option>
@@ -448,7 +441,7 @@
                   <div class="settings-row">
                     <div class="settings-row-info">
                       <div class="settings-row-title" id="lbl-set-gen-ver">Halal OS Version</div>
-                      <div class="settings-row-desc">Version 2.0.0 Stable Build (Powered by AntiGravity)</div>
+                      <div class="settings-row-desc">Version 2.0.0</div>
                     </div>
                     <span class="tag tag-green" style="font-weight: 600;">LTS</span>
                   </div>
@@ -458,80 +451,12 @@
               <!-- Tab: Privacy -->
               <div class="settings-tab-panel" id="set-tab-privacy" style="display: none;">
                 <h3 class="settings-section-title" id="lbl-set-priv-title">Amanah Privacy Dashboard</h3>
-                <div class="privacy-score-widget">
-                  <div class="ps-radial" id="settings-privacy-score">98</div>
-                  <div>
-                    <div style="font-size: 14px; font-weight: 600;" id="lbl-set-priv-score">Privacy Score: High Protection</div>
-                    <div style="font-size: 11px; color: var(--color-text-muted);" id="lbl-set-priv-score-desc">All system analytics disabled, app sandbox verified.</div>
-                  </div>
-                </div>
-                <div class="settings-card-group">
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title" id="lbl-set-priv-shield">halalfire Firewall Shield</div>
-                      <div class="settings-row-desc" id="lbl-set-priv-shield-desc">Filters network requests, block ad-trackers system-wide</div>
-                    </div>
-                    <label class="halal-switch">
-                      <input type="checkbox" checked id="settings-chk-firewall" onchange="toggleFirewall(this.checked)">
-                      <span class="switch-slider"></span>
-                    </label>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title" id="lbl-set-priv-telemetry">Block Telemetry &amp; Logs</div>
-                      <div class="settings-row-desc" id="lbl-set-priv-telemetry-desc">Intercept and deny metadata collection by package mirrors</div>
-                    </div>
-                    <label class="halal-switch">
-                      <input type="checkbox" checked id="settings-chk-telemetry" onchange="toggleTelemetry(this.checked)">
-                      <span class="switch-slider"></span>
-                    </label>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title" id="lbl-set-priv-sandbox">Flatpak App Isolation (halalbox)</div>
-                      <div class="settings-row-desc" id="lbl-set-priv-sandbox-desc">Strictly isolate third-party apps in security sandboxes</div>
-                    </div>
-                    <label class="halal-switch">
-                      <input type="checkbox" checked id="settings-chk-sandbox" onchange="toggleSandbox(this.checked)">
-                      <span class="switch-slider"></span>
-                    </label>
-                  </div>
-                </div>
-
-                <!-- Recommendations -->
-                <div class="settings-card-group" style="padding: 14px; display: flex; flex-direction: column; gap: 8px;">
-                  <div style="font-size: 11px; font-weight: 700; color: var(--color-text-secondary); text-transform: uppercase;">Security Recommendations</div>
-                  <div id="settings-privacy-recommendations" style="display: flex; flex-direction: column; gap: 8px;">
-                    <!-- Dynamically populated -->
-                  </div>
-                </div>
-
-                <!-- App Sandbox Permissions Map -->
-                <div class="settings-card-group" style="padding: 14px; display: flex; flex-direction: column; gap: 10px;">
-                  <div style="font-size: 11px; font-weight: 700; color: var(--color-text-secondary); text-transform: uppercase;">App Sandbox Permissions Map</div>
-                  <div style="overflow-x: auto;">
-                    <table class="settings-perms-table" style="width: 100%; border-collapse: collapse; font-size: 11px; color: var(--color-text-primary);">
-                      <thead>
-                        <tr style="border-bottom: 1px solid var(--color-border); text-align: left; opacity: 0.8;">
-                          <th style="padding: 6px 0;">Application</th>
-                          <th style="padding: 6px 0; text-align: center;">Network WAN</th>
-                          <th style="padding: 6px 0; text-align: center;">Local Files</th>
-                          <th style="padding: 6px 0; text-align: center;">Camera/Mic</th>
-                        </tr>
-                      </thead>
-                      <tbody id="settings-permissions-tbody">
-                        <!-- Dynamically populated -->
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
+                <div id="sys-privacy"></div>
 
                 <!-- Live Network Audit Logs -->
                 <div class="settings-card-group" style="padding: 14px; display: flex; flex-direction: column; gap: 8px;">
                   <div style="font-size: 11px; font-weight: 700; color: var(--color-text-secondary); text-transform: uppercase;">Live Network Activity Logs</div>
-                  <div class="privacy-audit-logs" id="settings-audit-logs" style="height: 120px; font-size: 10px;">
-                    [System Initialized] Live network packet audit feed active.
-                  </div>
+                  <div class="privacy-audit-logs" id="settings-audit-logs" style="height: 120px; font-size: 10px;"></div>
                 </div>
               </div>
 
@@ -578,7 +503,7 @@
                   </div>
                   <div class="settings-row" style="flex-wrap: wrap; gap: 10px;">
                     <div class="settings-row-info" style="flex: 1; min-width: 150px;">
-                      <div class="settings-row-title" id="lbl-set-isl-loc">Mock GPS Coordinates</div>
+                      <div class="settings-row-title" id="lbl-set-isl-loc">Location</div>
                       <div class="settings-row-desc" id="lbl-set-isl-loc-desc">Set system latitude/longitude for Qibla calculation</div>
                     </div>
                     <div style="display: flex; align-items: center; gap: 8px;">
@@ -638,7 +563,7 @@
                       <div class="settings-row-desc" id="lbl-set-app-motion-desc">Deactivate dynamic desktop transition animations</div>
                     </div>
                     <label class="halal-switch">
-                      <input type="checkbox" id="settings-chk-motion" onchange="toggleReducedMotion(this.checked)">
+                      <input type="checkbox" id="settings-chk-motion" onchange="setAccess('motion', this.checked)">
                       <span class="switch-slider"></span>
                     </label>
                   </div>
@@ -1016,574 +941,31 @@
               <!-- Tab: Network -->
               <div class="settings-tab-panel" id="set-tab-network" style="display: none;">
                 <h3 class="settings-section-title">Network &amp; Internet</h3>
-
-                <!-- Connection Status -->
-                <div class="settings-card-group">
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Wi-Fi</div>
-                      <div class="settings-row-desc">Halal-Home-5GHz — Connected</div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:10px">
-                      <span class="tag tag-green" style="font-size:10px">Connected</span>
-                      <label class="halal-switch"><input type="checkbox" checked id="net-wifi-toggle" onchange="toggleNetworkWifi(this.checked)"><span class="switch-slider"></span></label>
-                    </div>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Airplane Mode</div>
-                      <div class="settings-row-desc">Disable all wireless radios</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" id="net-airplane-toggle" onchange="toggleAirplaneMode(this.checked)"><span class="switch-slider"></span></label>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Hotspot / Tethering</div>
-                      <div class="settings-row-desc">Share your connection with other devices</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" id="net-hotspot-toggle"><span class="switch-slider"></span></label>
-                  </div>
-                </div>
-
-                <!-- Nearby Networks -->
-                <div class="settings-card-group" style="padding:14px;display:flex;flex-direction:column;gap:8px">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <div style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase">Available Networks</div>
-                    <button class="btn btn-sm" onclick="scanNetworks()" id="btn-scan-wifi"><i class="ti ti-refresh"></i> Scan</button>
-                  </div>
-                  <div id="wifi-networks-list" style="display:flex;flex-direction:column;gap:6px">
-                    <div class="net-wifi-item active" onclick="connectWifi(this,'Halal-Home-5GHz')">
-                      <i class="ti ti-wifi" style="color:var(--color-emerald)"></i>
-                      <div style="flex:1">
-                        <div style="font-size:12px;font-weight:500">Halal-Home-5GHz</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">WPA3 · 5 GHz · -42 dBm</div>
-                      </div>
-                      <i class="ti ti-lock" style="font-size:11px;opacity:0.5"></i>
-                      <span class="tag tag-green" style="font-size:9px">Connected</span>
-                    </div>
-                    <div class="net-wifi-item" onclick="connectWifi(this,'Islamic_Center_Wifi')">
-                      <i class="ti ti-wifi" style="opacity:0.7"></i>
-                      <div style="flex:1">
-                        <div style="font-size:12px;font-weight:500">Islamic_Center_Wifi</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">WPA2 · 2.4 GHz · -68 dBm</div>
-                      </div>
-                      <i class="ti ti-lock" style="font-size:11px;opacity:0.5"></i>
-                    </div>
-                    <div class="net-wifi-item" onclick="connectWifi(this,'OpenNet_Cafe')">
-                      <i class="ti ti-wifi-2" style="opacity:0.5"></i>
-                      <div style="flex:1">
-                        <div style="font-size:12px;font-weight:500">OpenNet_Cafe</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">Open · 2.4 GHz · -81 dBm</div>
-                      </div>
-                      <span class="tag" style="font-size:9px;border-color:var(--color-gold);color:var(--color-gold-light)">⚠ Open</span>
-                    </div>
-                    <div class="net-wifi-item" onclick="connectWifi(this,'Masjid_AlNoor')">
-                      <i class="ti ti-wifi-2" style="opacity:0.6"></i>
-                      <div style="flex:1">
-                        <div style="font-size:12px;font-weight:500">Masjid_AlNoor</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">WPA2 · 5 GHz · -74 dBm</div>
-                      </div>
-                      <i class="ti ti-lock" style="font-size:11px;opacity:0.5"></i>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- DNS & Privacy -->
-                <div class="settings-card-group">
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">DNS over HTTPS (DoH)</div>
-                      <div class="settings-row-desc">Cloudflare 1.1.1.1 — encrypted DNS queries</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" checked id="net-doh-toggle"><span class="switch-slider"></span></label>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Halal VPN</div>
-                      <div class="settings-row-desc">End-to-end encrypted tunnel — zero-log policy</div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:10px">
-                      <select id="net-vpn-server" style="background:rgba(255,255,255,0.05);border:1px solid var(--color-border);color:var(--color-text-primary);padding:4px 8px;border-radius:var(--r-small);font-size:11px;outline:none">
-                        <option>🇩🇪 Frankfurt (EU)</option>
-                        <option>🇸🇬 Singapore (AS)</option>
-                        <option>🇦🇪 Dubai (ME)</option>
-                        <option>🇺🇸 New York (US)</option>
-                      </select>
-                      <label class="halal-switch"><input type="checkbox" id="net-vpn-toggle" onchange="toggleSettingsVPN(this.checked)"><span class="switch-slider"></span></label>
-                    </div>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Proxy Settings</div>
-                      <div class="settings-row-desc">HTTP/SOCKS5 proxy configuration</div>
-                    </div>
-                    <button class="btn btn-sm" onclick="showProxyModal()"><i class="ti ti-adjustments"></i> Configure</button>
-                  </div>
-                </div>
-
-                <!-- Network Stats -->
-                <div class="settings-card-group" style="padding:14px">
-                  <div style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:10px">Network Statistics</div>
-                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px">
-                    <div style="background:rgba(27,94,32,0.1);border-radius:var(--r-small);padding:10px;text-align:center">
-                      <div style="font-size:18px;font-weight:700;color:var(--color-emerald)" id="net-stat-up">2.4</div>
-                      <div style="font-size:10px;color:var(--color-text-muted)">Mbps ↑ Upload</div>
-                    </div>
-                    <div style="background:rgba(27,94,32,0.1);border-radius:var(--r-small);padding:10px;text-align:center">
-                      <div style="font-size:18px;font-weight:700;color:var(--color-emerald)" id="net-stat-down">45.2</div>
-                      <div style="font-size:10px;color:var(--color-text-muted)">Mbps ↓ Download</div>
-                    </div>
-                    <div style="background:rgba(212,160,23,0.1);border-radius:var(--r-small);padding:10px;text-align:center">
-                      <div style="font-size:18px;font-weight:700;color:var(--color-gold)" id="net-stat-ping">14</div>
-                      <div style="font-size:10px;color:var(--color-text-muted)">ms Ping</div>
-                    </div>
-                    <div style="background:rgba(255,255,255,0.05);border-radius:var(--r-small);padding:10px;text-align:center">
-                      <div style="font-size:18px;font-weight:700;color:var(--color-text-primary)" id="net-stat-blocked">847</div>
-                      <div style="font-size:10px;color:var(--color-text-muted)">Trackers Blocked</div>
-                    </div>
-                  </div>
-                </div>
+                <div id="sys-network"></div>
               </div>
 
               <!-- Tab: Bluetooth -->
               <div class="settings-tab-panel" id="set-tab-bluetooth" style="display: none;">
                 <h3 class="settings-section-title">Bluetooth &amp; Devices</h3>
-
-                <div class="settings-card-group">
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Bluetooth</div>
-                      <div class="settings-row-desc">Halal OS — Visible to nearby devices</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" checked id="bt-main-toggle" onchange="toggleBluetooth(this.checked)"><span class="switch-slider"></span></label>
-                  </div>
-                </div>
-
-                <!-- Paired Devices -->
-                <div class="settings-card-group" style="padding:14px;display:flex;flex-direction:column;gap:8px">
-                  <div style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:4px">Paired Devices</div>
-                  <div class="bt-device-item">
-                    <div class="bt-device-icon"><i class="ti ti-headphones"></i></div>
-                    <div style="flex:1">
-                      <div style="font-size:12px;font-weight:500">Sony WH-1000XM5</div>
-                      <div style="font-size:10px;color:var(--color-text-muted)">Headphones · Connected · 🔋 78%</div>
-                    </div>
-                    <button class="btn btn-sm" onclick="disconnectDevice(this,'Sony WH-1000XM5')">Disconnect</button>
-                  </div>
-                  <div class="bt-device-item">
-                    <div class="bt-device-icon"><i class="ti ti-keyboard"></i></div>
-                    <div style="flex:1">
-                      <div style="font-size:12px;font-weight:500">Keychron K3 Pro</div>
-                      <div style="font-size:10px;color:var(--color-text-muted)">Keyboard · Connected · 🔋 91%</div>
-                    </div>
-                    <button class="btn btn-sm" onclick="disconnectDevice(this,'Keychron K3 Pro')">Disconnect</button>
-                  </div>
-                  <div class="bt-device-item" style="opacity:0.6">
-                    <div class="bt-device-icon"><i class="ti ti-device-watch"></i></div>
-                    <div style="flex:1">
-                      <div style="font-size:12px;font-weight:500">Garmin Forerunner</div>
-                      <div style="font-size:10px;color:var(--color-text-muted)">Smartwatch · Not connected</div>
-                    </div>
-                    <button class="btn btn-sm btn-primary" onclick="connectDevice(this,'Garmin Forerunner')">Connect</button>
-                  </div>
-                </div>
-
-                <!-- Nearby Devices Scan -->
-                <div class="settings-card-group" style="padding:14px;display:flex;flex-direction:column;gap:8px">
-                  <div style="display:flex;justify-content:space-between;align-items:center">
-                    <div style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase">Nearby Devices</div>
-                    <button class="btn btn-sm" onclick="scanBluetooth()" id="btn-bt-scan"><i class="ti ti-radar"></i> Scan</button>
-                  </div>
-                  <div id="bt-nearby-list" style="display:flex;flex-direction:column;gap:6px">
-                    <div class="bt-device-item" style="opacity:0.7">
-                      <div class="bt-device-icon"><i class="ti ti-device-mobile"></i></div>
-                      <div style="flex:1">
-                        <div style="font-size:12px;font-weight:500">Ahmed's iPhone</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">Phone · -55 dBm</div>
-                      </div>
-                      <button class="btn btn-sm btn-primary" onclick="pairDevice(this,"Ahmed's iPhone")">Pair</button>
-                    </div>
-                    <div class="bt-device-item" style="opacity:0.6">
-                      <div class="bt-device-icon"><i class="ti ti-bluetooth"></i></div>
-                      <div style="flex:1">
-                        <div style="font-size:12px;font-weight:500">Unknown Device #3A2F</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">BLE · -79 dBm</div>
-                      </div>
-                      <button class="btn btn-sm" onclick="pairDevice(this,'Unknown #3A2F')">Pair</button>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Other Devices -->
-                <div class="settings-card-group">
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Display &amp; Monitors</div>
-                      <div class="settings-row-desc">1× Primary — 1920×1080 @ 144 Hz · HDR</div>
-                    </div>
-                    <button class="btn btn-sm"><i class="ti ti-adjustments"></i> Configure</button>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Printer / Scanner</div>
-                      <div class="settings-row-desc">No printer configured</div>
-                    </div>
-                    <button class="btn btn-sm btn-primary" onclick="addPrinter()"><i class="ti ti-plus"></i> Add</button>
-                  </div>
-                </div>
+                <div id="sys-devices"></div>
               </div>
 
               <!-- Tab: Accessibility -->
               <div class="settings-tab-panel" id="set-tab-accessibility" style="display: none;">
                 <h3 class="settings-section-title">Accessibility</h3>
-                <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:16px">Halal OS is built to be inclusive. These settings adjust the experience to your needs and preferences.</div>
-
-                <!-- Vision -->
-                <div class="settings-card-group">
-                  <div style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;padding:12px 14px 0">Vision</div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Font Size</div>
-                      <div class="settings-row-desc">Adjust system-wide text size</div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:10px">
-                      <span style="font-size:11px;color:var(--color-text-muted)">A</span>
-                      <input type="range" class="hdk-slider" id="a11y-font-size" min="80" max="150" value="100" oninput="applyFontScale(this.value)" style="width:90px">
-                      <span style="font-size:14px;font-weight:600">A</span>
-                      <span style="font-family:var(--font-mono);font-size:11px;min-width:30px" id="a11y-font-label">100%</span>
-                    </div>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">High Contrast Mode</div>
-                      <div class="settings-row-desc">Increase contrast for better readability</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" id="a11y-contrast" onchange="toggleHighContrast(this.checked)"><span class="switch-slider"></span></label>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Color Blindness Filter</div>
-                      <div class="settings-row-desc">Apply accessible color filters</div>
-                    </div>
-                    <select id="a11y-color-filter" onchange="applyColorFilter(this.value)" style="background:rgba(255,255,255,0.05);border:1px solid var(--color-border);color:var(--color-text-primary);padding:6px 12px;border-radius:var(--r-small);outline:none;font-size:12px">
-                      <option value="none">None</option>
-                      <option value="protanopia">Protanopia (Red-blind)</option>
-                      <option value="deuteranopia">Deuteranopia (Green-blind)</option>
-                      <option value="tritanopia">Tritanopia (Blue-blind)</option>
-                      <option value="achromatopsia">Achromatopsia (Monochrome)</option>
-                    </select>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Screen Magnifier</div>
-                      <div class="settings-row-desc">Zoom into any area using keyboard shortcut (Super + =)</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" id="a11y-magnifier" onchange="toggleMagnifier(this.checked)"><span class="switch-slider"></span></label>
-                  </div>
-                </div>
-
-                <!-- Hearing -->
-                <div class="settings-card-group">
-                  <div style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;padding:12px 14px 0">Hearing</div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Visual Alerts</div>
-                      <div class="settings-row-desc">Flash screen instead of playing sounds for alerts</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" id="a11y-visual-alert"><span class="switch-slider"></span></label>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Mono Audio</div>
-                      <div class="settings-row-desc">Combine stereo channels for single-ear listening</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" id="a11y-mono-audio"><span class="switch-slider"></span></label>
-                  </div>
-                </div>
-
-                <!-- Motor / Interaction -->
-                <div class="settings-card-group">
-                  <div style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;padding:12px 14px 0">Motor &amp; Interaction</div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Keyboard Navigation</div>
-                      <div class="settings-row-desc">Full keyboard control of all UI elements (Tab, Arrow keys)</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" checked id="a11y-keyboard-nav"><span class="switch-slider"></span></label>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Sticky Keys</div>
-                      <div class="settings-row-desc">Press modifier keys sequentially instead of simultaneously</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" id="a11y-sticky-keys"><span class="switch-slider"></span></label>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Pointer Speed</div>
-                      <div class="settings-row-desc">Adjust cursor movement speed</div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:10px">
-                      <i class="ti ti-mouse" style="opacity:0.5;font-size:13px"></i>
-                      <input type="range" class="hdk-slider" id="a11y-pointer-speed" min="1" max="10" value="5" style="width:100px">
-                      <i class="ti ti-mouse" style="font-size:16px"></i>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Screen Reader -->
-                <div class="settings-card-group">
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Screen Reader (Orca)</div>
-                      <div class="settings-row-desc">Text-to-speech navigation for all UI elements (Super + Alt + S)</div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:10px">
-                      <button class="btn btn-sm" onclick="testScreenReader()" style="border-color:var(--color-emerald);color:var(--color-emerald)"><i class="ti ti-volume"></i> Test</button>
-                      <label class="halal-switch"><input type="checkbox" id="a11y-screen-reader" onchange="toggleScreenReader(this.checked)"><span class="switch-slider"></span></label>
-                    </div>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Focus Ring</div>
-                      <div class="settings-row-desc">Show visible focus indicator on all interactive elements</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" checked id="a11y-focus-ring"><span class="switch-slider"></span></label>
-                  </div>
-                </div>
-
-                <!-- Accessibility Score -->
-                <div class="settings-card-group" style="padding:14px">
-                  <div style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:10px">Accessibility Score</div>
-                  <div style="display:flex;align-items:center;gap:14px">
-                    <div class="ps-radial" style="font-size:18px;width:56px;height:56px;flex-shrink:0">72</div>
-                    <div>
-                      <div style="font-size:13px;font-weight:600">Good — Some features can be improved</div>
-                      <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px">Enable High Contrast and Screen Reader to reach 100%</div>
-                    </div>
-                  </div>
-                </div>
+                <div id="access-panel"></div>
               </div>
 
               <!-- Tab: Notifications -->
               <div class="settings-tab-panel" id="set-tab-notifications" style="display: none;">
                 <h3 class="settings-section-title">Notifications</h3>
-
-                <!-- Global -->
-                <div class="settings-card-group">
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Do Not Disturb</div>
-                      <div class="settings-row-desc">Suppress all notifications except prayer alerts</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" id="notif-dnd" onchange="toggleDND(this.checked)"><span class="switch-slider"></span></label>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">DND Schedule</div>
-                      <div class="settings-row-desc">Auto-enable during prayer times</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" checked id="notif-dnd-prayer"><span class="switch-slider"></span></label>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Notification Sound</div>
-                      <div class="settings-row-desc">Play audio for incoming notifications</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" checked id="notif-sound"><span class="switch-slider"></span></label>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Notification Badges</div>
-                      <div class="settings-row-desc">Show count badges on taskbar icons</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" checked id="notif-badges"><span class="switch-slider"></span></label>
-                  </div>
-                </div>
-
-                <!-- Per-App Notifications -->
-                <div class="settings-card-group" style="padding:14px;display:flex;flex-direction:column;gap:8px">
-                  <div style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:4px">Per-App Settings</div>
-                  <div id="notif-app-list" style="display:flex;flex-direction:column;gap:6px">
-                    <div class="notif-app-row">
-                      <div style="display:flex;align-items:center;gap:10px;flex:1">
-                        <div style="width:28px;height:28px;border-radius:6px;background:rgba(27,94,32,0.2);display:flex;align-items:center;justify-content:center"><i class="ti ti-moon-stars" style="color:var(--color-emerald);font-size:14px"></i></div>
-                        <div>
-                          <div style="font-size:12px;font-weight:500">Islamic Suite</div>
-                          <div style="font-size:10px;color:var(--color-text-muted)">Prayer alerts, Adhan, Quran</div>
-                        </div>
-                      </div>
-                      <select class="notif-select"><option>All</option><option>Important only</option><option>None</option></select>
-                      <label class="halal-switch"><input type="checkbox" checked><span class="switch-slider"></span></label>
-                    </div>
-                    <div class="notif-app-row">
-                      <div style="display:flex;align-items:center;gap:10px;flex:1">
-                        <div style="width:28px;height:28px;border-radius:6px;background:rgba(212,160,23,0.15);display:flex;align-items:center;justify-content:center"><i class="ti ti-robot" style="color:var(--color-gold);font-size:14px"></i></div>
-                        <div>
-                          <div style="font-size:12px;font-weight:500">Amina AI</div>
-                          <div style="font-size:10px;color:var(--color-text-muted)">Assistant responses, reminders</div>
-                        </div>
-                      </div>
-                      <select class="notif-select"><option>All</option><option>Important only</option><option>None</option></select>
-                      <label class="halal-switch"><input type="checkbox" checked><span class="switch-slider"></span></label>
-                    </div>
-                    <div class="notif-app-row">
-                      <div style="display:flex;align-items:center;gap:10px;flex:1">
-                        <div style="width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center"><i class="ti ti-shield" style="color:var(--color-text-secondary);font-size:14px"></i></div>
-                        <div>
-                          <div style="font-size:12px;font-weight:500">Amanah Security</div>
-                          <div style="font-size:10px;color:var(--color-text-muted)">Threat alerts, permission requests</div>
-                        </div>
-                      </div>
-                      <select class="notif-select"><option>All</option><option>Important only</option><option>None</option></select>
-                      <label class="halal-switch"><input type="checkbox" checked><span class="switch-slider"></span></label>
-                    </div>
-                    <div class="notif-app-row">
-                      <div style="display:flex;align-items:center;gap:10px;flex:1">
-                        <div style="width:28px;height:28px;border-radius:6px;background:rgba(33,150,243,0.15);display:flex;align-items:center;justify-content:center"><i class="ti ti-world" style="color:#42a5f5;font-size:14px"></i></div>
-                        <div>
-                          <div style="font-size:12px;font-weight:500">Halal Browser</div>
-                          <div style="font-size:10px;color:var(--color-text-muted)">Downloads, blocked sites</div>
-                        </div>
-                      </div>
-                      <select class="notif-select"><option>All</option><option>Important only</option><option selected>None</option></select>
-                      <label class="halal-switch"><input type="checkbox"><span class="switch-slider"></span></label>
-                    </div>
-                    <div class="notif-app-row">
-                      <div style="display:flex;align-items:center;gap:10px;flex:1">
-                        <div style="width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center"><i class="ti ti-folder" style="color:var(--color-text-secondary);font-size:14px"></i></div>
-                        <div>
-                          <div style="font-size:12px;font-weight:500">Hafiz File Manager</div>
-                          <div style="font-size:10px;color:var(--color-text-muted)">Copy/move completions, warnings</div>
-                        </div>
-                      </div>
-                      <select class="notif-select"><option>All</option><option selected>Important only</option><option>None</option></select>
-                      <label class="halal-switch"><input type="checkbox" checked><span class="switch-slider"></span></label>
-                    </div>
-                    <div class="notif-app-row">
-                      <div style="display:flex;align-items:center;gap:10px;flex:1">
-                        <div style="width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center"><i class="ti ti-cloud" style="color:var(--color-text-secondary);font-size:14px"></i></div>
-                        <div>
-                          <div style="font-size:12px;font-weight:500">Halal Cloud</div>
-                          <div style="font-size:10px;color:var(--color-text-muted)">Sync status, backup alerts</div>
-                        </div>
-                      </div>
-                      <select class="notif-select"><option>All</option><option>Important only</option><option>None</option></select>
-                      <label class="halal-switch"><input type="checkbox" checked><span class="switch-slider"></span></label>
-                    </div>
-                  </div>
-                </div>
+                <div id="notifications-panel"></div>
               </div>
 
               <!-- Tab: Storage -->
               <div class="settings-tab-panel" id="set-tab-storage" style="display: none;">
                 <h3 class="settings-section-title">Storage &amp; Disk</h3>
-
-                <!-- Disk Overview -->
-                <div class="settings-card-group" style="padding:14px">
-                  <div style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:12px">Disk Usage — Samsung 970 EVO (512 GB NVMe)</div>
-                  <!-- Storage Bar -->
-                  <div style="background:rgba(255,255,255,0.07);border-radius:6px;height:18px;overflow:hidden;position:relative;margin-bottom:12px">
-                    <div style="display:flex;height:100%">
-                      <div style="width:28%;background:var(--color-emerald-dark);transition:width 0.5s" title="System"></div>
-                      <div style="width:19%;background:var(--color-gold);transition:width 0.5s" title="Documents"></div>
-                      <div style="width:14%;background:#42a5f5;transition:width 0.5s" title="Media"></div>
-                      <div style="width:6%;background:#ef5350;transition:width 0.5s" title="Apps"></div>
-                    </div>
-                  </div>
-                  <!-- Legend -->
-                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
-                    <div style="display:flex;align-items:center;gap:8px">
-                      <div style="width:10px;height:10px;border-radius:2px;background:var(--color-emerald-dark);flex-shrink:0"></div>
-                      <div>
-                        <div style="font-size:11px;font-weight:500">System</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">144 GB</div>
-                      </div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px">
-                      <div style="width:10px;height:10px;border-radius:2px;background:var(--color-gold);flex-shrink:0"></div>
-                      <div>
-                        <div style="font-size:11px;font-weight:500">Documents</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">98 GB</div>
-                      </div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px">
-                      <div style="width:10px;height:10px;border-radius:2px;background:#42a5f5;flex-shrink:0"></div>
-                      <div>
-                        <div style="font-size:11px;font-weight:500">Media</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">72 GB</div>
-                      </div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px">
-                      <div style="width:10px;height:10px;border-radius:2px;background:#ef5350;flex-shrink:0"></div>
-                      <div>
-                        <div style="font-size:11px;font-weight:500">Applications</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">31 GB</div>
-                      </div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px">
-                      <div style="width:10px;height:10px;border-radius:2px;background:rgba(255,255,255,0.15);flex-shrink:0"></div>
-                      <div>
-                        <div style="font-size:11px;font-weight:500">Free</div>
-                        <div style="font-size:10px;color:var(--color-text-muted)">167 GB</div>
-                      </div>
-                    </div>
-                  </div>
-                  <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center">
-                    <div style="font-size:12px;color:var(--color-text-secondary)">345 GB used of 512 GB <span style="color:var(--color-emerald)">(33% free)</span></div>
-                    <div style="font-size:11px;font-family:var(--font-mono);color:var(--color-text-muted)">Btrfs · Encrypted · LUKS2</div>
-                  </div>
-                </div>
-
-                <!-- Cleanup Tools -->
-                <div class="settings-card-group">
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">System Cache</div>
-                      <div class="settings-row-desc">2.4 GB — Package manager caches</div>
-                    </div>
-                    <button class="btn btn-sm" onclick="cleanCache('system')" style="border-color:#ef5350;color:#ef5350"><i class="ti ti-trash"></i> Clean</button>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Thumbnail Cache</div>
-                      <div class="settings-row-desc">380 MB — File previews and icons</div>
-                    </div>
-                    <button class="btn btn-sm" onclick="cleanCache('thumbnails')" style="border-color:#ef5350;color:#ef5350"><i class="ti ti-trash"></i> Clean</button>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Trash</div>
-                      <div class="settings-row-desc">840 MB — Files awaiting deletion</div>
-                    </div>
-                    <button class="btn btn-sm" onclick="emptyTrash()" style="border-color:#ef5350;color:#ef5350"><i class="ti ti-trash-x"></i> Empty</button>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Log Files</div>
-                      <div class="settings-row-desc">156 MB — System and app logs</div>
-                    </div>
-                    <button class="btn btn-sm" onclick="cleanCache('logs')" style="border-color:#ef5350;color:#ef5350"><i class="ti ti-trash"></i> Clean</button>
-                  </div>
-                </div>
-
-                <!-- Snapshots -->
-                <div class="settings-card-group">
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Btrfs Snapshots</div>
-                      <div class="settings-row-desc">3 snapshots — 12 GB protected restore points</div>
-                    </div>
-                    <button class="btn btn-sm btn-primary" onclick="manageSnapshots()"><i class="ti ti-camera"></i> Manage</button>
-                  </div>
-                  <div class="settings-row">
-                    <div class="settings-row-info">
-                      <div class="settings-row-title">Auto-Snapshot</div>
-                      <div class="settings-row-desc">Automatically snapshot before system updates</div>
-                    </div>
-                    <label class="halal-switch"><input type="checkbox" checked id="storage-auto-snap"><span class="switch-slider"></span></label>
-                  </div>
-                </div>
+                <div id="sys-storage"></div>
               </div>
 
               <!-- Tab: About -->
@@ -1598,48 +980,24 @@
                     <path d="M33 16 L34.4 19.6 L38 21 L34.4 22.4 L33 26 L31.6 22.4 L28 21 L31.6 19.6Z" fill="var(--color-gold)"/>
                   </svg>
                   <div style="font-size:22px;font-weight:700;letter-spacing:-0.5px">Halal OS</div>
-                  <div style="font-size:13px;color:var(--color-emerald);margin-top:2px">Version 2.0.0 — Alpha Simulator</div>
+                  <div style="font-size:13px;color:var(--color-emerald);margin-top:2px">Version 2.0.0</div>
                   <div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;line-height:1.5">Privacy First. Faith Forward.<br>Built for the Ummah. Open to the World.</div>
                   <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
                     <button class="btn btn-sm btn-primary" onclick="checkForUpdates()"><i class="ti ti-refresh"></i> Check for Updates</button>
-                    <button class="btn btn-sm" onclick="openWindow('window-terminal')"><i class="ti ti-terminal"></i> View Changelog</button>
+                    <a class="btn btn-sm" href="https://github.com/ahmedfawzyjr/halal-os/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer"><i class="ti ti-file-text"></i> View Changelog</a>
                   </div>
                 </div>
 
                 <!-- System Info -->
                 <div class="settings-card-group" style="padding:14px;display:flex;flex-direction:column;gap:6px">
                   <div style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:6px">System Information</div>
-                  <div class="about-info-row"><span class="about-info-key">OS Name</span><span class="about-info-val">Halal OS 2.0</span></div>
-                  <div class="about-info-row"><span class="about-info-key">Build</span><span class="about-info-val" style="font-family:var(--font-mono);font-size:11px">halal-os-2.0.0-alpha-20260619</span></div>
-                  <div class="about-info-row"><span class="about-info-key">Base</span><span class="about-info-val">Debian 12 (Bookworm) Fork [Planned]</span></div>
-                  <div class="about-info-row"><span class="about-info-key">Kernel</span><span class="about-info-val">halal-kernel 6.6.0-halal-1 [Web Simulator]</span></div>
-                  <div class="about-info-row"><span class="about-info-key">Desktop</span><span class="about-info-val">Maqam Shell 2.0 (Web Simulator)</span></div>
-                  <div class="about-info-row"><span class="about-info-key">Architecture</span><span class="about-info-val">x86_64 (amd64)</span></div>
-                  <div class="about-info-row"><span class="about-info-key">Package Manager</span><span class="about-info-val">halalpkg [Rust — Planned]</span></div>
-                  <div class="about-info-row"><span class="about-info-key">Memory</span><span class="about-info-val">16 GB DDR5 @ 6000 MHz</span></div>
-                  <div class="about-info-row"><span class="about-info-key">CPU</span><span class="about-info-val">Intel Core i7-13700H (20 cores)</span></div>
-                  <div class="about-info-row"><span class="about-info-key">GPU</span><span class="about-info-val">NVIDIA RTX 4060 (8 GB VRAM)</span></div>
-                  <div class="about-info-row"><span class="about-info-key">Storage</span><span class="about-info-val">512 GB NVMe · Btrfs · LUKS2</span></div>
-                  <div class="about-info-row"><span class="about-info-key">Uptime</span><span class="about-info-val" id="about-uptime">Loading...</span></div>
-                  <div class="about-info-row"><span class="about-info-key">Halal ID</span><span class="about-info-val" style="color:var(--color-text-muted)">Not configured</span></div>
+                  <div id="sys-about"></div>
                 </div>
 
                 <!-- Update Status -->
                 <div class="settings-card-group" style="padding:14px">
                   <div style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:10px">System Update</div>
-                  <div id="about-update-status" style="display:flex;align-items:center;gap:12px">
-                    <div style="width:36px;height:36px;border-radius:50%;background:rgba(27,94,32,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0">
-                      <i class="ti ti-check" style="color:var(--color-emerald);font-size:16px"></i>
-                    </div>
-                    <div>
-                      <div style="font-size:12px;font-weight:500">Your system is up to date</div>
-                      <div style="font-size:10px;color:var(--color-text-muted)">Last checked: Just now · Next automatic check: Daily</div>
-                    </div>
-                  </div>
-                  <div style="margin-top:12px;display:flex;gap:8px">
-                    <button class="btn btn-sm" onclick="toggleAutoUpdate()" id="btn-auto-update" style="border-color:var(--color-emerald);color:var(--color-emerald)"><i class="ti ti-refresh"></i> Auto-Update: ON</button>
-                    <button class="btn btn-sm" onclick="showUpdateNotes()"><i class="ti ti-file-text"></i> Release Notes</button>
-                  </div>
+                  <div id="about-update-status" role="status" style="font-size:12px">Debian security updates install themselves every day.</div>
                 </div>
 
                 <!-- Legal -->
@@ -1670,13 +1028,13 @@
                       <div class="settings-row-title">Contribute</div>
                       <div class="settings-row-desc">This OS is built by the community, for the Ummah</div>
                     </div>
-                    <button class="btn btn-sm btn-primary" onclick="openGitHub()"><i class="ti ti-brand-github"></i> GitHub</button>
+                    <button class="btn btn-sm btn-primary" onclick="window.open('https://github.com/ahmedfawzyjr/halal-os', '_blank', 'noopener')"><i class="ti ti-brand-github"></i> GitHub</button>
                   </div>
                 </div>
 
                 <!-- Bismillah footer -->
                 <div style="text-align:center;padding:16px 0 8px;font-family:var(--font-quran);font-size:18px;color:var(--color-gold);opacity:0.8">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
-                <div style="text-align:center;font-size:11px;color:var(--color-text-muted)">Made with ♥ for 1.8 billion people. Built with Google AntiGravity AI IDE.</div>
+                <div style="text-align:center;font-size:11px;color:var(--color-text-muted)">Made with ♥ for 1.8 billion people.</div>
               </div>
 
             </main>
@@ -1699,182 +1057,9 @@
           </div>
         </div>
         <div class="window-content">
-          <div class="files-layout">
-            <aside class="files-sidebar">
-              <div class="files-sidebar-item active" data-dir="home" onclick="selectFolder('home')" tabindex="0" role="button" aria-label="Open Home Directory">
-                <i class="ti ti-home"></i> <span id="lbl-file-nav-home">Home</span>
-              </div>
-              <div class="files-sidebar-item" data-dir="islamic" onclick="selectFolder('islamic')" tabindex="0" role="button" aria-label="Open Islamic Documents">
-                <i class="ti ti-book-2"></i> <span id="lbl-file-nav-islamic">Islamic Docs</span>
-              </div>
-              <div class="files-sidebar-item" data-dir="security" onclick="selectFolder('security')" tabindex="0" role="button" aria-label="Open Security Core Configuration">
-                <i class="ti ti-shield"></i> <span id="lbl-file-nav-security">Security Core</span>
-              </div>
-              <div class="files-sidebar-item" data-dir="vault" onclick="selectFolder('vault')" tabindex="0" role="button" aria-label="Open Faith Vault">
-                <i class="ti ti-lock"></i> <span id="lbl-file-nav-vault">Faith Vault</span>
-              </div>
-              <div class="files-sidebar-item" data-dir="trash" onclick="selectFolder('trash')" tabindex="0" role="button" aria-label="Open Trash Directory">
-                <i class="ti ti-trash"></i> <span id="lbl-file-nav-trash">Trash</span>
-              </div>
-              
-              <!-- Disk Space Widget -->
-              <div class="files-disk-widget">
-                <div class="fdw-header">
-                  <span>Btrfs Disk Space</span>
-                  <strong>21%</strong>
-                </div>
-                <div class="fdw-progress-bar">
-                  <div class="fdw-progress-fill" style="width: 21%;"></div>
-                </div>
-                <div class="fdw-footer">4.2 GB of 20 GB used</div>
-              </div>
-            </aside>
-            <main class="files-main">
-              <div class="files-toolbar">
-                <div class="files-path" id="current-file-path">/home/halalos/</div>
-                
-                <!-- AI Search and Tags Filter -->
-                <div style="display: flex; gap: 8px; align-items: center; flex: 1; margin: 0 16px;">
-                  <div class="files-search-wrapper" style="position: relative; flex: 1;">
-                    <i class="ti ti-sparkles" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--color-gold-light); font-size: 14px;"></i>
-                    <input type="text" id="files-search-input" placeholder="Ask AI to find files... (e.g., 'hadith')" class="files-search-bar" oninput="searchFilesAI(this.value)">
-                  </div>
-                  <select id="files-tag-filter" onchange="filterFilesByTag(this.value)" class="files-tag-select">
-                    <option value="all">All Tags</option>
-                    <option value="Faith">Faith</option>
-                    <option value="Secure">Secure</option>
-                    <option value="Work">Work</option>
-                  </select>
-                </div>
-
-                <div style="display: flex; gap: 6px; align-items: center;">
-                  <button class="btn btn-sm" onclick="toggleFilesViewMode()" id="btn-files-view-toggle" title="Toggle List/Grid View"><i class="ti ti-layout-grid" id="icon-files-view-toggle"></i></button>
-                  <button class="btn btn-sm" onclick="toggleFilesColumnView()" id="btn-files-column-toggle" title="Toggle Column View (macOS-style)"><i class="ti ti-layout-columns"></i></button>
-                  <button class="btn btn-sm" onclick="toggleFilesDualPane()" id="btn-files-dual-pane" title="Toggle Dual Pane View"><i class="ti ti-columns"></i></button>
-                  <button class="btn btn-sm btn-danger" onclick="triggerEmptyTrash()" id="btn-empty-trash" style="display: none;"><i class="ti ti-trash-x"></i> Empty Trash</button>
-                  <button class="btn btn-sm" onclick="triggerVaultLock()" id="btn-lock-vault" style="display: none;"><i class="ti ti-lock"></i> Lock Vault</button>
-                </div>
-              </div>
-              
-              <!-- Wrapper supporting dual/standard panes -->
-              <div class="files-panes-wrapper" id="files-panes-wrapper">
-                <!-- Pane 1 (Primary) -->
-                <div class="files-pane" id="files-pane-primary">
-                  <div class="files-pane-header" style="display: none;" id="lbl-pane-primary-title">Primary Pane</div>
-                  <div class="files-grid" id="files-grid-content">
-                    <!-- Dynamic Grid files -->
-                  </div>
-                </div>
-                <!-- Pane 2 (Secondary) -->
-                <div class="files-pane" id="files-pane-secondary" style="display: none;">
-                  <div class="files-pane-header" id="lbl-pane-secondary-title">Secondary Pane</div>
-                  <div class="files-grid" id="files-grid-content-sec">
-                    <!-- Dynamic Grid files for pane 2 -->
-                  </div>
-                </div>
-              </div>
-
-              <!-- Column View Container (Pane 3) -->
-              <div class="files-columns-container" id="files-columns-container" style="display: none;">
-                <!-- Column 1: Directory list -->
-                <div class="files-column" id="files-col-folders"></div>
-                <!-- Column 2: File list -->
-                <div class="files-column" id="files-col-files"></div>
-                <!-- Column 3: Detailed preview -->
-                <div class="files-column" id="files-col-detail"></div>
-              </div>
-
-              <!-- Quick Look Overlay -->
-              <div class="quick-look-overlay" id="quick-look-overlay" style="display: none;" onclick="closeQuickLook(event)">
-                <div class="quick-look-card">
-                  <div class="ql-header">
-                    <span style="font-weight: 700; font-size: 14px;" id="ql-filename">filename.txt</span>
-                    <button class="btn btn-sm" onclick="closeQuickLookDirect()"><i class="ti ti-x"></i></button>
-                  </div>
-                  <div class="ql-preview" id="ql-preview-content">
-                    File content goes here...
-                  </div>
-                  <div class="ql-metadata">
-                    <div><strong id="lbl-ql-size">Size:</strong> <span id="ql-meta-size">1.2 KB</span></div>
-                    <div><strong id="lbl-ql-date">Modified:</strong> <span id="ql-meta-date">15 Dhul-Hijjah</span></div>
-                    <div><strong id="lbl-ql-type">Type:</strong> <span id="ql-meta-type">Text Document</span></div>
-                    <div><strong id="lbl-ql-sandbox">Sandbox status:</strong> <span id="ql-meta-sandbox" style="color:var(--color-success);">SECURE</span></div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Vault Authentication Overlay -->
-              <div class="vault-auth-overlay" id="vault-auth-overlay" style="display: none;">
-                <i class="ti ti-lock" style="font-size: 48px; color: var(--color-gold);"></i>
-                <div style="font-weight: 700; font-size: 15px;" id="lbl-file-vault-title">Faith Vault Locked</div>
-                <div style="font-size: 12px; color: var(--color-text-muted);" id="lbl-file-vault-desc">Enter password to unlock private Zakat and Hajj records.</div>
-                <input type="password" placeholder="Vault password (try 'bismillah')" class="vault-input" id="vault-pass-input" onkeyup="checkVaultPassword(event)">
-                <button class="btn btn-primary" onclick="unlockVault()" id="lbl-file-vault-btn">Unlock Vault</button>
-                <div style="color: var(--color-danger); font-size: 11px; display: none;" id="vault-error-msg">Incorrect password.</div>
-              </div>
-            </main>
-          </div>
-        </div>
-      </div>
-
-      <!-- ==================== WINDOW: KALAM (TERMINAL) ==================== -->
-      <div class="os-window glass-panel-elevated" id="window-terminal" style="left: 140px; top: 120px;">
-        <div class="window-titlebar">
-          <div class="wt-title">
-            <span class="network-dot red" title="Standard Network permissions: full LAN/WAN access"></span>
-            <i class="ti ti-terminal"></i>
-            <span id="title-terminal">Kalam Terminal</span>
-          </div>
-          <div class="wt-controls" role="group" aria-label="Window Actions">
-            <button class="window-dot minimize" onclick="minimizeWindow('window-terminal')" title="Minimize" aria-label="Minimize Terminal Window"></button>
-            <button class="window-dot maximize" onclick="maximizeWindow('window-terminal')" title="Maximize" aria-label="Maximize Terminal Window"></button>
-            <button class="window-dot close" onclick="closeWindow('window-terminal')" title="Close" aria-label="Close Terminal Window"></button>
-          </div>
-        </div>
-        <div class="window-content" style="background: #060806; flex-direction: column;">
-          <!-- Tabs Bar -->
-          <div class="terminal-tabs-bar">
-            <div class="terminal-tab active" id="terminal-tab-0" onclick="selectTerminalTab(0)">
-              <i class="ti ti-terminal"></i> <span id="lbl-term-tab-0">Kalam-1</span>
-            </div>
-            <div class="terminal-tab-add" onclick="addNewTerminalTab()"><i class="ti ti-plus"></i></div>
-          </div>
-          <!-- Toolbar with splits control -->
-          <div class="terminal-toolbar" style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-size: 10px; color: var(--color-text-muted);" id="lbl-term-info">Interactive Kalam Console</span>
-              <select id="terminal-theme-select" onchange="changeTerminalTheme(this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: var(--color-text-secondary); padding: 2px 6px; border-radius: var(--r-small); outline: none; font-size: 10px; cursor: pointer;">
-                <option value="midnight">Midnight Theme</option>
-                <option value="forest">Forest Green Theme</option>
-                <option value="gold">Gold Amber Theme</option>
-                <option value="matrix">Matrix Hack Theme</option>
-              </select>
-            </div>
-            <div style="display: flex; gap: 6px;">
-              <button class="terminal-toolbar-btn" onclick="splitTerminal('vertical')"><i class="ti ti-columns"></i> Split Vertically</button>
-              <button class="terminal-toolbar-btn" onclick="splitTerminal('horizontal')"><i class="ti ti-layout-rows"></i> Split Horizontally</button>
-              <button class="terminal-toolbar-btn" onclick="resetTerminalSplits()"><i class="ti ti-aspect-ratio"></i> Reset Splits</button>
-            </div>
-          </div>
-          <!-- Panes Container -->
-          <div class="terminal-panes-container" id="terminal-panes-container">
-            <div class="terminal-pane" id="terminal-pane-0">
-              <div class="terminal-wrapper theme-midnight" id="terminal-click-area-0" onclick="focusTerminal(0)">
-                <div class="terminal-banner" id="terminal-banner-text-0">☪ KALAM TERMINAL v2.0.0 (Tab-1)
-Base: Debian GNU/Linux 13 (trixie) x86_64
-System load: 0.12 | Network shield: ACTIVE
-Type 'help' to view available Islamic and system terminal utilities.
-                </div>
-                <div class="terminal-history" id="terminal-history-0"></div>
-                <div class="terminal-prompt-row">
-                  <span class="terminal-prompt-symbol">halalos@kalam:~#</span>
-                  <div class="terminal-input-wrapper">
-                    <span class="terminal-suggestion" id="terminal-suggestion-0"></span>
-                    <input type="text" class="terminal-input" id="terminal-text-input-0" autocomplete="off" spellcheck="false" onkeydown="handleTerminalKey(event, 0)" oninput="updateTerminalSuggestion(this.value, 0)">
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div class="files-layout" id="cloud-layout">
+            <nav class="files-sidebar" id="cloud-nav" aria-label="Files"></nav>
+            <main class="files-main" id="cloud-main" aria-live="polite"></main>
           </div>
         </div>
       </div>
@@ -1893,128 +1078,7 @@ Type 'help' to view available Islamic and system terminal utilities.
             <button class="window-dot close" onclick="closeWindow('window-browser')" title="Close" aria-label="Close Browser Window"></button>
           </div>
         </div>
-        <div class="window-content">
-          <!-- Sidebar for vertical tabs -->
-          <div class="browser-tabs-sidebar" id="browser-tabs-sidebar">
-            <div class="browser-v-tab active" id="browser-v-tab-0" onclick="selectBrowserTab(0)">
-              <i class="ti ti-book-2"></i> <span id="lbl-bvt-quran">Quran Web</span>
-            </div>
-            <div class="browser-v-tab" id="browser-v-tab-1" onclick="selectBrowserTab(1)">
-              <i class="ti ti-shield"></i> <span id="lbl-bvt-wiki">Privacy Wiki</span>
-            </div>
-            <div class="browser-v-tab" id="browser-v-tab-2" onclick="selectBrowserTab(2)">
-              <i class="ti ti-chart-bar"></i> <span id="lbl-bvt-audit">Block Stats</span>
-            </div>
-            <div class="browser-v-tab" id="browser-v-tab-split" onclick="toggleBrowserSplit()" style="margin-top: auto; border-top: 1px solid var(--color-border); padding-top: 10px; color: var(--color-gold-light);">
-              <i class="ti ti-columns"></i> <span id="lbl-bvt-split">Split Page</span>
-            </div>
-          </div>
-
-          <div class="browser-layout">
-            <div class="browser-toolbar">
-              <div class="browser-nav-btn" onclick="browserGoHome()"><i class="ti ti-home"></i></div>
-              <div class="browser-address-bar-wrapper">
-                <input type="text" class="browser-address-bar" id="browser-url" value="https://quran.halalos.org" onkeyup="handleBrowserGo(event)">
-                <i class="ti ti-shield-check browser-shield-btn" id="browser-shield-icon" onclick="toggleBrowserShieldDropdown()"></i>
-                
-                <!-- Browser Shield Dropdown -->
-                <div id="browser-shield-dropdown" class="glass-panel-elevated" style="position: absolute; right: 0; top: 38px; width: 240px; border-radius: var(--r-small); padding: 12px; display: none; flex-direction: column; gap: 8px; z-index: 100;">
-                  <div style="font-weight: 700; font-size: 12px;" id="lbl-bsh-title">Browser Protection</div>
-                  <div style="font-size: 11px; color: var(--color-text-secondary);"><i class="ti ti-eye-off" style="color: var(--color-success);"></i> <span id="lbl-bsh-trackers">14 Trackers Blocked</span></div>
-                  <div style="font-size: 11px; color: var(--color-text-secondary);"><i class="ti ti-shield-lock" style="color: var(--color-success);"></i> <span id="lbl-bsh-dns">Secure DoH Active</span></div>
-                  <div style="font-size: 11px; color: var(--color-text-secondary);"><i class="ti ti-ban" style="color: var(--color-success);"></i> <span id="lbl-bsh-filter">Faith Filter: Strict</span></div>
-                </div>
-              </div>
-            </div>
-            
-            <!-- Browser Viewport which supports single/split views -->
-            <div class="browser-viewport" id="browser-viewport-container" style="display: flex; width: 100%; height: 100%;">
-              
-              <!-- Left / Primary view -->
-              <div class="browser-viewport-pane" id="browser-viewport-primary" style="flex: 1; height: 100%; display: flex; flex-direction: column; position: relative;">
-                
-                <!-- Blocker Page Overlay inside viewport -->
-                <div class="haram-blocker-page" id="browser-haram-blocker" style="display: none;">
-                  <div class="hb-badge" id="lbl-hb-badge">Restricted Domain</div>
-                  <div class="hb-title" id="hb-title-text">Blocked by Halal OS Shield</div>
-                  <div class="hb-quran">إِنَّمَا يُرِيدُ الشَّيْطَانُ أَن يُوقِعَ بَيْنَكُمُ الْعَدَاوَةَ وَالْبَغْضَاءَ فِي الْخَمْرِ وَالْمَيْسِرِ</div>
-                  <div class="hb-translation" id="lbl-hb-translation">"Satan only wants to cause between you animosity and hatred through intoxicants and gambling..." (Surah Al-Ma'idah 5:91)</div>
-                  <p style="font-size: 12px; color: var(--color-text-muted); max-width: 480px;" id="lbl-hb-desc">This website has been flagged for violating Islamic guidelines and local sandbox security policies. All access attempts are logged.</p>
-                  <div class="hb-buttons">
-                    <button class="btn btn-primary" onclick="browserGoHome()" id="lbl-hb-btn-safe">Go Back to Safety</button>
-                    <button class="btn" style="border-color: var(--color-danger); color: #ff8f8f;" onclick="bypassHaramBlocker()" id="lbl-hb-btn-bypass">Override Sandbox (Logged)</button>
-                  </div>
-                </div>
-
-                <div class="browser-demo-page" id="browser-page-quran">
-                  <h2 style="font-size: 18px; font-weight: 700; border-bottom: 1px solid var(--color-border); padding-bottom: 8px;" id="lbl-br-quran-title">Islamic Web Hub</h2>
-                  <p style="font-size: 13px; color: var(--color-text-secondary);" id="lbl-br-quran-desc">Welcome to the integrated Islamic directory. Search across verses, Hadith collections, and fatwas.</p>
-                  <div style="display: flex; gap: 8px;">
-                    <input type="text" placeholder="Enter surah or keyword..." style="flex:1; padding:8px 12px; border-radius:var(--r-small); border: 1px solid var(--color-border); background:rgba(255,255,255,0.05); color:white; outline:none;" id="browser-search-input">
-                    <button class="btn btn-primary" onclick="searchBrowserQuran()" id="lbl-br-quran-btn">Search</button>
-                  </div>
-                  <div class="quran-reader-pane" style="background: rgba(0,0,0,0.1); border: 1px solid var(--color-border);" id="browser-quran-result-pane">
-                    <div class="quran-verse-block">
-                      <div class="quran-arabic-text" style="font-size: 22px;">اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ</div>
-                      <div class="quran-translation-text" style="font-size: 12px;">"Read! In the name of your Lord who created" (Surah Al-Alaq 96:1)</div>
-                    </div>
-                  </div>
-                </div>
-                
-                <div class="browser-demo-page" id="browser-page-wiki" style="display: none;">
-                  <h2 style="font-size: 18px; font-weight: 700; border-bottom: 1px solid var(--color-border); padding-bottom: 8px;">Privacy Wiki Project</h2>
-                  <p style="font-size: 13px; color: var(--color-text-secondary);">Decentralized directory detailing digital defense tactics, zero-knowledge sync algorithms, and open source applications.</p>
-                  <div class="settings-row" style="background: rgba(255,255,255,0.02); flex-direction: column; align-items: flex-start; gap: 6px;">
-                    <div>
-                      <div style="font-size: 13px; font-weight: 600;">Why On-Device AI?</div>
-                      <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px; line-height: 1.5;">Cloud-native speech services record transcription histories, associating queries with specific user IDs. Amina AI processes weights locally utilizing WebGPU acceleration to ensure offline absolute confidentiality.</div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Custom Block Stats Demo Page -->
-                <div class="browser-demo-page" id="browser-page-audit" style="display: none;">
-                  <h2 style="font-size: 18px; font-weight: 700; border-bottom: 1px solid var(--color-border); padding-bottom: 8px;" id="lbl-bvt-audit-title">Privacy Protection Statistics</h2>
-                  <div class="privacy-score-widget" style="padding: 12px; background: rgba(27,94,32,0.1); border: 1px solid rgba(27,94,32,0.3);">
-                    <div style="font-size: 32px;">🛡️</div>
-                    <div>
-                      <div style="font-size: 13px; font-weight: 600;" id="lbl-bp-stat-score">Zero Telemetry Confirmed</div>
-                      <div style="font-size: 11px; color: var(--color-text-muted);" id="lbl-bp-stat-desc">All tracking pixels, canvas metrics, and DNS redirects have been intercepted.</div>
-                    </div>
-                  </div>
-                  <div class="settings-card-group">
-                    <div class="settings-row">
-                      <span style="font-size: 12px; font-weight:600;" id="lbl-bp-stat-blocked">Blocked Trackers (Today)</span>
-                      <strong style="color: var(--color-gold-light); font-family: var(--font-mono);" id="bp-stat-blocked-count">148</strong>
-                    </div>
-                    <div class="settings-row">
-                      <span style="font-size: 12px; font-weight:600;" id="lbl-bp-stat-cookie">Blocked Cookies Intercepted</span>
-                      <strong style="color: var(--color-gold-light); font-family: var(--font-mono);">29</strong>
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-
-              <!-- Right View (Split view pane, initially hidden) -->
-              <div class="browser-viewport-pane" id="browser-viewport-secondary" style="flex: 1; height: 100%; display: none; border-left: 1px solid var(--color-border); flex-direction: column; background: var(--color-bg-elevated);">
-                <div class="browser-demo-page">
-                  <h2 style="font-size: 16px; font-weight: 700; border-bottom: 1px solid var(--color-border); padding-bottom: 8px;">Split-View Document Reader</h2>
-                  <p style="font-size: 12px; color: var(--color-text-secondary);">Browse side-by-side tabs in one screen workspace. This matches high-productivity developer layouts.</p>
-                  <div class="quran-reader-pane" style="background: rgba(0,0,0,0.1); padding: 12px; border: 1px solid var(--color-border);">
-                    <div style="font-family: var(--font-mono); font-size: 11px; color: var(--color-text-secondary);">
-[System Logs - Split Workspace]
-Session ID: 41f20
-DNS resolution mapping: localhost
-LAN status: sandbox Isolated
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </div>
+        <div class="window-content"><div class="safa-page" id="safa-main"></div></div>
       </div>
 
       <!-- ==================== WINDOW: AMINA (AI ASSISTANT) ==================== -->
@@ -2033,33 +1097,24 @@ LAN status: sandbox Isolated
         </div>
         <div class="window-content">
           <div class="amina-layout">
-            <div class="amina-messages" id="amina-chat-history">
-              <div class="amina-bubble assistant" id="amina-welcome">
-                Assalamualaikum! I am Amina, your local-first Islamic-native voice and text assistant. 
-                I run completely on-device without cloud transmission. Ask me system controls or Islamic queries.
+            <nav class="amina-suggestion-container" id="amina-nav" aria-label="Amina"></nav>
+            <div class="amina-page" id="amina-main" hidden></div>
+            <div class="amina-chat" id="amina-chat">
+              <div class="amina-messages" id="amina-chat-history" role="log" aria-live="polite"></div>
+              <div id="amina-voice-wave" class="amina-voice-wave" style="display: none; justify-content: center; align-items: center; gap: 4px; padding: 6px; background: rgba(0,0,0,0.1); border-radius: var(--r-small); margin: 0 16px;">
+                <span class="voice-wave-bar" style="height: 8px;"></span>
+                <span class="voice-wave-bar" style="height: 16px;"></span>
+                <span class="voice-wave-bar" style="height: 24px;"></span>
+                <span class="voice-wave-bar" style="height: 14px;"></span>
+                <span class="voice-wave-bar" style="height: 8px;"></span>
               </div>
-            </div>
-            
-            <!-- Voice Wave Visualizer Bars -->
-            <div id="amina-voice-wave" class="amina-voice-wave" style="display: none; justify-content: center; align-items: center; gap: 4px; padding: 6px; background: rgba(0,0,0,0.1); border-radius: var(--r-small); margin: 0 16px;">
-              <span class="voice-wave-bar" style="height: 8px;"></span>
-              <span class="voice-wave-bar" style="height: 16px;"></span>
-              <span class="voice-wave-bar" style="height: 24px;"></span>
-              <span class="voice-wave-bar" style="height: 14px;"></span>
-              <span class="voice-wave-bar" style="height: 8px;"></span>
-            </div>
-
-            <!-- Suggestion Chips Container -->
-            <div class="amina-suggestion-container" id="amina-suggestion-chips">
-              <!-- Dynamically populated -->
-            </div>
-
-            <div class="amina-input-panel">
-              <input type="text" class="amina-input" id="amina-text-input" placeholder="Type message or instruction..." onkeyup="handleAminaKeyUp(event)">
-              <div class="amina-voice-visualizer" id="amina-mic" onclick="toggleAminaVoice()">
-                <i class="ti ti-microphone"></i>
-              </div>
-              <button class="btn btn-primary" onclick="submitAminaText()" style="padding: 10px 14px; border-radius: var(--r-pill);"><i class="ti ti-send"></i></button>
+              <div class="amina-suggestion-container" id="amina-suggestion-chips"></div>
+              <select class="zakat-text-input amina-mode" id="amina-mode" aria-label="Kind of answer"></select>
+              <form class="amina-input-panel" id="amina-form">
+                <input type="text" class="amina-input" id="amina-text-input" aria-label="Message to Amina" maxlength="2000" dir="auto" autocomplete="off">
+                <button type="button" class="amina-voice-visualizer" id="amina-mic" aria-label="Speak" aria-pressed="false"><i class="ti ti-microphone" aria-hidden="true"></i></button>
+                <button type="submit" class="btn btn-primary" aria-label="Send" style="padding: 10px 14px; border-radius: var(--r-pill);"><i class="ti ti-send" aria-hidden="true"></i></button>
+              </form>
             </div>
           </div>
         </div>
@@ -2085,6 +1140,9 @@ LAN status: sandbox Isolated
               <div class="islamic-nav-btn active" data-tab="quran" onclick="selectIslamicSubTab('quran')" role="tab" tabindex="0" aria-selected="true">
                 <i class="ti ti-book-2"></i> <span id="lbl-isl-nav-quran">Quran Reader</span>
               </div>
+              <div class="islamic-nav-btn" data-tab="hadith" onclick="selectIslamicSubTab('hadith')" role="tab" tabindex="0" aria-selected="false">
+                <i class="ti ti-quote"></i> <span id="lbl-isl-nav-hadith">Hadith</span>
+              </div>
               <div class="islamic-nav-btn" data-tab="prayer" onclick="selectIslamicSubTab('prayer')" role="tab" tabindex="0" aria-selected="false">
                 <i class="ti ti-clock"></i> <span id="lbl-isl-nav-prayer">Prayer Times</span>
               </div>
@@ -2093,6 +1151,9 @@ LAN status: sandbox Isolated
               </div>
               <div class="islamic-nav-btn" data-tab="zakat" onclick="selectIslamicSubTab('zakat')" role="tab" tabindex="0" aria-selected="false">
                 <i class="ti ti-calculator"></i> <span id="lbl-isl-nav-zakat">Zakat Calc</span>
+              </div>
+              <div class="islamic-nav-btn" data-tab="study" onclick="selectIslamicSubTab('study')" role="tab" tabindex="0" aria-selected="false">
+                <i class="ti ti-bookmark"></i> <span id="lbl-isl-nav-study"></span>
               </div>
               <div class="islamic-nav-btn" data-tab="calendar" onclick="selectIslamicSubTab('calendar')" role="tab" tabindex="0" aria-selected="false">
                 <i class="ti ti-calendar"></i> <span id="lbl-isl-nav-calendar">Calendar</span>
@@ -2106,58 +1167,51 @@ LAN status: sandbox Isolated
                   <div style="font-weight: 700; font-size: 15px;" id="quran-chapter-name">Surah Al-Fatiha (سورة الفاتحة)</div>
                   <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                     <button class="btn btn-sm" onclick="toggleQuranTafsir()"><i class="ti ti-align-left"></i> <span id="lbl-quran-tafsir">Show Tafsir</span></button>
-                    <select id="quran-reciter-select" onchange="changeQuranReciter(this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: var(--color-text-primary); padding: 4px 8px; border-radius: var(--r-small); outline: none; font-size: 12px;">
+                    <select id="quran-reciter-select" aria-label="Reciter" onchange="changeQuranReciter(this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: var(--color-text-primary); padding: 4px 8px; border-radius: var(--r-small); outline: none; font-size: 12px;">
                       <option value="alafasy">Mishary Alafasy (مشاري العفاسي)</option>
                       <option value="abdulbasit">Abdul Basit (عبد الباسط عبد الصمد)</option>
                       <option value="alghamdi">Saad Al-Ghamdi (سعد الغامدي)</option>
                       <option value="husary">Mahmoud Khalil Al-Husary (محمود خليل الحصري)</option>
                     </select>
-                    <select id="quran-surah-select" onchange="loadQuranSurah(this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: var(--color-text-primary); padding: 4px 8px; border-radius: var(--r-small); outline: none; font-size: 12px;">
-                      <option value="1">1. Al-Fatiha (الفاتحة)</option>
-                      <option value="2">2. Al-Baqarah - Key Ayat (البقرة)</option>
-                      <option value="36">36. Ya-Sin (يس)</option>
-                      <option value="55">55. Ar-Rahman (الرحمن)</option>
-                      <option value="67">67. Al-Mulk (الملك)</option>
-                      <option value="103">103. Al-Asr (العصر)</option>
-                      <option value="108">108. Al-Kawthar (الكوثر)</option>
-                      <option value="109">109. Al-Kafirun (الكافرون)</option>
-                      <option value="112">112. Al-Ikhlas (الإخلاص)</option>
-                      <option value="113">113. Al-Falaq (الفلق)</option>
-                      <option value="114">114. An-Nas (الناس)</option>
+                    <select id="quran-translation-select" aria-label="Translation" onchange="changeQuranTranslation(this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: var(--color-text-primary); padding: 4px 8px; border-radius: var(--r-small); font-size: 12px;">
+                      <option value="en">English</option><option value="fr">Français</option><option value="id">Indonesia</option><option value="ur">اردو</option>
                     </select>
+                    <label style="font-size:11px">Page <input type="number" min="1" max="604" aria-label="Go to page" onchange="goToQuranPart('page', this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: var(--color-text-primary); padding: 4px 8px; border-radius: var(--r-small); font-size: 12px; width: 64px;"></label>
+                    <label style="font-size:11px">Juz <input type="number" min="1" max="30" aria-label="Go to juz" onchange="goToQuranPart('juz', this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: var(--color-text-primary); padding: 4px 8px; border-radius: var(--r-small); font-size: 12px; width: 52px;"></label>
+                    <select id="quran-surah-select" aria-label="Surah" onchange="loadQuranSurah(this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: var(--color-text-primary); padding: 4px 8px; border-radius: var(--r-small); outline: none; font-size: 12px;"></select>
                   </div>
                 </div>
 
                 <!-- Complete Quran Reciter Audio Player Bar -->
                 <div class="quran-audio-player-bar" id="quran-player-bar">
                   <div class="quran-player-controls-left">
-                    <button class="btn btn-sm btn-icon" id="btn-quran-prev" onclick="prevQuranAyah()" title="Previous Ayah"><i class="ti ti-player-track-prev"></i></button>
+                    <button class="btn btn-sm btn-icon" id="btn-quran-prev" onclick="prevQuranAyah()" title="Previous Ayah" aria-label="Previous Ayah"><i class="ti ti-player-track-prev"></i></button>
                     <button class="btn btn-sm" id="btn-quran-audio" onclick="toggleQuranPlay()" style="background: var(--color-gold); color: #412402; font-weight: 700; border: none; min-width: 86px; display: flex; align-items: center; justify-content: center; gap: 4px;">
                       <i class="ti ti-player-play" id="icon-quran-audio"></i> <span id="lbl-quran-play">Listen</span>
                     </button>
-                    <button class="btn btn-sm btn-icon" id="btn-quran-next" onclick="nextQuranAyah()" title="Next Ayah"><i class="ti ti-player-track-next"></i></button>
-                    <button class="btn btn-sm btn-icon" id="btn-quran-stop" onclick="stopQuranAudio()" title="Stop Recitation"><i class="ti ti-player-stop"></i></button>
+                    <button class="btn btn-sm btn-icon" id="btn-quran-next" onclick="nextQuranAyah()" title="Next Ayah" aria-label="Next Ayah"><i class="ti ti-player-track-next"></i></button>
+                    <button class="btn btn-sm btn-icon" id="btn-quran-stop" onclick="stopQuranAudio()" title="Stop Recitation" aria-label="Stop Recitation"><i class="ti ti-player-stop"></i></button>
                     <span id="quran-playing-ayah-display" style="font-size: 11px; font-weight: 600; color: var(--color-gold-light); min-width: 90px; text-align: center;">Ayah 1 of 7</span>
                   </div>
                   <div class="quran-player-scrubber-center">
                     <span id="quran-audio-current-time" style="font-family: var(--font-mono); font-size: 11px; color: var(--color-text-secondary); min-width: 32px;">0:00</span>
-                    <input type="range" id="quran-audio-progress" min="0" max="100" value="0" step="0.1" oninput="seekQuranProgress(this.value)" class="quran-progress-slider" title="Seek Audio">
+                    <input type="range" id="quran-audio-progress" aria-label="Position in the recitation" min="0" max="100" value="0" step="0.1" oninput="seekQuranProgress(this.value)" class="quran-progress-slider" title="Seek Audio">
                     <span id="quran-audio-total-time" style="font-family: var(--font-mono); font-size: 11px; color: var(--color-text-secondary); min-width: 32px;">0:00</span>
                   </div>
                   <div class="quran-player-controls-right">
                     <button class="btn btn-sm btn-icon" id="btn-quran-repeat" onclick="cycleQuranRepeatMode()" title="Repeat Mode: Off">
                       <i class="ti ti-repeat" id="icon-quran-repeat"></i> <span id="lbl-quran-repeat" style="font-size: 10px;">Off</span>
                     </button>
-                    <select id="quran-audio-speed" onchange="changeQuranPlaybackSpeed(this.value)" title="Playback Speed" style="font-size: 11px; padding: 2px 4px; background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: white; border-radius: var(--r-small); outline: none;">
+                    <select id="quran-audio-speed" aria-label="Playback speed" onchange="changeQuranPlaybackSpeed(this.value)" title="Playback Speed" style="font-size: 11px; padding: 2px 4px; background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: white; border-radius: var(--r-small); outline: none;">
                       <option value="0.75">0.75x</option>
-                      <option value="1.0" selected>1.0x</option>
+                      <option value="1" selected>1x</option>
                       <option value="1.25">1.25x</option>
                       <option value="1.5">1.5x</option>
-                      <option value="2.0">2.0x</option>
+                      <option value="2">2x</option>
                     </select>
                     <div style="display: flex; align-items: center; gap: 4px;" title="Volume">
                       <i class="ti ti-volume" style="font-size: 13px; color: var(--color-text-muted);"></i>
-                      <input type="range" id="quran-audio-volume" min="0" max="1" step="0.05" value="0.8" oninput="setQuranVolume(this.value)" style="width: 50px; accent-color: var(--color-gold);">
+                      <input type="range" id="quran-audio-volume" aria-label="Recitation volume" min="0" max="1" step="0.05" value="0.8" oninput="setQuranVolume(this.value)" style="width: 50px; accent-color: var(--color-gold);">
                     </div>
                   </div>
                 </div>
@@ -2165,7 +1219,7 @@ LAN status: sandbox Isolated
                 <div class="quran-search-bar-row" style="display: flex; gap: 10px; margin-top: 8px; align-items: center;">
                   <div style="position: relative; flex: 1;">
                     <i class="ti ti-search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--color-text-muted); font-size: 14px;"></i>
-                    <input type="text" id="quran-local-search" placeholder="Search current surah verses..." class="files-search-bar" style="padding-left: 32px; width: 100%; border-radius: var(--r-small); background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: white;" oninput="searchLocalQuran(this.value)">
+                    <input type="text" id="quran-local-search" aria-label="Search the Quran" placeholder="Search the whole Quran, in Arabic or the translation, or 2:255" class="files-search-bar" style="padding-left: 32px; width: 100%; border-radius: var(--r-small); background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: white;" oninput="searchLocalQuran(this.value)">
                   </div>
                   <button class="btn btn-sm" onclick="toggleBookmarksList()" id="btn-quran-bookmarks" style="display: flex; align-items: center; gap: 4px; border-color: var(--color-gold); color: var(--color-gold-light);"><i class="ti ti-bookmark"></i> Bookmarks (<span id="quran-bookmarks-count">0</span>)</button>
                 </div>
@@ -2185,6 +1239,16 @@ LAN status: sandbox Isolated
                     <!-- Verses will load via JavaScript -->
                   </div>
                 </div>
+              </div>
+
+              <!-- Tab: Hadith -->
+              <div class="islamic-tab-panel" id="isl-tab-hadith" style="display: none;">
+                <div class="quran-meta-bar" style="flex-wrap: wrap; gap: 8px;">
+                  <select id="hadith-book" aria-label="Book" onchange="setHadithView('book', this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: var(--color-text-primary); padding: 4px 8px; border-radius: var(--r-small); font-size: 12px;"><option value="bukhari">صحيح البخاري</option><option value="muslim">صحيح مسلم</option></select>
+                  <select id="hadith-section" aria-label="Chapter" onchange="setHadithView('section', this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: var(--color-text-primary); padding: 4px 8px; border-radius: var(--r-small); font-size: 12px; max-width: 220px;"></select>
+                  <input type="search" aria-label="Search hadith" placeholder="ابحث بكلمة أو برقم الحديث" class="files-search-bar" style="flex: 1; min-width: 140px;" oninput="setHadithView('query', this.value)">
+                </div>
+                <div id="hadith-list" class="quran-reader-pane" style="margin-top: 10px;"></div>
               </div>
 
               <!-- Tab: Prayer Times -->
@@ -2300,8 +1364,8 @@ LAN status: sandbox Isolated
                 <div id="zakat-view-calc" style="margin-top: 10px;">
                   <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; padding: 8px 12px; background: rgba(212, 160, 23, 0.08); border: 1px solid rgba(212, 160, 23, 0.2); border-radius: var(--r-small); font-size: 11px; margin-bottom: 10px; align-items: center;">
                     <div>
-                      <span id="lbl-zakat-nisab-val">Live Nisab Limit:</span>
-                      <strong id="zakat-nisab-display" style="font-family: var(--font-mono); color: var(--color-gold-light); font-size: 13px;">$5,419.60</strong>
+                      <span id="lbl-zakat-nisab-val">Nisab:</span>
+                      <strong id="zakat-nisab-display" style="font-family: var(--font-mono); color: var(--color-gold-light); font-size: 13px;">—</strong>
                     </div>
                     <div style="display: flex; gap: 10px; align-items: center;">
                       <div>Standard: 
@@ -2310,8 +1374,8 @@ LAN status: sandbox Isolated
                           <option value="silver">Silver (595g)</option>
                         </select>
                       </div>
-                      <div>Gold/g: <input type="number" id="zakat-gold-price" value="63.76" step="0.1" style="width: 54px; background: none; border: 1px solid var(--color-border); color: white; font-family: var(--font-mono); font-size: 10px; text-align: center; border-radius: 3px;" oninput="calculateZakat()"></div>
-                      <div>Silver/g: <input type="number" id="zakat-silver-price" value="1.05" step="0.01" style="width: 48px; background: none; border: 1px solid var(--color-border); color: white; font-family: var(--font-mono); font-size: 10px; text-align: center; border-radius: 3px;" oninput="calculateZakat()"></div>
+                      <div>Gold/g: <input type="number" id="zakat-gold-price" placeholder="today" aria-label="Gold price per gram today" step="0.1" style="width: 54px; background: none; border: 1px solid var(--color-border); color: white; font-family: var(--font-mono); font-size: 10px; text-align: center; border-radius: 3px;" oninput="calculateZakat()"></div>
+                      <div>Silver/g: <input type="number" id="zakat-silver-price" placeholder="today" aria-label="Silver price per gram today" step="0.01" style="width: 48px; background: none; border: 1px solid var(--color-border); color: white; font-family: var(--font-mono); font-size: 10px; text-align: center; border-radius: 3px;" oninput="calculateZakat()"></div>
                     </div>
                   </div>
 
@@ -2320,28 +1384,28 @@ LAN status: sandbox Isolated
                     <div class="zakat-calc-form" style="display: flex; flex-direction: column; gap: 8px;">
                       <div class="zakat-input-group">
                         <label id="lbl-zakat-i-savings" style="font-size: 11px;">Cash / Bank Savings (Held 1 Lunar Year)</label>
-                        <input type="number" id="zakat-savings" class="zakat-text-input" value="12000" oninput="calculateZakat()" style="padding: 6px 10px; font-size: 12px;">
+                        <input type="number" id="zakat-savings" class="zakat-text-input" value="0" oninput="calculateZakat()" style="padding: 6px 10px; font-size: 12px;">
                       </div>
                       
                       <div style="display: flex; gap: 8px;">
                         <div style="flex: 1;">
                           <label style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 2px; display: block;">Gold holdings (grams)</label>
-                          <input type="number" id="zakat-gold-grams" class="zakat-text-input" style="width: 100%; margin: 0; padding: 6px 10px; font-size: 12px;" value="24" oninput="calculateZakat()">
+                          <input type="number" id="zakat-gold-grams" class="zakat-text-input" style="width: 100%; margin: 0; padding: 6px 10px; font-size: 12px;" value="0" oninput="calculateZakat()">
                         </div>
                         <div style="flex: 1;">
                           <label style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 2px; display: block;">Silver holdings (grams)</label>
-                          <input type="number" id="zakat-silver-grams" class="zakat-text-input" style="width: 100%; margin: 0; padding: 6px 10px; font-size: 12px;" value="150" oninput="calculateZakat()">
+                          <input type="number" id="zakat-silver-grams" class="zakat-text-input" style="width: 100%; margin: 0; padding: 6px 10px; font-size: 12px;" value="0" oninput="calculateZakat()">
                         </div>
                       </div>
 
                       <div style="display: flex; gap: 8px;">
                         <div style="flex: 1;">
                           <label style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 2px; display: block;">Trade Merchandise / Inventory</label>
-                          <input type="number" id="zakat-business" class="zakat-text-input" style="width: 100%; margin: 0; padding: 6px 10px; font-size: 12px;" value="2500" oninput="calculateZakat()">
+                          <input type="number" id="zakat-business" class="zakat-text-input" style="width: 100%; margin: 0; padding: 6px 10px; font-size: 12px;" value="0" oninput="calculateZakat()">
                         </div>
                         <div style="flex: 1;">
                           <label style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 2px; display: block;">Stocks, Crypto & Funds</label>
-                          <input type="number" id="zakat-investments" class="zakat-text-input" style="width: 100%; margin: 0; padding: 6px 10px; font-size: 12px;" value="3500" oninput="calculateZakat()">
+                          <input type="number" id="zakat-investments" class="zakat-text-input" style="width: 100%; margin: 0; padding: 6px 10px; font-size: 12px;" value="0" oninput="calculateZakat()">
                         </div>
                       </div>
 
@@ -2352,7 +1416,7 @@ LAN status: sandbox Isolated
                         </div>
                         <div style="flex: 1;">
                           <label style="font-size: 11px; color: var(--color-danger); margin-bottom: 2px; display: block;">Less: Debts & Immediate Dues</label>
-                          <input type="number" id="zakat-debts" class="zakat-text-input" style="width: 100%; margin: 0; padding: 6px 10px; font-size: 12px; border-color: rgba(239, 68, 68, 0.3);" value="1000" oninput="calculateZakat()">
+                          <input type="number" id="zakat-debts" class="zakat-text-input" style="width: 100%; margin: 0; padding: 6px 10px; font-size: 12px; border-color: rgba(239, 68, 68, 0.3);" value="0" oninput="calculateZakat()">
                         </div>
                       </div>
                     </div>
@@ -2363,15 +1427,15 @@ LAN status: sandbox Isolated
                       <div class="zakat-result-box" style="width: 100%; padding: 10px; border-radius: var(--r-small);">
                         <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--color-text-secondary);">
                           <span>Net Zakatable:</span>
-                          <span id="zakat-net-worth" style="font-family: var(--font-mono); font-weight: 600;">$18,687.74</span>
+                          <span id="zakat-net-worth" style="font-family: var(--font-mono); font-weight: 600;">$0.00</span>
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2px;">
                           <span style="font-size: 11px; font-weight: 600;" id="lbl-zakat-res-nisab">Nisab Status</span>
-                          <span class="tag tag-green" id="zakat-nisab-badge" style="font-size: 10px; padding: 1px 6px;">Met (وجبت)</span>
+                          <span class="tag" id="zakat-nisab-badge" style="font-size: 10px; padding: 1px 6px;"></span>
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 6px; margin-top: 4px;">
                           <span style="font-size: 12px; font-weight: 700;" id="lbl-zakat-res-due">Zakat (2.5%)</span>
-                          <span style="font-size: 16px; font-weight: 800; color: var(--color-emerald-active); font-family: var(--font-mono);" id="zakat-due-value">$467.19</span>
+                          <span style="font-size: 16px; font-weight: 800; color: var(--color-emerald-active); font-family: var(--font-mono);" id="zakat-due-value">$0.00</span>
                         </div>
                       </div>
                       <button class="btn btn-sm btn-primary" onclick="switchZakatSubView('ledger')" style="width: 100%; font-size: 11px; padding: 5px;"><i class="ti ti-plus"></i> Record Payment</button>
@@ -2436,18 +1500,24 @@ LAN status: sandbox Isolated
                       <strong id="zakat-ledger-total-paid" style="font-family: var(--font-mono); color: var(--color-emerald-active); font-size: 12px;">$0.00</strong>
                       <span style="margin: 0 8px; color: var(--color-text-muted);">|</span>
                       <span>Remaining Obligation: </span>
-                      <strong id="zakat-ledger-remaining-due" style="font-family: var(--font-mono); color: var(--color-gold-light); font-size: 12px;">$467.19</strong>
+                      <strong id="zakat-ledger-remaining-due" style="font-family: var(--font-mono); color: var(--color-gold-light); font-size: 12px;">$0.00</strong>
                     </div>
-                    <button class="btn btn-sm" onclick="openZakatCertificate()" style="background: var(--color-gold); color: #412402; font-weight: 700; border: none; font-size: 11px;"><i class="ti ti-certificate"></i> Generate Certificate</button>
+                    <button class="btn btn-sm" onclick="openZakatCertificate()" style="background: var(--color-gold); color: #412402; font-weight: 700; border: none; font-size: 11px;"><i class="ti ti-certificate"></i> Payment record</button>
                   </div>
                 </div>
+              </div>
+
+              <!-- Tab: My worship (study.js) -->
+              <div class="islamic-tab-panel" id="isl-tab-study" style="display: none;">
+                <nav class="amina-suggestion-container" id="study-nav" aria-label="My worship"></nav>
+                <div id="study-main"></div>
               </div>
 
               <!-- Tab: Calendar -->
               <div class="islamic-tab-panel" id="isl-tab-calendar" style="display: none;">
                 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--color-border); padding-bottom: 12px;">
                   <div style="font-weight: 700; font-size: 15px;" id="lbl-cal-title">Hijri Calendar Sync</div>
-                  <span style="font-size: 12px; color: var(--color-gold-light); font-weight: 500;" id="lbl-cal-hijri-month">Dhul-Hijjah 1447</span>
+                  <span style="font-size: 12px; color: var(--color-gold-light); font-weight: 500;" id="lbl-cal-hijri-month"></span>
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; font-size: 11px; font-weight: 600; color: var(--color-text-muted); padding-top: 8px;">
                   <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
@@ -2457,10 +1527,10 @@ LAN status: sandbox Isolated
                 </div>
                 <div class="settings-row" style="margin-top: 16px; background: rgba(255,255,255,0.02);">
                   <div class="settings-row-info">
-                    <div class="settings-row-title" id="lbl-cal-h-title">Upcoming Holiday: Eid al-Adha</div>
-                    <div class="settings-row-desc" id="lbl-cal-h-desc">Occurs on 10 Dhul-Hijjah 1447. Notification triggers automatically.</div>
+                    <div class="settings-row-title" id="lbl-cal-h-title"></div>
+                    <div class="settings-row-desc" id="lbl-cal-h-desc"></div>
                   </div>
-                  <span class="tag tag-gold" style="font-weight: 600;" id="lbl-cal-h-tag">Eid Holiday</span>
+                  <span class="tag tag-gold" style="font-weight: 600;" id="lbl-cal-h-tag"></span>
                 </div>
               </div>
 
@@ -2473,10 +1543,10 @@ LAN status: sandbox Isolated
       <div class="os-window glass-panel-elevated" id="window-store" style="left: 110px; top: 56px; width: 880px; height: 560px;" role="dialog" aria-label="Halal App Store and Developer Portal">
         <div class="window-titlebar">
           <div class="wt-title">
-            <span class="network-dot green" title="Ed25519 Verified Registry"></span>
+            <span class="network-dot green" title="Halal Store"></span>
             <i class="ti ti-building-store" style="color: var(--color-gold-light);"></i>
             <span>Halal Store &amp; Developer Portal — متجر حلال</span>
-            <span class="verified-badge"><i class="ti ti-shield-check"></i> Ed25519</span>
+            
           </div>
           <div class="wt-controls">
             <button class="window-dot minimize" onclick="minimizeWindow('window-store')" aria-label="Minimize Store"></button>
@@ -2489,13 +1559,13 @@ LAN status: sandbox Isolated
             <div class="store-toolbar">
               <div class="store-tabs" role="tablist" aria-label="Store Views">
                 <button type="button" class="store-tab-btn active" id="store-tab-catalog" onclick="switchStoreTab('catalog')">
-                  <i class="ti ti-apps"></i> Curated Catalog (<span id="store-total-count">24</span>)
+                  <i class="ti ti-apps"></i> Catalog (<span id="store-total-count">0</span>)
                 </button>
                 <button type="button" class="store-tab-btn" id="store-tab-developer" onclick="switchStoreTab('developer')">
                   <i class="ti ti-code-plus"></i> Developer Portal
                 </button>
               </div>
-              <input type="search" id="store-search-input" class="store-search-input" placeholder="Search verified FOSS & Islamic apps..." oninput="filterStoreApps(this.value)" aria-label="Search Halal Store">
+              <input type="search" id="store-search-input" class="store-search-input" placeholder="Search apps" oninput="filterStoreApps(this.value)" aria-label="Search Halal Store">
               <button type="button" class="btn btn-sm" onclick="loadHalalStoreCatalog()" aria-label="Refresh Store Catalog"><i class="ti ti-refresh"></i> Sync</button>
             </div>
             <div class="store-categories" id="store-categories-bar">
@@ -2510,7 +1580,7 @@ LAN status: sandbox Isolated
             </div>
             <div id="store-catalog-panel" class="store-grid"></div>
             <div id="store-developer-panel" class="store-dev-panel" style="display: none;">
-              <div class="store-sdk-box"># Scaffold, validate &amp; generate signed submission with Halal OS Developer SDK:
+              <div class="store-sdk-box"># Scaffold, validate &amp; prepare a submission with Halal OS Developer SDK:
 python sdk/halal_sdk.py init my-app --id org.example.app --name "My Halal App"
 python sdk/halal_sdk.py validate my-app
 python sdk/halal_sdk.py submission my-app</div>
@@ -2531,6 +1601,7 @@ python sdk/halal_sdk.py submission my-app</div>
                 <input class="store-search-input full-row" id="dev-perms" placeholder="Comma-separated permissions (e.g. local_storage,audio)" value="local_storage">
                 <button type="submit" class="btn btn-primary full-row" style="justify-content:center;"><i class="ti ti-upload"></i> Submit to Ed25519 Verification Gate</button>
               </form>
+              <div id="store-analytics" class="store-analytics"></div>
               <div id="dev-submit-status" style="font-size: 12px; color: var(--color-emerald-active);"></div>
             </div>
           </div>
@@ -2582,8 +1653,7 @@ python sdk/halal_sdk.py submission my-app</div>
           <!-- Mini Quran Verse Card -->
           <div class="ilm-card">
             <div class="ilm-card-title"><i class="ti ti-book-2"></i> <span id="lbl-ilm-verse">Verse of the Day</span></div>
-            <div class="quran-arabic-text" style="font-size: 16px; line-height: 1.8; margin-top: 6px;">إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ</div>
-            <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">"It is You we worship and You we ask for help." (1:5)</div>
+            <div id="ilm-daily-verse"></div>
           </div>
           <!-- Daily Hadith Card -->
           <div class="ilm-card">
@@ -2593,7 +1663,7 @@ python sdk/halal_sdk.py submission my-app</div>
           <!-- Quick Notes Card -->
           <div class="ilm-card">
             <div class="ilm-card-title"><i class="ti ti-note"></i> <span id="lbl-ilm-notes">Local Notes</span></div>
-            <textarea class="ilm-textarea" id="ilm-notes" placeholder="Write quick notes here... Synced with Halal Cloud."></textarea>
+            <textarea class="ilm-textarea" id="ilm-notes" aria-label="Notes" placeholder="Write quick notes here... Synced with Halal Cloud."></textarea>
           </div>
           <!-- Companion Suites Card -->
           <div class="ilm-card">
@@ -2639,7 +1709,7 @@ python sdk/halal_sdk.py submission my-app</div>
         </div>
 
         <!-- Terminal -->
-        <div class="dock-item" id="dock-window-terminal" onclick="openWindow('window-terminal')" tabindex="0" role="button" aria-label="Open Kalam Terminal Console">
+        <div class="dock-item" id="dock-terminal" onclick="openNativeSettings('terminal')" tabindex="0" role="button" aria-label="Open Kalam Terminal Console">
           <i class="ti ti-terminal"></i>
           <span class="dock-tooltip" id="tip-terminal">Terminal</span>
         </div>
@@ -2699,7 +1769,7 @@ python sdk/halal_sdk.py submission my-app</div>
     <div class="menu-overlay"></div>
     <div class="menu-content glass-panel-elevated">
       <div class="menu-search-wrapper">
-        <input type="text" class="menu-search-bar" placeholder="Search applications, calculations, Quran verses..." id="menu-search" oninput="filterLauncherApps(this.value)">
+        <input type="text" class="menu-search-bar" placeholder="Search applications, calculations, Quran verses..." id="menu-search" aria-label="Search applications" oninput="filterLauncherApps(this.value)">
       </div>
       <div class="menu-body">
         <aside class="menu-sidebar">
@@ -2808,49 +1878,49 @@ python sdk/halal_sdk.py submission my-app</div>
     <div class="zakat-certificate-card">
       <div class="zakat-cert-header">
         <div class="zakat-cert-bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>
-        <div class="zakat-cert-title-en">BAYT AL-MAL • SOVEREIGN ISLAMIC TREASURY</div>
-        <div class="zakat-cert-title-ar">شهادة أداء الزكاة الشرعية الرسمية</div>
-        <div class="zakat-cert-sub">Official Certificate of Islamic Zakat Fulfillment & Disbursement</div>
+        <div class="zakat-cert-title-en">MY ZAKAT RECORD</div>
+        <div class="zakat-cert-title-ar">سجل زكاتي الشخصي</div>
+        <div class="zakat-cert-sub">Written by you on this computer. It is not an official receipt or a fatwa.</div>
       </div>
 
       <div class="zakat-cert-divider"></div>
 
       <div class="zakat-cert-meta-grid">
         <div>
-          <span class="cert-label">Certificate Ref:</span>
-          <span class="cert-val font-mono" id="cert-ref-number">HOS-ZKT-2026-8842</span>
+          <span class="cert-label">Record number:</span>
+          <span class="cert-val font-mono" id="cert-ref-number"></span>
         </div>
         <div>
           <span class="cert-label">Gregorian Date:</span>
-          <span class="cert-val font-mono" id="cert-date-gregorian">2026-09-04</span>
+          <span class="cert-val font-mono" id="cert-date-gregorian"></span>
         </div>
         <div>
           <span class="cert-label">Hijri Date:</span>
-          <span class="cert-val" id="cert-date-hijri">1448-03-22 AH</span>
+          <span class="cert-val" id="cert-date-hijri"></span>
         </div>
         <div>
           <span class="cert-label">Fulfillment Status:</span>
-          <span class="cert-val tag tag-green" id="cert-status-badge">Fulfilled (تم الأداء)</span>
+          <span class="cert-val tag tag-green" id="cert-status-badge"></span>
         </div>
       </div>
 
       <div class="zakat-cert-donor-box">
         <label for="cert-donor-name" class="cert-label">Donor Name (المزكّي):</label>
-        <input type="text" id="cert-donor-name" class="cert-donor-input" value="Anonymous Servant of Allah / فاعل خير" placeholder="Enter Donor / Organization Name">
+        <input type="text" id="cert-donor-name" class="cert-donor-input" placeholder="Enter Donor / Organization Name">
       </div>
 
       <div class="zakat-cert-financial-table">
         <div class="cert-row">
           <span>Total Net Zakatable Wealth (صافي الأموال الزكوية)</span>
-          <strong class="font-mono" id="cert-total-assets">$18,687.74</strong>
+          <strong class="font-mono" id="cert-total-assets">$0.00</strong>
         </div>
         <div class="cert-row">
           <span>Assessed Zakat Obligation Rate (النسبة الشرعية 2.5%)</span>
-          <strong class="font-mono" id="cert-zakat-due">$467.19</strong>
+          <strong class="font-mono" id="cert-zakat-due">$0.00</strong>
         </div>
         <div class="cert-row">
           <span>Total Recorded Disbursements (المبالغ المؤداة والموزعة)</span>
-          <strong class="font-mono text-emerald" id="cert-total-paid">$467.19</strong>
+          <strong class="font-mono text-emerald" id="cert-total-paid">$0.00</strong>
         </div>
         <div class="cert-row cert-row-total">
           <span>Remaining Balance Due (المتبقي في الذمة)</span>
@@ -2863,52 +1933,20 @@ python sdk/halal_sdk.py submission my-app</div>
         <div class="cert-quran-en">"Take from their wealth a charity by which you purify them and cause them increase, and invoke [Allah's blessings] upon them." (Surah At-Tawbah 9:103)</div>
       </div>
 
-      <div class="zakat-cert-signatures">
-        <div class="cert-seal">
-          <div class="seal-inner">
-            <i class="ti ti-building-bank"></i>
-            <span>BAYT AL-MAL<br>SEAL OF RECORD</span>
-          </div>
-        </div>
-        <div class="cert-sign-lines">
-          <div class="cert-sign-col">
-            <div class="sign-line"></div>
-            <span>Treasury Comptroller Verification</span>
-          </div>
-          <div class="cert-sign-col">
-            <div class="sign-line"></div>
-            <span>Ledger Cryptographic Timestamp</span>
-          </div>
-        </div>
-      </div>
-
       <div class="zakat-cert-actions no-print">
         <button class="btn btn-secondary" onclick="closeZakatCertificate()"><i class="ti ti-x"></i> Close</button>
-        <button class="btn btn-primary" onclick="printZakatCertificate()"><i class="ti ti-printer"></i> Print / Export PDF Certificate</button>
+        <button class="btn btn-primary" onclick="printZakatCertificate()"><i class="ti ti-printer"></i> Print or save as PDF</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== 5. INSHA NOTIFICATION TOAST CONTAINER ==================== -->
+  <div id="desktop-dim" aria-hidden="true"></div>
   <div id="notification-container"></div>
 
   <!-- Custom Dock Context Menu Overlay -->
   <div id="dock-context-menu" class="dock-context-menu" style="display: none;">
     <div class="dcm-item" id="dcm-launch" onclick="dockMenuLaunch()"><span id="lbl-dcm-open">Launch Application</span> <i class="ti ti-rocket"></i></div>
-    <div class="dcm-divider"></div>
-    <div style="font-size: 9px; font-weight: 700; color: var(--color-text-muted); padding: 4px 10px; text-transform: uppercase;" id="lbl-dcm-permissions">Sandbox Permissions</div>
-    <div class="dcm-item" onclick="toggleDockPermission('network')">
-      <span><i class="ti ti-world" style="margin-right: 6px;"></i> Network WAN</span>
-      <div class="dcm-toggle" id="dcm-perm-network"></div>
-    </div>
-    <div class="dcm-item" onclick="toggleDockPermission('files')">
-      <span><i class="ti ti-folder" style="margin-right: 6px;"></i> Local Files</span>
-      <div class="dcm-toggle" id="dcm-perm-files"></div>
-    </div>
-    <div class="dcm-item" onclick="toggleDockPermission('camera')">
-      <span><i class="ti ti-camera" style="margin-right: 6px;"></i> Camera/Mic</span>
-      <div class="dcm-toggle" id="dcm-perm-camera"></div>
-    </div>
     <div class="dcm-divider"></div>
     <div class="dcm-item" id="dcm-pin" onclick="toggleDockPin()"><span id="lbl-dcm-pin">Unpin from Dock</span> <i class="ti ti-pin"></i></div>
     <div class="dcm-item" id="dcm-close" onclick="dockMenuClose()"><span id="lbl-dcm-close" style="color: var(--color-danger);">Quit Process</span> <i class="ti ti-x" style="color: var(--color-danger);"></i></div>
@@ -2919,6 +1957,14 @@ python sdk/halal_sdk.py submission my-app</div>
   <div id="custom-cursor-ring" class="custom-cursor-ring"></div>
 
   <script src="app.js"></script>
+  <script src="quran.js"></script>
+  <script src="system.js"></script>
+  <script src="access.js"></script>
+  <script src="cloud-crypto.js"></script>
+  <script src="cloud.js"></script>
+  <script src="amina.js"></script>
+  <script src="study.js"></script>
+  <script src="safa.js"></script>
   <script>
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {

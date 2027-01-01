@@ -1,0 +1,18 @@
+// The Halal OS services run as "halal" and may start only these root units.
+// The units accept only catalog apps and releases signed with the release key.
+polkit.addRule(function (action, subject) {
+  if (action.id === "org.freedesktop.systemd1.manage-units" &&
+      subject.user === "halal" &&
+      action.lookup("verb") === "start" &&
+      /^(halal-store-(install|beta|remove)@[a-z0-9][a-z0-9-]{1,48}|halal-update@[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}|halal-update-rollback)\.service$/.test(action.lookup("unit"))) {
+    return polkit.Result.YES;
+  }
+});
+
+// The Safa proxy turns the Tor service on and off with its own switch.
+polkit.addRule(function (action, subject) {
+  if (action.id === "org.freedesktop.systemd1.manage-units" && subject.user === "halal" &&
+      /^(start|stop)$/.test(action.lookup("verb")) && /^tor(@default)?\.service$/.test(action.lookup("unit"))) {
+    return polkit.Result.YES;
+  }
+});

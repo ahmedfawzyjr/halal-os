@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Halal OS session-setup
+Exec=/usr/local/bin/halal-session-setup
+OnlyShowIn=KDE;

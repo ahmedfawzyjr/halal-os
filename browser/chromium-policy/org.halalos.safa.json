@@ -1,9 +1,0 @@
-{
-  "name": "org.halalos.safa",
-  "description": "Halal OS Safa Sovereign Web Filter Native Messaging Host",
-  "path": "/usr/local/bin/safa-browser",
-  "type": "stdio",
-  "allowed_origins": [
-    "chrome-extension://halalos-safa-shield/"
-  ]
-}

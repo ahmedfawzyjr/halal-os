@@ -2,6 +2,42 @@
 
 All notable changes to the Halal OS project are documented in this file.
 
+## [Unreleased]
+
+### Added
+- **Quran reader**: all 114 surahs with four translations, tafsir al-Jalalayn, tajweed colours, full search, juz and page jumps, and the Bukhari and Muslim collections, all offline.
+- **Safa browser**: a Chromium extension (protection status, parental controls and screen time, bookmark sync, reader with tafsir, prayer reminders), a start page with Quran and hadith search, and Tor on request. Each computer signs the extension with its own key.
+- **Private name lookups**: the whole system uses DNS over TLS at a family-safe resolver.
+- **Halal Cloud service**: files, sharing, documents, accounts, sign-on, backups and encrypted sync (`docs/api-cloud.md`).
+- **Store and updates**: real package installs, and signed releases with rollback (`docs/releasing.md`).
+- **Installed system**: Btrfs with snapshots, and a Halal OS login screen.
+- **Desktop**: a Today widget and a lock screen with prayer times, an on-screen keyboard, screen sharing by invitation.
+- **Control by voice**: names, numbers, scrolling and typing in Arabic and English. Speech is recognised on the computer with whisper.cpp.
+- **Amina, My worship, Files and Cloud, Browser windows**: they now work with the real services.
+- **Secure Boot**: the image and the installed system start with it on.
+- **Protection**: on-access scanning, a ransomware guard, filter lists with 98,519 domains, private network card addresses, a hardened kernel command line.
+- **Store**: test versions from Debian backports and Flathub beta, and private statistics that are off until chosen.
+- **Management server**: devices, policies, classes and reports for schools and companies.
+- **Rust tools**: mounted vaults and versions (`halalfs`), signed repositories (`halalpkg`), isolation (`halal-runtime`), FIDO2 and fingerprint login (`halaldm`).
+
+### Removed
+- `org.halalos.safa.json`, a native messaging host that Chromium could not load.
+
+### Fixed
+- **Installing to disk**: on UEFI the root partition ran into the space that GPT reserves, the computer could fall asleep halfway, the new user had no administrator rights and another login screen took the place of ours. CI now installs the ISO on BIOS and UEFI, starts the result and logs in.
+- **Store window**: it never read the service's catalog and always showed a built-in list with invented versions, sizes and a "verified" mark.
+- **Invented content**: simulated terminal and browser windows, fake privacy scores, battery level, gold price and settings are gone.
+- **Safa proxy**: it dropped the bodies of forms, cut idle connections after 5 seconds and damaged compressed or chunked pages.
+- **Quran recitation**: a synthetic tone was played when the recitation could not be loaded. The reader now says so instead.
+- **Desktop prayer & date widgets**: they showed fixed sample values (15 Dhul-Hijjah 1447, 12 September 2026, Fajr 04:12). They now show today's computed prayer times, next prayer, Hijri and Gregorian dates.
+- **Hijri calendar tab**: it was fixed on Dhul-Hijjah 1447. It now shows the current Hijri month and the next Islamic event, in the system language.
+- **ISO boot test in CI**: it passed without booting anything. `infrastructure/qemu_boot_test.sh` now boots the ISO and fails unless it reaches a login prompt; GRUB entries gained a serial console for this.
+
+### Security
+- **Update service**: `publish`, `apply` and `rollback` now require an admin token.
+- **Store, cloud and microservices**: listen on `127.0.0.1` by default (`HALAL_BIND_ADDR` to change) and refuse browser requests from untrusted origins (`HALAL_ALLOWED_ORIGINS` to extend) instead of allowing every site.
+- **Docker Compose**: PostgreSQL and Keycloak are published on `127.0.0.1` only, and their passwords have no default any more.
+
 ## [2.5.0] - 2026-12-26
 
 ### Wave 7 — Minimal Tauri Dependencies, Complete v3 Light/Dark GUI, Window Snapping & Microservices Bridge

@@ -1,22 +1,64 @@
-//! Amanah Security Suite (halal-security v2.0)
-//! Features:
-//!   - YARA rule parser (ascii, wide, nocase, AND hex byte sequences `{ 7F 45 4C 46 }`)
-//!   - Recursive SHA-256 / ELF / PE / Script scanner (`--scan`, `--json`)
-//!   - eBPF JSON -> nftables & /etc/hosts generator & honest `--block-telemetry`
-//!   - Bubblewrap sandbox profile generator (`--sandbox`)
-//!   - SHA-256 integrity manifests (`--integrity-init`, `--integrity-verify`)
-//!   - Android-style granular permission manager (`--perm-grant`, `--perm-revoke`, `--perm-check`, `--perm-audit`) with TTL
-//!   - Real-time directory watcher (`--watch <dir> --cycles <n> --interval-ms <ms>`)
+//! Amanah Security Suite.
+//!
+//! This file holds the scanner, the permission database and the original
+//! commands. Protection that runs on a live system is in the modules.
 
+#[cfg(not(target_os = "linux"))]
+compile_error!("halal-security uses Linux kernel interfaces");
+
+mod behaviour;
+mod commands;
+mod firewall;
+mod launch;
+mod mounts;
+mod procfs;
+mod quarantine;
+mod realtime;
+mod units;
+mod vpn;
+
+use quarantine::{quarantine_add, quarantine_list, quarantine_purge, quarantine_restore, SafeFile};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::env;
 use std::fs;
+use std::io::Write;
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+/// Larger files are searched only up to here. Their hash is still complete.
+pub const MAX_SCAN_BYTES: u64 = 10 * 1024 * 1024;
+
+/// The industry's harmless test file. Split so that this program does not
+/// contain it.
+const EICAR: [&str; 2] = [
+    "X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD",
+    "-ANTIVIRUS-TEST-FILE!$H+H*",
+];
+
+/// Writes a file that only its owner can read, in one step.
+pub fn write_private(path: &Path, data: &[u8]) -> Result<(), String> {
+    let name = path
+        .file_name()
+        .ok_or_else(|| format!("{} is not a file", path.display()))?
+        .to_string_lossy();
+    let tmp = path.with_file_name(format!(".{}.{}", name, std::process::id()));
+    let _ = fs::remove_file(&tmp);
+    let written = fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&tmp)
+        .and_then(|mut f| f.write_all(data).and_then(|_| f.sync_all()))
+        .and_then(|_| fs::rename(&tmp, path));
+    written.map_err(|e| {
+        let _ = fs::remove_file(&tmp);
+        format!("{}: {}", path.display(), e)
+    })
+}
 
 fn now_unix() -> u64 {
     SystemTime::now()
@@ -54,6 +96,8 @@ pub enum YaraPattern {
         label: String,
         bytes: Vec<u8>,
     },
+    /// SHA-256 digests of whole files.
+    Digests(BTreeSet<String>),
 }
 
 #[derive(Debug, Clone)]
@@ -63,6 +107,9 @@ pub struct YaraRule {
     pub severity: String,
     pub patterns: Vec<YaraPattern>,
     pub require_all: bool,
+    /// Identifies malware for certain, so matches are quarantined
+    /// automatically. Other rules are only a reason to look.
+    pub confirmed: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -74,6 +121,7 @@ pub struct ScanFinding {
     pub severity: String,
     pub description: String,
     pub matched_patterns: Vec<String>,
+    pub confirmed: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -96,6 +144,33 @@ pub struct PermissionStore {
 }
 
 impl PermissionStore {
+    /// Unlike `load`, tells a damaged file from a missing one.
+    pub fn load_strict(path: &Path) -> Result<Self, String> {
+        match fs::read(path) {
+            Ok(raw) => serde_json::from_slice(&raw)
+                .map_err(|e| format!("Corrupt {}: {}", path.display(), e)),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Self::default()),
+            Err(e) => Err(format!("{}: {}", path.display(), e)),
+        }
+    }
+
+    /// Changes the file while no other process does.
+    pub fn update(path: &Path, change: impl FnOnce(&mut Self)) -> Result<(), String> {
+        let mut lock = path.as_os_str().to_owned();
+        lock.push(".lock");
+        let lock = fs::OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .mode(0o600)
+            .open(&lock)
+            .map_err(|e| format!("{}: {}", path.display(), e))?;
+        lock.lock().map_err(|e| e.to_string())?;
+        let mut store = Self::load_strict(path)?;
+        change(&mut store);
+        store.save(path)
+    }
+
     pub fn load(path: &Path) -> Self {
         fs::read_to_string(path)
             .ok()
@@ -104,11 +179,12 @@ impl PermissionStore {
     }
 
     pub fn save(&self, path: &Path) -> Result<(), String> {
-        fs::write(path, serde_json::to_string_pretty(self).unwrap()).map_err(|e| e.to_string())
+        let data = serde_json::to_vec_pretty(self).map_err(|e| e.to_string())?;
+        write_private(path, &data)
     }
 
     pub fn grant(&mut self, app: &str, perm: &str, ttl_secs: Option<u64>, now: u64) {
-        let expires = ttl_secs.map(|t| now + t);
+        let expires = ttl_secs.map(|t| now.saturating_add(t));
         self.apps.entry(app.to_string()).or_default().insert(
             perm.to_lowercase(),
             PermissionGrant {
@@ -154,6 +230,18 @@ pub fn detect_binary_type(bytes: &[u8]) -> &'static str {
 pub fn default_rules() -> Vec<YaraRule> {
     vec![
         YaraRule {
+            name: "EICAR_Test_File".into(),
+            description: "Standard antivirus test file".into(),
+            severity: "CRITICAL".into(),
+            patterns: vec![YaraPattern::Text {
+                text: EICAR.concat(),
+                nocase: false,
+                wide: false,
+            }],
+            require_all: true,
+            confirmed: true,
+        },
+        YaraRule {
             name: "HalalGuard_Keylogger_Behavior".into(),
             description: "Direct hardware keyboard grabbing or keylogging indicator".into(),
             severity: "CRITICAL".into(),
@@ -170,6 +258,7 @@ pub fn default_rules() -> Vec<YaraRule> {
                 },
             ],
             require_all: true,
+            confirmed: false,
         },
         YaraRule {
             name: "HalalGuard_Telemetry_Collector".into(),
@@ -198,6 +287,7 @@ pub fn default_rules() -> Vec<YaraRule> {
                 },
             ],
             require_all: false,
+            confirmed: false,
         },
         YaraRule {
             name: "HalalGuard_Reverse_Shell".into(),
@@ -221,8 +311,38 @@ pub fn default_rules() -> Vec<YaraRule> {
                 },
             ],
             require_all: true,
+            confirmed: false,
         },
     ]
+}
+
+/// A rule from a list of known malware: one SHA-256 per line, optionally
+/// followed by other columns. `#` starts a comment. MalwareBazaar exports and
+/// `sha256sum` output have this form.
+pub fn digest_rule(text: &str) -> Result<YaraRule, String> {
+    let mut digests = BTreeSet::new();
+    for line in text.lines().map(str::trim) {
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let first = line.split([',', ';', ' ', '\t']).next().unwrap_or("");
+        let digest = first.trim_matches('"').to_ascii_lowercase();
+        if digest.len() != 64 || !digest.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err(format!("'{}' is not a SHA-256 digest", first));
+        }
+        digests.insert(digest);
+    }
+    if digests.is_empty() {
+        return Err("The malware list is empty".into());
+    }
+    Ok(YaraRule {
+        name: "Known_Malware".into(),
+        description: "The file is on the list of known malware".into(),
+        severity: "CRITICAL".into(),
+        patterns: vec![YaraPattern::Digests(digests)],
+        require_all: true,
+        confirmed: true,
+    })
 }
 
 fn parse_hex_sequence(s: &str) -> Option<Vec<u8>> {
@@ -261,6 +381,7 @@ pub fn parse_yara_file(content: &str) -> Vec<YaraRule> {
                 severity: "MEDIUM".into(),
                 patterns: Vec::new(),
                 require_all: false,
+                confirmed: false,
             });
             section = "";
             continue;
@@ -296,6 +417,7 @@ pub fn parse_yara_file(content: &str) -> Vec<YaraRule> {
                     match k.trim() {
                         "description" => r.description = val,
                         "severity" => r.severity = val,
+                        "confirmed" => r.confirmed = val == "true",
                         _ => {}
                     }
                 }
@@ -334,19 +456,20 @@ fn contains_bytes(haystack: &[u8], needle: &[u8], nocase: bool) -> bool {
     if needle.is_empty() || needle.len() > haystack.len() {
         return false;
     }
-    haystack.windows(needle.len()).any(|w| {
-        if nocase {
-            w.iter()
-                .zip(needle.iter())
-                .all(|(a, b)| a.eq_ignore_ascii_case(b))
-        } else {
-            w == needle
-        }
-    })
+    let first = needle[0];
+    haystack[..=haystack.len() - needle.len()]
+        .iter()
+        .enumerate()
+        .filter(|(_, b)| **b == first || (nocase && b.eq_ignore_ascii_case(&first)))
+        .any(|(i, _)| {
+            let w = &haystack[i..i + needle.len()];
+            w == needle || (nocase && w.eq_ignore_ascii_case(needle))
+        })
 }
 
-fn matches_pattern(data: &[u8], pat: &YaraPattern) -> Option<String> {
+fn matches_pattern(data: &[u8], digest: &str, pat: &YaraPattern) -> Option<String> {
     match pat {
+        YaraPattern::Digests(known) => known.get(digest).cloned(),
         YaraPattern::Hex { label, bytes } => {
             if contains_bytes(data, bytes, false) {
                 Some(label.clone())
@@ -374,14 +497,33 @@ fn matches_pattern(data: &[u8], pat: &YaraPattern) -> Option<String> {
 }
 
 pub fn scan_bytes(path_label: &str, data: &[u8], rules: &[YaraRule]) -> Vec<ScanFinding> {
+    scan_with_digest(path_label, data, sha256_hex(data), rules)
+}
+
+/// Scans an open file. Its digest covers all of it, also beyond the part that
+/// is searched.
+pub fn scan_file(file: &SafeFile, rules: &[YaraRule]) -> Result<Vec<ScanFinding>, String> {
+    let label = file.path.to_string_lossy();
+    let data = file.read_start(MAX_SCAN_BYTES)?;
+    if (data.len() as u64) < MAX_SCAN_BYTES {
+        return Ok(scan_bytes(&label, &data, rules));
+    }
+    Ok(scan_with_digest(&label, &data, file.sha256()?, rules))
+}
+
+fn scan_with_digest(
+    path_label: &str,
+    data: &[u8],
+    digest: String,
+    rules: &[YaraRule],
+) -> Vec<ScanFinding> {
     let mut findings = Vec::new();
-    let digest = sha256_hex(data);
     let btype = detect_binary_type(data);
 
     for rule in rules {
         let mut hits = Vec::new();
         for pat in &rule.patterns {
-            if let Some(m) = matches_pattern(data, pat) {
+            if let Some(m) = matches_pattern(data, &digest, pat) {
                 hits.push(m);
             }
         }
@@ -399,6 +541,7 @@ pub fn scan_bytes(path_label: &str, data: &[u8], rules: &[YaraRule]) -> Vec<Scan
                 severity: rule.severity.clone(),
                 description: rule.description.clone(),
                 matched_patterns: hits,
+                confirmed: rule.confirmed,
             });
         }
     }
@@ -412,7 +555,8 @@ fn collect_files(target: &Path, out: &mut Vec<PathBuf>) {
         if let Ok(entries) = fs::read_dir(target) {
             for entry in entries.flatten() {
                 let p = entry.path();
-                if p.is_dir() {
+                // A link to a directory could lead back here for ever.
+                if p.is_dir() && !p.is_symlink() {
                     collect_files(&p, out);
                 } else if p.is_file() {
                     out.push(p);
@@ -424,17 +568,21 @@ fn collect_files(target: &Path, out: &mut Vec<PathBuf>) {
 
 pub fn scan_target(target: &Path, rules: &[YaraRule]) -> ScanReport {
     let mut files = Vec::new();
-    collect_files(target, &mut files);
-    let mut findings = Vec::new();
-    for file in &files {
-        if let Ok(data) = fs::read(file) {
-            let slice = &data[..data.len().min(10 * 1024 * 1024)];
-            findings.extend(scan_bytes(&file.to_string_lossy(), slice, rules));
+    let real = target.canonicalize();
+    collect_files(real.as_deref().unwrap_or(target), &mut files);
+    let (mut scanned, mut findings) = (0, Vec::new());
+    for file in files.iter().filter(|f| !f.is_symlink()) {
+        match SafeFile::open_resolved(file).and_then(|f| scan_file(&f, rules)) {
+            Ok(found) => {
+                scanned += 1;
+                findings.extend(found);
+            }
+            Err(e) => eprintln!("[halalguard] not scanned: {}", e),
         }
     }
     ScanReport {
         target: target.to_string_lossy().to_string(),
-        files_scanned: files.len(),
+        files_scanned: scanned,
         rules_loaded: rules.len(),
         findings,
     }
@@ -461,7 +609,7 @@ pub fn load_ebpf_config(path: &Path) -> EbpfFilterConfig {
 }
 
 pub fn generate_nftables_rules(cfg: &EbpfFilterConfig) -> String {
-    let mut out = String::from("#!/usr/sbin/nft -f\ntable inet halal_filter {\n    chain output {\n        type filter hook output priority 0; policy accept;\n");
+    let mut out = String::from("#!/usr/sbin/nft -f\ntable inet halal_filter\ndelete table inet halal_filter\ntable inet halal_filter {\n    chain output {\n        type filter hook output priority 0; policy accept;\n");
     for cidr in &cfg.blocked_telemetry_cidrs {
         out.push_str(&format!("        ip daddr {} drop\n", cidr));
     }
@@ -544,130 +692,6 @@ pub fn sandbox_profile(app_name: &str) -> String {
     )
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct QuarantineRecord {
-    pub id: String,
-    pub original_path: String,
-    pub sha256: String,
-    pub reason: String,
-    pub quarantined_unix: u64,
-    pub size_bytes: usize,
-}
-
-fn xor_neuter(bytes: &[u8]) -> Vec<u8> {
-    bytes.iter().map(|b| b ^ 0x5A).collect()
-}
-
-fn q_index_path(qdir: &Path) -> PathBuf {
-    qdir.join("quarantine_index.json")
-}
-
-pub fn quarantine_list(qdir: &Path) -> Vec<QuarantineRecord> {
-    fs::read_to_string(q_index_path(qdir))
-        .ok()
-        .and_then(|s| serde_json::from_str(&s).ok())
-        .unwrap_or_default()
-}
-
-pub fn quarantine_add(file: &Path, qdir: &Path, reason: &str) -> Result<QuarantineRecord, String> {
-    let raw = fs::read(file).map_err(|e| format!("Read target: {}", e))?;
-    let digest = sha256_hex(&raw);
-    let id = format!("q-{}-{}", now_unix(), &digest[..8]);
-    fs::create_dir_all(qdir).map_err(|e| e.to_string())?;
-    let qbin = qdir.join(format!("{}.qbin", id));
-    fs::write(&qbin, xor_neuter(&raw)).map_err(|e| e.to_string())?;
-    fs::remove_file(file).map_err(|e| format!("Remove original: {}", e))?;
-
-    let rec = QuarantineRecord {
-        id: id.clone(),
-        original_path: file.to_string_lossy().to_string(),
-        sha256: digest,
-        reason: reason.to_string(),
-        quarantined_unix: now_unix(),
-        size_bytes: raw.len(),
-    };
-    let mut idx = quarantine_list(qdir);
-    idx.push(rec.clone());
-    fs::write(
-        q_index_path(qdir),
-        serde_json::to_string_pretty(&idx).unwrap(),
-    )
-    .map_err(|e| e.to_string())?;
-    Ok(rec)
-}
-
-pub fn quarantine_restore(id: &str, qdir: &Path) -> Result<String, String> {
-    let mut idx = quarantine_list(qdir);
-    let pos = idx
-        .iter()
-        .position(|r| r.id == id)
-        .ok_or_else(|| format!("Quarantine ID '{}' not found", id))?;
-    let rec = idx[pos].clone();
-    let qbin = qdir.join(format!("{}.qbin", id));
-    let neutered = fs::read(&qbin).map_err(|e| format!("Read qbin: {}", e))?;
-    let restored = xor_neuter(&neutered);
-    if sha256_hex(&restored) != rec.sha256 {
-        return Err("Quarantine integrity mismatch (SHA-256 verification failed)".into());
-    }
-    let orig = PathBuf::from(&rec.original_path);
-    if let Some(parent) = orig.parent() {
-        if !parent.as_os_str().is_empty() {
-            let _ = fs::create_dir_all(parent);
-        }
-    }
-    fs::write(&orig, &restored).map_err(|e| e.to_string())?;
-    let _ = fs::remove_file(&qbin);
-    idx.remove(pos);
-    fs::write(
-        q_index_path(qdir),
-        serde_json::to_string_pretty(&idx).unwrap(),
-    )
-    .map_err(|e| e.to_string())?;
-    Ok(rec.original_path)
-}
-
-pub fn quarantine_purge(id: &str, qdir: &Path) -> Result<(), String> {
-    let mut idx = quarantine_list(qdir);
-    let pos = idx
-        .iter()
-        .position(|r| r.id == id)
-        .ok_or_else(|| format!("Quarantine ID '{}' not found", id))?;
-    let qbin = qdir.join(format!("{}.qbin", id));
-    if let Ok(meta) = fs::metadata(&qbin) {
-        let _ = fs::write(&qbin, vec![0u8; meta.len() as usize]);
-        let _ = fs::remove_file(&qbin);
-    }
-    idx.remove(pos);
-    fs::write(
-        q_index_path(qdir),
-        serde_json::to_string_pretty(&idx).unwrap(),
-    )
-    .map_err(|e| e.to_string())?;
-    Ok(())
-}
-
-pub fn generate_geo_block_rules(countries: &[String]) -> String {
-    let mut out = String::from(
-        "#!/usr/sbin/nft -f\n# Halal OS Amanah Geo-IP Filter (documentation/sample CIDRs; pair with MaxMind/DB-IP feed)\ntable inet halal_geoblock {\n    chain output {\n        type filter hook output priority 10; policy accept;\n",
-    );
-    for cc in countries {
-        let code = cc.trim().to_ascii_uppercase();
-        let cidrs: &[&str] = match code.as_str() {
-            "XX" => &["198.51.100.0/24"],
-            "ZZ" => &["203.0.113.0/24"],
-            _ => &["192.0.2.0/24"],
-        };
-        for c in cidrs {
-            out.push_str(&format!(
-                "        ip daddr {} counter drop comment \"geoblock:{}\"\n",
-                c, code
-            ));
-        }
-    }
-    out.push_str("    }\n}\n");
-    out
-}
-
 pub fn generate_torrc() -> String {
     [
         "# Halal OS Amanah Hardened Tor Client Configuration",
@@ -681,13 +705,6 @@ pub fn generate_torrc() -> String {
     ]
     .join("\n")
         + "\n"
-}
-
-pub fn generate_wireguard_config(endpoint: &str, peer_pubkey: &str) -> String {
-    format!(
-        "[Interface]\nPrivateKey = <REPLACE_WITH_CLIENT_PRIVATE_KEY>\nAddress = 10.66.66.2/32\nDNS = 1.1.1.3\nPostUp = nft add table inet wg_killswitch; nft add chain inet wg_killswitch output '{{ type filter hook output priority 0; policy drop; oif lo accept; oif %i accept; }}'\nPostDown = nft delete table inet wg_killswitch\n\n[Peer]\nPublicKey = {}\nEndpoint = {}\nAllowedIPs = 0.0.0.0/0, ::/0\nPersistentKeepalive = 25\n",
-        peer_pubkey, endpoint
-    )
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -759,13 +776,6 @@ pub fn check_phishing_url(raw_url: &str) -> PhishingReport {
     }
 }
 
-pub fn generate_scheduled_scan_unit(dir: &str, cron_expr: &str) -> String {
-    format!(
-        "# /etc/systemd/system/halalguard-scan.timer\n[Unit]\nDescription=HalalGuard Scheduled Malware Scan\n\n[Timer]\nOnCalendar={}\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n\n# /etc/systemd/system/halalguard-scan.service\n[Service]\nType=oneshot\nExecStart=/usr/bin/halal-security --scan {} --json\n",
-        cron_expr, dir
-    )
-}
-
 #[derive(Debug, Clone, Serialize)]
 pub struct AuditCheckResult {
     pub check: String,
@@ -781,11 +791,28 @@ pub struct SelfAuditReport {
     pub checks: Vec<AuditCheckResult>,
 }
 
+/// A file's text, or that of all Go files in a directory except its tests.
+fn read_sources(path: &Path) -> std::io::Result<String> {
+    if !path.is_dir() {
+        return fs::read_to_string(path);
+    }
+    let mut text = String::new();
+    for entry in fs::read_dir(path)? {
+        let p = entry?.path();
+        let name = p.to_string_lossy();
+        if name.ends_with(".go") && !name.ends_with("_test.go") {
+            text.push_str(&fs::read_to_string(&p)?);
+        }
+    }
+    Ok(text)
+}
+
 pub fn run_self_audit(workspace: &Path) -> SelfAuditReport {
     let mut checks = Vec::new();
-    let check_file = |rel: &str, must_contain: &[&str], must_absent: &[&str], label: &str| {
-        let p = workspace.join(rel);
-        match fs::read_to_string(&p) {
+    let check_file =
+        |rel: &str, must_contain: &[&str], must_absent: &[&str], label: &str| match read_sources(
+            &workspace.join(rel),
+        ) {
             Ok(text) => {
                 let miss: Vec<&&str> = must_contain
                     .iter()
@@ -809,11 +836,10 @@ pub fn run_self_audit(workspace: &Path) -> SelfAuditReport {
                 passed: false,
                 detail: format!("Missing file {}", rel),
             },
-        }
-    };
+        };
 
     checks.push(check_file(
-        "cloud/main.go",
+        "cloud",
         &["VerifyJWT", "DecryptGCM"],
         &["halal_dev_master_key"],
         "No dev master-key bypass in Cloud API",
@@ -872,17 +898,36 @@ fn flag_val(args: &[String], key: &str) -> Option<String> {
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
-        println!("halal-security v2.0.0 — --scan | --watch | --generate-rules | --generate-hosts | --block-telemetry | --sandbox | --integrity-init | --integrity-verify | --perm-grant | --perm-revoke | --perm-check | --perm-audit");
+        println!("halal-security v2.2.0 — --scan | --watch | --generate-rules | --generate-hosts | --block-telemetry | --sandbox | --integrity-init | --integrity-verify | --perm-grant | --perm-revoke | --perm-check | --perm-audit");
+        println!("{}", commands::HELP);
         return;
     }
 
+    if let Some(result) = commands::run(&args) {
+        match result {
+            Ok(code) => std::process::exit(code),
+            Err(e) => {
+                eprintln!("Error: {}", e);
+                std::process::exit(1);
+            }
+        }
+    }
+
     let json_mode = args.iter().any(|a| a == "--json");
-    let cfg_path =
-        flag_val(&args, "--config").unwrap_or_else(|| "security/ebpf_filter.json".into());
     let perm_path = PathBuf::from(
         flag_val(&args, "--perm-db").unwrap_or_else(|| "halal_permissions.json".into()),
     );
-    let cfg = load_ebpf_config(Path::new(&cfg_path));
+    let cfg = match flag_val(&args, "--config") {
+        // A file that was asked for must not be replaced by the defaults.
+        Some(p) => fs::read(&p)
+            .map_err(|e| e.to_string())
+            .and_then(|raw| serde_json::from_slice(&raw).map_err(|e| e.to_string()))
+            .unwrap_or_else(|e| {
+                eprintln!("Error: {}: {}", p, e);
+                std::process::exit(1);
+            }),
+        None => load_ebpf_config(Path::new("security/ebpf_filter.json")),
+    };
 
     match args[1].as_str() {
         "--scan" if args.len() >= 3 => {
@@ -891,10 +936,10 @@ fn main() {
                 eprintln!("Error: target '{}' not found", args[2]);
                 std::process::exit(1);
             }
-            let rules = flag_val(&args, "--rules")
-                .and_then(|rp| fs::read_to_string(rp).ok())
-                .map(|raw| parse_yara_file(&raw))
-                .unwrap_or_else(default_rules);
+            let rules = commands::load_rules(&args).unwrap_or_else(|e| {
+                eprintln!("Error: {}", e);
+                std::process::exit(1);
+            });
             let report = scan_target(target, &rules);
             if json_mode {
                 println!("{}", serde_json::to_string_pretty(&report).unwrap());
@@ -937,15 +982,24 @@ fn main() {
         }
         "--perm-grant" if args.len() >= 4 => {
             let ttl = flag_val(&args, "--ttl").and_then(|v| v.parse().ok());
-            let mut store = PermissionStore::load(&perm_path);
-            store.grant(&args[2], &args[3], ttl, now_unix());
-            store.save(&perm_path).expect("save permissions");
+            if flag_val(&args, "--ttl").is_some() && ttl.is_none() {
+                // Ignoring it would turn a temporary permission into a lasting one.
+                eprintln!("Error: --ttl needs a number of seconds");
+                std::process::exit(1);
+            }
+            let change = |s: &mut PermissionStore| s.grant(&args[2], &args[3], ttl, now_unix());
+            if let Err(e) = PermissionStore::update(&perm_path, change) {
+                eprintln!("Error: {}", e);
+                std::process::exit(1);
+            }
             println!("Granted '{}' -> '{}'", args[2], args[3]);
         }
         "--perm-revoke" if args.len() >= 4 => {
-            let mut store = PermissionStore::load(&perm_path);
-            store.revoke(&args[2], &args[3]);
-            store.save(&perm_path).expect("save permissions");
+            let change = |s: &mut PermissionStore| s.revoke(&args[2], &args[3]);
+            if let Err(e) = PermissionStore::update(&perm_path, change) {
+                eprintln!("Error: {}", e);
+                std::process::exit(1);
+            }
             println!("Revoked '{}' -> '{}'", args[2], args[3]);
         }
         "--perm-check" if args.len() >= 4 => {
@@ -969,32 +1023,11 @@ fn main() {
                 print!("{}", rules);
                 return;
             }
-            if cfg!(target_os = "linux") {
-                let mut child = match Command::new("nft")
-                    .arg("-f")
-                    .arg("-")
-                    .stdin(std::process::Stdio::piped())
-                    .spawn()
-                {
-                    Ok(c) => c,
-                    Err(e) => {
-                        eprintln!("[halalfire] Cannot invoke nft: {}", e);
-                        std::process::exit(1);
-                    }
-                };
-                if let Some(ref mut stdin) = child.stdin {
-                    use std::io::Write;
-                    let _ = stdin.write_all(rules.as_bytes());
-                }
-                let status = child.wait().expect("wait nft");
-                if !status.success() {
-                    std::process::exit(1);
-                }
-                println!("[halalfire] Applied nftables rules successfully.");
-            } else {
-                eprintln!("[halalfire] Live nftables requires Linux + root + nft. Use --dry-run.");
+            if let Err(e) = firewall::run_nft(&rules) {
+                eprintln!("[halalfire] {}", e);
                 std::process::exit(1);
             }
+            println!("[halalfire] Applied nftables rules successfully.");
         }
         "--sandbox" => {
             let app = args.get(2).map(|s| s.as_str()).unwrap_or("safa-browser");
@@ -1021,7 +1054,7 @@ fn main() {
         }
         "--status" => {
             println!(
-                "halal-security v2.1.0 | CIDRs={} | Domains={} | Rules={} | Features=quarantine,geoblock,tor,wg,phish,clipboard,self-audit",
+                "halal-security v2.2.0 | CIDRs={} | Domains={} | Rules={} | Features=quarantine,geoblock,tor,wg,phish,clipboard,self-audit",
                 cfg.blocked_telemetry_cidrs.len(),
                 cfg.blocked_domains.len(),
                 default_rules().len()
@@ -1071,24 +1104,13 @@ fn main() {
             }
             println!("Purged {}", args[2]);
         }
-        "--geo-block" if args.len() >= 3 => {
-            let list: Vec<String> = args[2].split(',').map(|s| s.to_string()).collect();
-            print!("{}", generate_geo_block_rules(&list));
-        }
         "--tor-config" => print!("{}", generate_torrc()),
-        "--wireguard-config" if args.len() >= 4 => {
-            print!("{}", generate_wireguard_config(&args[2], &args[3]));
-        }
         "--check-phish" if args.len() >= 3 => {
             let rep = check_phishing_url(&args[2]);
             println!("{}", serde_json::to_string_pretty(&rep).unwrap());
             if rep.risk_score >= 60 {
                 std::process::exit(2);
             }
-        }
-        "--schedule-scan" if args.len() >= 3 => {
-            let cron = flag_val(&args, "--cron").unwrap_or_else(|| "daily".into());
-            print!("{}", generate_scheduled_scan_unit(&args[2], &cron));
         }
         "--self-audit" => {
             let root = args
@@ -1186,16 +1208,13 @@ mod tests {
     }
 
     #[test]
-    fn phishing_tor_wireguard_and_geoblock() {
+    fn phishing_and_tor() {
         let bad = check_phishing_url("http://paypal-login@xn--pple-43d.example/verify");
         assert!(bad.risk_score >= 60);
         assert_eq!(bad.verdict, "HIGH_RISK_PHISHING");
         let ok = check_phishing_url("https://quran.com/1");
         assert_eq!(ok.verdict, "LOW_RISK");
         assert!(generate_torrc().contains("IsolateDestAddr"));
-        assert!(generate_wireguard_config("1.2.3.4:51820", "PUBKEY=").contains("wg_killswitch"));
-        assert!(generate_geo_block_rules(&["XX".into()]).contains("geoblock:XX"));
-        assert!(generate_scheduled_scan_unit("/home", "daily").contains("OnCalendar=daily"));
     }
 
     #[test]

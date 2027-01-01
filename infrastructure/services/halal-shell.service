@@ -1,0 +1,19 @@
+[Unit]
+Description=Halal OS Web Shell (local desktop interface)
+After=network.target
+
+[Service]
+Type=simple
+User=halal
+Group=halal
+WorkingDirectory=/usr/share/halalos/desktop
+ExecStart=/usr/bin/node /usr/share/halalos/desktop/desktop-shell.js --host 127.0.0.1 --port 3000
+Restart=on-failure
+RestartSec=2s
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

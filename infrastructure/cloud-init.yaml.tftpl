@@ -1,0 +1,30 @@
+#cloud-config
+package_update: true
+packages: [git, podman, docker-compose, unattended-upgrades]
+write_files:
+  - path: /etc/systemd/system/halal-stack.service
+    content: |
+      [Unit]
+      Description=Halal OS services
+      After=network-online.target podman.socket
+      Wants=network-online.target podman.socket
+      RequiresMountsFor=/var/lib/containers
+
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      WorkingDirectory=/opt/halal-os/infrastructure
+      Environment=HALAL_DOMAIN=${domain}
+      Environment=DOCKER_HOST=unix:///run/podman/podman.sock
+      ExecStart=/usr/bin/docker-compose -f compose.yaml --profile public up -d --build
+      ExecStop=/usr/bin/docker-compose -f compose.yaml --profile public down
+
+      [Install]
+      WantedBy=multi-user.target
+runcmd:
+  - until [ -b ${device} ]; do sleep 2; done
+  - mkdir -p /var/lib/containers
+  - echo '${device} /var/lib/containers ext4 defaults,nofail 0 2' >> /etc/fstab
+  - mount /var/lib/containers
+  - git clone --depth 1 https://github.com/ahmedfawzyjr/halal-os.git /opt/halal-os
+  - systemctl enable --now podman.socket halal-stack.service

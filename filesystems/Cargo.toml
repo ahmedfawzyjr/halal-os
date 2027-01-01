@@ -1,13 +1,12 @@
 [package]
 name = "halalfs"
-version = "2.0.0"
+version = "2.2.0"
 edition = "2021"
 authors = ["Halal OS contributors"]
 description = "AmanahFS encrypted vault: AES-256-GCM & ChaCha20-Poly1305, 64KB content-addressed deduplication, SHA-256 Merkle tree, CoW snapshots, secure shredding delete, and auto-tagging."
 
 [features]
 default = []
-fuse = []
 
 [dependencies]
 aes-gcm = "0.10"
@@ -18,3 +17,7 @@ hmac = "0.12"
 rand = "0.8"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+fuser = { version = "0.23", default-features = false }
+libc = "0.2"

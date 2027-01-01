@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'halal-os-mobile-v2';
+const CACHE_NAME = 'halal-os-mobile-v3';
 const PRECACHE_ASSETS = [
   './index.html',
   './style.css',

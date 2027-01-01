@@ -45,3 +45,10 @@ button.primary { background: var(--gold); color: #071912; font-weight: 700; curs
 nav.tabbar { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--surface); border-top: 1px solid rgba(212,160,23,.35); position: sticky; bottom: 0; }
 nav.tabbar button { background: transparent; color: var(--muted); border: none; padding: 12px 4px; cursor: pointer; font-size: 0.85rem; }
 nav.tabbar button[aria-selected="true"] { color: var(--gold); font-weight: 700; border-top: 2px solid var(--gold); }
+
+.qibla-view { position: relative; margin: 12px 0; border-radius: 12px; overflow: hidden; background: #000; aspect-ratio: 3 / 4; }
+.qibla-view[hidden], .qibla-mark[hidden] { display: none; }
+.qibla-view video { width: 100%; height: 100%; object-fit: cover; }
+.qibla-mark { position: absolute; top: 42%; transform: translateX(-50%); font-size: 56px; }
+.qibla-view strong { position: absolute; inset: auto 0 0; padding: 12px; text-align: center; background: rgba(0, 0, 0, 0.6); color: #fff; }
+.note { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }

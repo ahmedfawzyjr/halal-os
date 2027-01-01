@@ -38,6 +38,18 @@ check('Mosque Edition computes real astronomical winter vs summer schedule + Iqa
   assert(hijri.includes('هـ'));
 });
 
+check('The phone compass points the right way, flat and upright', () => {
+  const { headings, turnTo } = require(path.join(ROOT, 'mobile/app.js'));
+  const near = (a, b) => assert(Math.abs(turnTo(a, b)) < 0.01, `${a} is not ${b}`);
+  near(headings(0, 0, 0).top, 0);
+  near(headings(270, 0, 0).top, 90); // alpha grows to the left, a compass to the right
+  near(headings(0, 90, 0).camera, 0); // upright, the camera looks north
+  near(headings(270, 90, 0).camera, 90);
+  near(headings(180, 60, 0).camera, 180);
+  assert.strictEqual(turnTo(10, 350), 20);
+  assert.strictEqual(turnTo(350, 10), -20);
+});
+
 check('Mobile PWA exposes 12 prayer methods, accurate Qibla & Zakat math', () => {
   const mob = require(path.join(ROOT, 'mobile/app.js'));
   assert.strictEqual(Object.keys(mob.CALC_METHODS).length, 12);

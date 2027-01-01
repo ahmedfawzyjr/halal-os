@@ -4870,3 +4870,5 @@ label:focus-within:has(> .cloud-file-input) { outline: 2px solid var(--color-gol
 .study-result small { color: var(--color-text-muted); }
 .safa-page { flex: 1; overflow-y: auto; padding: 8px 20px 20px; }
 .safa-page .cloud-form { margin: 0; padding: 14px 0; }
+.access-number { position: fixed; z-index: 100000; pointer-events: none; padding: 1px 6px; border-radius: 4px; background: #ffd54a; color: #111; font: 700 13px/1.4 var(--font-mono); }
+#access-listening { position: fixed; z-index: 99999; inset-block-start: 52px; inset-inline-start: 50%; transform: translateX(-50%); padding: 8px 16px; border-radius: 20px; background: #0f5c50; color: #fff; font-size: 13px; max-width: 80vw; }

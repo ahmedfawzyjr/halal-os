@@ -126,3 +126,11 @@ os-prober
 grub2-common
 grub-pc-bin
 grub-efi-amd64-bin
+
+# On-screen keyboard, and sharing or seeing a screen by invitation (off until someone starts it)
+onboard
+krfb
+krdc
+
+# The Today widget is placed through this
+qdbus-qt5

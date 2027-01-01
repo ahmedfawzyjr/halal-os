@@ -696,6 +696,16 @@ class TestRealSpeech(ApiCase):
         self.assertTrue(any(v["language"] == "ar" for v in self.ok("GET", "/voice/settings")["voices"]))
 
 
+class Today(ApiCase):
+    def test_widget_data_follows_the_chosen_city(self):
+        cairo = self.ok("GET", "/today")
+        self.ok("POST", "/reminders/settings", {"city": "jakarta"})
+        jakarta = self.ok("GET", "/today")
+        self.assertEqual(jakarta["city"], "jakarta")
+        self.assertNotEqual(cairo["prayers"], jakarta["prayers"])
+        self.assertTrue(cairo["verse"]["ar"] and cairo["verse"]["en"] and cairo["hadith"]["ar"] and cairo["hijri"]["formatted_ar"])
+
+
 class PlainQuestions(unittest.TestCase):
     """What people really ask, in both languages."""
 

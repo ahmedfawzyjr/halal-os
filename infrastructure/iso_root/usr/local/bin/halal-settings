@@ -15,6 +15,9 @@ case "${1#halal-settings:}" in
     files)         exec dolphin ;;
     trash)         exec dolphin trash:/ ;;
     terminal)      exec konsole ;;
+    screen-keyboard) exec onboard ;;
+    share-screen)  exec krfb ;;
+    see-screen)    exec krdc ;;
     # do/volume_set/40: one of the fixed actions in system_control.py, which checks the name and number
     do/*)          IFS=/ read -r _ action value <<< "${1#halal-settings:}"
                    exec python3 /usr/share/halalos/ai/system_control.py "$action" ${value:+"$value"} ;;

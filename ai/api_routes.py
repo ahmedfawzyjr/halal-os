@@ -15,6 +15,7 @@ import os
 import re
 import tempfile
 import wave
+from datetime import date
 from typing import Callable, Dict, Iterator, List, Optional, Tuple
 from urllib.parse import urlsplit
 
@@ -27,7 +28,7 @@ import system_control
 from assistant import SYSTEM, Assistant  # noqa: F401 (SYSTEM is used by local_engine)
 from ollama_client import Jobs, OllamaClient, OllamaError, model_name
 from places import OVERPASS_URL, Places
-from prayer_calc import PrayerCalculationEngine, city_now, hijri_month, resolve_city
+from prayer_calc import PrayerCalculationEngine, city_now, gregorian_to_hijri, hijri_month, resolve_city
 from prayer_log import PrayerLog
 from quran_study import QuranStudy
 from reminders import ReminderService
@@ -242,6 +243,23 @@ route("POST", "/reminders/settings")(lambda s, p: s.reminders.configure(p))
 route("GET", "/reminders/upcoming")(lambda s, p: {"reminders": s.reminders.upcoming(number(p, "limit", 10))})
 route("GET", "/reminders/events")(lambda s, p: {"events": s.reminders.events(number(p, "after", 0), number(p, "limit", 50))})
 route("POST", "/reminders/seen")(lambda s, p: {"seen": s.reminders.mark_seen(number(p, "id"))})
+@route("GET", "/today")
+def today(s: "Services", p: Dict[str, object]) -> Dict[str, object]:
+    """What the desktop widget shows: next prayer, date, verse and hadith, for the place in the reminder settings."""
+    settings = s.reminders.settings()
+    now, calc = s.reminders.here()
+    day = now.date()
+    meta = quran_text.meta()
+    # The same verse as the desktop window (quran.js): no repeat for 17 years
+    place = (day - date(1970, 1, 1)).days * 2503 % int(meta["verse_count"])
+    surah = next(x for x in meta["surahs"] if place < x["first"] + x["verses"])
+    verse = quran_text.ayah(surah["id"], place - surah["first"] + 1, "en")
+    return {"city": settings["city"], "lang": settings["lang"], "prayers": calc.get_prayer_times(now), "next_prayer": calc.get_next_prayer(now),
+            "hijri": gregorian_to_hijri(day.year, day.month, day.day),
+            "verse": {"surah": surah["id"], "ayah": verse["ayah"], "name_ar": surah["name_ar"], "name_en": surah["name_en"], "ar": verse["ar"], "en": verse["tr"]["en"]},
+            "hadith": hadith_store.daily(day.isoformat())}
+
+
 route("GET", "/hijri/month")(lambda s, p: hijri_month(number(p, "year"), number(p, "month"), number(p, "adjust", 0)))
 route("GET", "/charities")(lambda s, p: s.places.charities(str(p.get("q", "")), str(p.get("country", "")), str(p.get("cause", "")), flag(p, "zakat_only"), real(p, "lat"), real(p, "lon"), number(p, "limit", 20)))
 route("POST", "/charities/import")(lambda s, p: s.places.import_charities(str(need(p, "data")), str(p.get("format", "csv")), str(need(p, "source")), str(p.get("license", ""))))

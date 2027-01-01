@@ -5,7 +5,7 @@
 const ACCESS_KEY = 'halal_access';
 const ACCESS_DEFAULTS = {
   zoom: 100, contrast: false, colors: 'none', magnifier: false, motion: false, focusRing: false,
-  reader: false, scanning: false, scanSeconds: 2, dwell: false, dwellSeconds: 1.2, flash: false,
+  reader: false, scanning: false, scanSeconds: 2, dwell: false, dwellSeconds: 1.2, flash: false, voice: false,
   quiet: false, sound: true,
 };
 const PRAYER_TITLE = /adhan|prayer|ramadan|أذان|صلاة|رمضان/i;
@@ -114,7 +114,7 @@ const isShown = (el) => !el.disabled && el.getClientRects().length > 0 && getCom
 const scan = { timer: null, regions: [], region: null, items: [], at: -1 };
 
 function scanRegions() {
-  const windows = [...document.querySelectorAll('.os-window')].filter(isShown).sort((a, b) => (b.style.zIndex || 0) - (a.style.zIndex || 0));
+  const windows = [...document.querySelectorAll('.os-window.active')].filter(isShown).sort((a, b) => (b.style.zIndex || 0) - (a.style.zIndex || 0));
   return [...document.querySelectorAll('#bismillah-menu.active'), ...windows, ...document.querySelectorAll('.hifz-panel, .amal-bar')].filter(isShown);
 }
 function scanStep() {
@@ -148,6 +148,123 @@ function startScan() {
   scan.timer = setInterval(scanStep, access.scanSeconds * 1000);
 }
 
+// --- control by voice -------------------------------------------------------
+const SPOKEN_ACTIONS = [
+  [/^(scroll|go|page) down$|^(انزل|لتحت|تحت)/, () => scrollTopWindow(1)],
+  [/^(scroll|go|page) up$|^(اطلع|ارفع|لفوق|فوق)/, () => scrollTopWindow(-1)],
+  [/^close( the)?( window)?$|^(اغلق|اقفل)( النافذه)?$/, () => { const w = topWindow(); if (w) closeWindow(w.id); }],
+  [/^(show )?numbers$|^(اظهر |اعرض )?(ال)?ارقام$/, () => showNumbers()],
+  [/^(hide numbers|cancel)$|^(اخف الارقام|الغاء)$/, () => hideNumbers()],
+  [/^(stop listening|voice off)$|^(توقف عن الاستماع|اوقف الصوت)$/, () => setAccess('voice', false)],
+];
+const SPOKEN_CHOICE = /^(?:click|press|tap|choose|select|open|number|اضغط(?: علي)?|اختر|افتح|رقم)\s+/;
+const SPOKEN_TEXT = /^(?:type|write|اكتب)\s+/i;
+const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, واحد: 1, اثنين: 2, اثنان: 2, ثلاثه: 3, اربعه: 4, خمسه: 5, سته: 6, سبعه: 7, ثمانيه: 8, تسعه: 9, عشره: 10 };
+
+/** Spoken and written words in one form: no case, marks, hamza or Arabic digits. */
+function plainWords(text) {
+  return text.toLowerCase().replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+    .replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x660).replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+}
+const topWindow = () => [...document.querySelectorAll('.os-window.active')].filter(isShown).sort((a, b) => (b.style.zIndex || 0) - (a.style.zIndex || 0))[0];
+function scrollTopWindow(way) {
+  const inside = [...(topWindow()?.querySelectorAll('*') || [])].find((el) => el.scrollHeight > el.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(el).overflowY));
+  inside?.scrollBy({ top: way * inside.clientHeight * 0.8 });
+}
+/** What can be chosen now: the front window, then the dock and the launcher. */
+function spokenTargets() {
+  return [document.querySelector('#bismillah-menu.active'), topWindow(), document.querySelector('.amal-bar')].filter(Boolean)
+    .flatMap((area) => [...area.querySelectorAll(CLICKABLE)]).filter(isShown);
+}
+let numbered = [];
+function hideNumbers() { numbered = []; document.querySelectorAll('.access-number').forEach((n) => n.remove()); }
+function showNumbers() {
+  hideNumbers();
+  numbered = spokenTargets().filter((el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
+  numbered.forEach((el, i) => {
+    const mark = document.createElement('span'), box = el.getBoundingClientRect();
+    mark.className = 'access-number';
+    mark.textContent = i + 1;
+    mark.style.cssText = `left:${Math.max(0, box.left)}px;top:${Math.max(0, box.top)}px`;
+    document.body.append(mark);
+  });
+}
+function useTarget(el) { hideNumbers(); el.focus(); if (!/^(text|search|email|url|password|number|date|time)$/.test(el.type) && el.tagName !== 'TEXTAREA') el.click(); }
+
+/** Does what was said, when it names something on the screen. Says whether it did. */
+function voiceCommand(heard) {
+  const field = document.activeElement;
+  if (SPOKEN_TEXT.test(heard) && (field.tagName === 'TEXTAREA' || (field.tagName === 'INPUT' && field.type !== 'checkbox'))) {
+    field.setRangeText(heard.replace(SPOKEN_TEXT, '').replace(/[.؟?]$/, ''), field.selectionStart ?? 0, field.selectionEnd ?? 0, 'end');
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  }
+  const said = plainWords(heard);
+  const action = SPOKEN_ACTIONS.find(([pattern]) => pattern.test(said));
+  if (action) { action[1](); return true; }
+  const wanted = said.replace(SPOKEN_CHOICE, '');
+  const number = NUMBER_WORDS[wanted] || Number(wanted);
+  if (numbered.length && number) { if (numbered[number - 1]) useTarget(numbered[number - 1]); return true; }
+  if (!wanted || wanted === said) return false; // a name alone could be a question to Amina
+  const named = spokenTargets().map((el) => [el, plainWords([el.getAttribute('aria-label'), el.innerText, el.title, spokenText(el)].filter(Boolean).join(' '))]);
+  const hit = named.find(([, name]) => name === wanted) || named.find(([, name]) => name.includes(wanted));
+  if (hit) useTarget(hit[0]);
+  return Boolean(hit);
+}
+
+const listening = { stream: null, context: null };
+function stopListening() {
+  listening.stream?.getTracks().forEach((t) => t.stop());
+  listening.context?.close();
+  listening.stream = listening.context = null;
+  document.getElementById('access-listening')?.remove();
+}
+/** Records each phrase until a short silence. The sound goes only to the service on this computer. */
+async function startListening() {
+  stopListening();
+  if (!access.voice) return;
+  try { listening.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch {
+    setAccess('voice', false);
+    showInsha('The microphone is not available.', 'danger');
+    return;
+  }
+  const stream = listening.stream, context = (listening.context = new AudioContext());
+  const meter = context.createAnalyser(), wave = new Float32Array(meter.fftSize);
+  context.createMediaStreamSource(stream).connect(meter);
+  const badge = document.createElement('div');
+  badge.id = 'access-listening';
+  badge.setAttribute('role', 'status');
+  badge.textContent = 'Listening. Say “show numbers”, “click …” or “scroll down”';
+  document.body.append(badge);
+  let recorder = null, parts = [], loud = 0, began = 0, floor = 0.01;
+  const hear = async (sound) => {
+    try {
+      const { text } = await aiApi('POST', '/voice/transcribe', { audio: b64(await aminaWav(sound)) });
+      if (!access.voice || !text.trim()) return;
+      badge.textContent = `“${text.trim()}”`;
+      if (!voiceCommand(text.trim())) badge.textContent += ' — not on the screen';
+    } catch (e) { badge.textContent = e.message; }
+  };
+  const check = () => {
+    if (listening.stream !== stream) { if (recorder?.state === 'recording') { recorder.onstop = null; recorder.stop(); } return; }
+    meter.getFloatTimeDomainData(wave);
+    const level = Math.sqrt(wave.reduce((sum, v) => sum + v * v, 0) / wave.length), now = performance.now();
+    if (level > Math.max(0.01, floor * 3)) {
+      loud = now;
+      if (!recorder) {
+        began = now; parts = [];
+        recorder = new MediaRecorder(stream);
+        recorder.ondataavailable = (e) => parts.push(e.data);
+        recorder.onstop = () => { const sound = new Blob(parts, { type: recorder.mimeType }); recorder = null; hear(sound); };
+        recorder.start();
+      }
+    } else floor = floor * 0.95 + level * 0.05;
+    if (recorder?.state === 'recording' && (now - loud > 700 || now - began > 10000)) recorder.stop();
+    setTimeout(check, 50);
+  };
+  check();
+}
+
 // --- apply, save, show ------------------------------------------------------
 function applyAccess() {
   const root = document.documentElement;
@@ -175,6 +292,7 @@ function setAccess(name, value) {
   localStorage.setItem(ACCESS_KEY, JSON.stringify(access));
   applyAccess();
   if (name.startsWith('scan')) startScan();
+  if (name === 'voice') startListening();
   if (name === 'reader') value ? testReader() : speechSynthesis?.cancel();
   renderAccess();
   renderNotifications();
@@ -212,9 +330,11 @@ function renderAccess() {
     settingsGroup(
       accessSwitch('scanning', 'One-switch control', 'A frame moves over the screen; Space, Enter or a click anywhere chooses. Escape ends it') +
       accessSlider('scanSeconds', 'Time on each item', 'How long the frame waits', 0.5, 5, 0.5, ' s') +
+      accessSwitch('voice', 'Control by voice', 'Say “show numbers” and a number, “click” and a name, “scroll down”, “type …” or “close”. Works in Arabic and English, on this computer only') +
       accessSwitch('dwell', 'Click by resting', 'Clicks where the pointer rests. Works with head and eye trackers that move the pointer') +
       accessSlider('dwellSeconds', 'Rest before a click', 'How long the pointer stays still', 0.5, 4, 0.1, ' s')) +
-    settingsGroup(settingsRow('Whole desktop', 'Orca screen reader, sticky keys, mouse keys and pointer speed', settingsButton('accessibility', 'System settings'))));
+    settingsGroup(settingsRow('Whole desktop', 'Orca screen reader, sticky keys, mouse keys and pointer speed', settingsButton('accessibility', 'System settings')) +
+      settingsRow('Keyboard on the screen', 'Types by touch or pointer in every app', settingsButton('screen-keyboard', 'Open'))));
 }
 function renderNotifications() {
   const list = notificationHistory.map((n) => settingsRow(n.title, n.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))).join('');
@@ -228,13 +348,14 @@ function renderNotifications() {
 }
 
 if (typeof window !== 'undefined') {
-  Object.assign(window, { setAccess, testReader, toggleHighContrastMode, cycleUiFontScale });
+  Object.assign(window, { voiceCommand, setAccess, testReader, toggleHighContrastMode, cycleUiFontScale });
   access = readAccess(localStorage.getItem(ACCESS_KEY));
   document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="access-colors"><feColorMatrix id="access-matrix" type="matrix"/></filter></svg>');
   applyAccess();
   renderAccess();
   renderNotifications();
   startScan();
+  startListening();
 
   document.addEventListener('pointermove', onPointerMove);
   document.addEventListener('focusin', (e) => { if (access.reader && !access.scanning) speak(spokenText(e.target)); });

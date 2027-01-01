@@ -95,6 +95,13 @@ class ReminderService:
             lat, lon, method = city["lat"], city["lon"], cfg["method"] or city["method"]
         return PrayerCalculationEngine(lat, lon, offset, method=str(method), asr_juristic=str(cfg["asr"]), quiet=True), offset
 
+    def here(self):
+        """The chosen place's own time now, and its prayer calculation."""
+        cfg = self.settings()
+        day = self._local_day(self.clock(), cfg)
+        calc, offset = self._place(cfg, day)
+        return self.clock().astimezone(timezone(timedelta(hours=offset))).replace(tzinfo=None), calc
+
     def plan(self, day: date, cfg: Optional[Dict[str, object]] = None) -> List[Dict[str, object]]:
         """Reminders of one local day, in order. Times are local wall-clock with their UTC offset."""
         cfg = cfg or self.settings()

@@ -228,8 +228,29 @@ def test_assistant(vm):
     vm.ok("the volume follows a spoken command", "curl -fsS -d '{\"text\":\"set the volume to 40\",\"push_to_talk\":true}' http://127.0.0.1:8088/api/v1/voice/command | grep -q 'halal-settings:do/volume_set/40'")
     vm.ok("the session carries the action out", "halal-settings halal-settings:do/volume_set/40 && wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q 0.40 && ! halal-settings halal-settings:do/reboot", "live")
     vm.ok("speech becomes sound", "curl -fsS -d '{\"text\":\"السلام عليكم\"}' http://127.0.0.1:8088/api/v1/voice/synthesize | head -c 4 | grep -q RIFF")
+    vm.ok("spoken English and Arabic are understood", "set -e; cd /tmp; export HALAL_WHISPER_CPP_MODEL=/usr/local/lib/halal-speech/ggml-base-q5_1.bin; "
+          "espeak-ng -v en-us -s 130 -w a.wav 'open the file manager'; espeak-ng -v ar -s 120 -w b.wav 'السلام عليكم ورحمة الله'; "
+          "hear() { python3 -c 'import base64,json,sys; print(json.dumps({\"audio\": base64.b64encode(open(sys.argv[1],\"rb\").read()).decode()}))' $1 | curl -fsS -d @- http://127.0.0.1:8088/api/v1/voice/transcribe; }; "
+          "hear a.wav | tee /dev/stderr | grep -qi 'file manager'; hear b.wav | tee /dev/stderr | grep -q '\\\\u06\\|[ا-ي]'")
     vm.ok("the whole Quran is served", "curl -fsS 'http://127.0.0.1:8088/api/v1/quran/surah?id=114&lang=en' | grep -q '\"ayahs\"'")
     vm.ok("the management server starts", "systemctl start halal-management && sleep 2 && curl -fsS http://127.0.0.1:8095/health | grep -q healthy; systemctl stop halal-management")
+
+
+def test_desktop_parts(vm):
+    """Widget, lock screen, touch keyboard, screen sharing and the kernel's own protection."""
+    vm.wait("the Today widget on the desktop and in the panel", lambda: vm.sh("grep -c 'plugin=org.halalos.today' /home/live/.config/plasma-org.kde.plasma.desktop-appletsrc", "live")[1].strip() == "2", 60)
+    vm.screenshot("widget")
+    vm.sh("nohup $(find /usr/lib -name kscreenlocker_greet) --testing >/tmp/lock.log 2>&1 &", "live")
+    vm.wait("the lock screen", lambda: vm.sh("pgrep -f 'kscreenlocker_greet'")[0] == 0, 20)
+    time.sleep(8)
+    vm.screenshot("lock")
+    vm.ok("the lock screen has its prayer times", "! grep -i 'prayerwall.*error\\|error.*prayerwall' /tmp/lock.log; pkill -f kscreenlocker_greet")
+    for page, program in (("screen-keyboard", "onboard"), ("share-screen", "krfb")):
+        vm.sh(f"nohup halal-settings halal-settings:{page} >/dev/null 2>&1 &", "live")
+        vm.wait(f"{program} starts", lambda p=program: vm.sh(f"pgrep -u live -f {p}")[0] == 0, 30)
+        vm.sh(f"pkill -u live -f {program}")
+    vm.ok("the kernel runs hardened", "grep -q 'init_on_alloc=1.*slab_nomerge' /proc/cmdline && [ $(cat /proc/sys/kernel/unprivileged_bpf_disabled) != 0 ] && [ $(cat /proc/sys/kernel/kptr_restrict) = 2 ] && ! modprobe dccp 2>/dev/null")
+    vm.ok("the network card's own address stays private", "D=$(nmcli -t -f DEVICE,TYPE device | grep ':ethernet$' | head -1 | cut -d: -f1); [ \"$(cat /sys/class/net/$D/address)\" != 52:54:00:12:34:56 ]")
 
 
 def test_protection(vm):
@@ -370,7 +391,7 @@ def main():
     subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", str(disk), "24G"], check=True)
 
     failures = []
-    for name, iso, steps in (("live", opts.iso.resolve(), (test_live, test_privacy_network, test_assistant, test_protection, test_store, test_update, install)), ("installed", None, (test_installed,))):
+    for name, iso, steps in (("live", opts.iso.resolve(), (test_live, test_privacy_network, test_assistant, test_desktop_parts, test_protection, test_store, test_update, install)), ("installed", None, (test_installed,))):
         print(f"▶ {opts.firmware}: {name} system", flush=True)
         vm = None
         try:

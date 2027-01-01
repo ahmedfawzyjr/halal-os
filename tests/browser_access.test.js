@@ -78,6 +78,25 @@ const up = () => new Promise((resolve) => { http.get(`http://127.0.0.1:${PORT}/`
     assert.match(said, /High contrast, switch, off/); assert.match(said, /Salam/);
     await choose('access-reader');
   });
+  await test('spoken words press what they name, in both languages', async () => {
+    const say = (words) => page.evaluate((w) => voiceCommand(w), words);
+    const open = (id) => page.evaluate((i) => document.getElementById(i).classList.contains('active'), id);
+    assert.strictEqual(await say('Open file manager.'), true);
+    assert.ok(await open('window-files'));
+    assert.strictEqual(await say('أغلق النافذة'), true);
+    assert.ok(!(await open('window-files')));
+    assert.strictEqual(await say('What time is Fajr?'), false);
+    await say('Show numbers.');
+    const number = await page.evaluate(() => {
+      const box = document.getElementById('access-contrast').getBoundingClientRect();
+      return [...document.querySelectorAll('.access-number')].find((n) => Math.abs(parseFloat(n.style.left) - box.left) < 2 && Math.abs(parseFloat(n.style.top) - box.top) < 2)?.textContent;
+    });
+    const before = await page.isChecked('#access-contrast');
+    await say(number.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]));
+    assert.strictEqual(await page.isChecked('#access-contrast'), !before);
+    assert.strictEqual(await page.locator('.access-number').count(), 0);
+    await page.evaluate(() => setAccess('contrast', false));
+  });
   await test('resting the pointer clicks', async () => {
     await page.evaluate(() => setAccess('dwellSeconds', 0.5));
     await choose('access-dwell');

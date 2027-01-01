@@ -149,6 +149,13 @@ sudo mkdir -p "$WORKDIR/chroot/usr/share/halalos/desktop/islamic"
 sudo cp -r ../islamic/data "$WORKDIR/chroot/usr/share/halalos/desktop/islamic/"
 sudo install -D -m 0755 ../desktop/greeter/halal-greeter "$WORKDIR/chroot/usr/share/halalos/greeter/halal-greeter"
 
+# Speech recognition (build_speech.sh); outside the release, so updates stay small
+SPEECH="${HALAL_SPEECH_DIR:-/opt/halal-speech}"
+[ -d "$SPEECH" ] || { SPEECH="$WORKDIR/speech"; ./build_speech.sh "$SPEECH"; }
+sudo mkdir -p "$WORKDIR/chroot/usr/local/lib/halal-speech"
+sudo cp "$SPEECH"/* "$WORKDIR/chroot/usr/local/lib/halal-speech/"
+sudo ln -s ../lib/halal-speech/whisper-cli "$WORKDIR/chroot/usr/local/bin/whisper-cli"
+
 # 7. Install Systemd Services
 echo "[7/8] Installing & enabling sovereign systemd services..."
 sudo mkdir -p "$WORKDIR/chroot/etc/systemd/system"
@@ -160,6 +167,10 @@ sudo chmod 0440 "$WORKDIR/chroot/etc/sudoers.d/halal-live"
 sudo chmod 0755 "$WORKDIR/chroot/usr/local/bin/"*
 sudo mkdir -p "$WORKDIR/chroot/usr/share/color-schemes" "$WORKDIR/chroot/etc/calamares/branding/halalos"
 sudo cp ../desktop/plasma/halal-emerald.colors "$WORKDIR/chroot/usr/share/color-schemes/HalalEmerald.colors"
+sudo mkdir -p "$WORKDIR/chroot/usr/share/plasma/plasmoids"
+sudo cp -r ../desktop/plasma/org.halalos.today "$WORKDIR/chroot/usr/share/plasma/plasmoids/"
+sudo mkdir -p "$WORKDIR/chroot/usr/share/plasma/wallpapers"
+sudo cp -r ../desktop/plasma/org.halalos.prayerwall "$WORKDIR/chroot/usr/share/plasma/wallpapers/"
 sudo cp installer/calamares-config.yaml "$WORKDIR/chroot/etc/calamares/settings.conf"
 sudo cp -r installer/modules "$WORKDIR/chroot/etc/calamares/"
 sudo cp installer/branding/* "$WORKDIR/chroot/etc/calamares/branding/halalos/"
@@ -224,23 +235,26 @@ sudo mksquashfs "$WORKDIR/chroot" "$WORKDIR/iso/live/filesystem.squashfs" -noapp
 sudo cp "$WORKDIR/chroot/boot/vmlinuz-"* "$WORKDIR/iso/boot/vmlinuz"
 sudo cp "$WORKDIR/chroot/boot/initrd.img-"* "$WORKDIR/iso/boot/initrd"
 
+# The same hardening as the installed system (installer/modules/grubcfg.conf)
+HARDENING="init_on_alloc=1 init_on_free=1 slab_nomerge page_alloc.shuffle=1 randomize_kstack_offset=on vsyscall=none"
+
 # Configure GRUB bootloader configurations with Islamic Greetings
 cat <<EOF > "$WORKDIR/iso/boot/grub/grub.cfg"
 set default=0
 set timeout=5
 
 menuentry "☪ Launch Halal OS v2.0 (Bismillah - Sovereign Mode)" {
-    linux /boot/vmlinuz boot=live quiet splash apparmor=1 security=apparmor console=ttyS0,115200 console=tty0
+    linux /boot/vmlinuz boot=live quiet splash apparmor=1 security=apparmor $HARDENING console=ttyS0,115200 console=tty0
     initrd /boot/initrd
 }
 
 menuentry "☪ Launch Halal OS v2.0 (Safe Mode - Fail-Safe Graphics)" {
-    linux /boot/vmlinuz boot=live nomodeset apparmor=1 security=apparmor console=ttyS0,115200 console=tty0
+    linux /boot/vmlinuz boot=live nomodeset apparmor=1 security=apparmor $HARDENING console=ttyS0,115200 console=tty0
     initrd /boot/initrd
 }
 
 menuentry "☪ Launch Halal OS v2.0 (Ramdisk - 100% In-Memory Transient)" {
-    linux /boot/vmlinuz boot=live toram quiet splash apparmor=1 security=apparmor console=ttyS0,115200 console=tty0
+    linux /boot/vmlinuz boot=live toram quiet splash apparmor=1 security=apparmor $HARDENING console=ttyS0,115200 console=tty0
     initrd /boot/initrd
 }
 EOF

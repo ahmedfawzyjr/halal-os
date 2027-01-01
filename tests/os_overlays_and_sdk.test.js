@@ -43,15 +43,18 @@ check('Btrfs + LUKS2 Argon2id provisioner enforces safe --dry-run default', () =
   assert(sh.includes('@snapshots'));
 });
 
-check('KDE Plasma 6 Emerald theme, kdeglobals & Prayer Plasmoid are valid', () => {
+check('Plasma colours, kdeglobals, the Today widget and the lock screen are valid', () => {
   const colors = fs.readFileSync(path.join(ROOT, 'desktop/plasma/halal-emerald.colors'), 'utf8');
   assert(colors.includes('ColorScheme=HalalEmerald'));
   const kdeglobals = fs.readFileSync(path.join(ROOT, 'desktop/plasma/kdeglobals'), 'utf8');
   assert(kdeglobals.includes('TelemetryLevel=0') && kdeglobals.includes('WaylandSession=true'));
-  const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'desktop/plasma/halal-prayer-plasmoid/metadata.json'), 'utf8'));
-  assert.strictEqual(meta['X-Plasma-API-Minimum-Version'], '6.0');
-  const qml = fs.readFileSync(path.join(ROOT, 'desktop/plasma/halal-prayer-plasmoid/contents/ui/main.qml'), 'utf8');
-  assert(qml.includes('127.0.0.1:8088/api/v1/prayer'));
+  for (const [name, kind] of [['org.halalos.today', 'Plasma/Applet'], ['org.halalos.prayerwall', 'Plasma/Wallpaper']]) {
+    const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'desktop/plasma', name, 'metadata.json'), 'utf8'));
+    assert.strictEqual(meta.KPlugin.Id, name);
+    assert.strictEqual(meta.KPackageStructure, kind);
+    assert(!meta['X-Plasma-API-Minimum-Version'], 'Debian bookworm has Plasma 5');
+    assert(fs.readFileSync(path.join(ROOT, 'desktop/plasma', name, 'contents/ui/main.qml'), 'utf8').includes('127.0.0.1:8088/api/v1/today'));
+  }
 });
 
 check('Chromium managed policy enforces DoH, HTTPS-Only, Safa proxy & zero telemetry', () => {

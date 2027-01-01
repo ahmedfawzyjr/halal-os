@@ -239,7 +239,7 @@ async function toggleAminaVoice() {
     wave.style.display = 'none';
     try {
       const heard = (await aiApi('POST', '/voice/transcribe', { audio: b64(await aminaWav(new Blob(parts, { type: recorder.mimeType }))) })).text.trim();
-      if (heard) await aminaSend(heard); else showInsha(cloudT('I heard nothing.', 'لم أسمع شيئًا.'), 'info');
+      if (heard) { if (!voiceCommand(heard)) await aminaSend(heard); } else showInsha(cloudT('I heard nothing.', 'لم أسمع شيئًا.'), 'info');
     } catch (e) { aminaSay(e.message).classList.add('failed'); }
   };
   recorder.start();

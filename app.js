@@ -3,7 +3,6 @@
 // --- 1. LOCALIZATION DICTIONARY ---
 const translations = {
   en: {
-    langName: "English",
     dir: "ltr",
     titleSettings: "Tazkiyah Settings",
     titleFiles: "Hafiz File Manager",
@@ -35,14 +34,6 @@ const translations = {
     lblSetGenLangDesc: "Switch layout direction and UI language",
     lblSetGenVer: "Halal OS Version",
     lblSetPrivTitle: "Amanah Privacy Dashboard",
-    lblSetPrivScore: "Privacy Score: High Protection",
-    lblSetPrivScoreDesc: "All system analytics disabled, app sandbox verified.",
-    lblSetPrivShield: "halalfire Firewall Shield",
-    lblSetPrivShieldDesc: "Filters network requests, block ad-trackers system-wide",
-    lblSetPrivTelemetry: "Block Telemetry & Logs",
-    lblSetPrivTelemetryDesc: "Intercept and deny metadata collection by package mirrors",
-    lblSetPrivSandbox: "Flatpak App Isolation (halalbox)",
-    lblSetPrivSandboxDesc: "Strictly isolate third-party apps in security sandboxes",
     lblSetIslTitle: "Islamic Native Preferences",
     lblSetIslCalc: "Calculation Method",
     lblSetIslCalcDesc: "Modify geographical prayer angle parameters",
@@ -67,13 +58,6 @@ const translations = {
     lblHdkCrescentDesc: "Crescent shape maps remaining intervals prior to Adhan alerts.",
 
     // File Manager
-    lblFileNavHome: "Home",
-    lblFileNavIslamic: "Islamic Docs",
-    lblFileNavSecurity: "Security Core",
-    lblFileNavVault: "Faith Vault",
-    lblFileVaultTitle: "Faith Vault Locked",
-    lblFileVaultDesc: "Enter password to unlock private Zakat and Hajj records.",
-    lblFileVaultBtn: "Unlock Vault",
 
     // Islamic App Tab Titles
     lblIslNavQuran: "Quran Reader",
@@ -83,8 +67,6 @@ const translations = {
     lblIslNavCalendar: "Calendar",
 
     // Islamic Apps Inner
-    lblQuranTafsirShow: "Show Tafsir",
-    lblQuranTafsirHide: "Hide Tafsir",
     lblPrayerListTitle: "Daily Prayers - Cairo, Egypt",
     lblPrayerCalcIndicator: "Method: Authority of Survey",
     lblQiblaTitle: "Qibla Direction (AR Compass)",
@@ -92,11 +74,8 @@ const translations = {
     lblQiblaDesc: "Turn the device until the needle points at the Kaaba.",
     lblQiblaBtn: "Calibrate",
     lblZakatTitle: "Zakat Nisab Obligation Calculator",
-    lblZakatNisabVal: "Live Nisab threshold (85g Gold):",
-    lblZakatGoldVal: "Gold price per gram:",
+    lblZakatNisabVal: "Nisab threshold (85g Gold):",
     lblZakatISavings: "Total Savings / Cash (held for 1 full Lunar year)",
-    lblZakatIGold: "Value of owned Gold & Silver assets",
-    lblZakatIInvest: "Value of investment funds and stocks",
     lblZakatResNisab: "Nisab Obligation Status",
     lblZakatResDue: "Zakat Due (2.5%)",
     lblCalTitle: "Hijri Calendar Sync",
@@ -115,13 +94,6 @@ const translations = {
     lblPsdBtn: "Manage Permissions",
 
     // Browser Shield BSD
-    lblBshTitle: "Browser Protection",
-    lblBshTrackers: "14 Trackers Blocked",
-    lblBshDns: "Secure DoH Active",
-    lblBshFilter: "Faith Filter: Strict",
-    lblBrQuranTitle: "Islamic Web Hub",
-    lblBrQuranDesc: "Welcome to the integrated Islamic directory. Search across verses, Hadith collections, and fatwas.",
-    lblBrQuranBtn: "Search",
 
     // Dock Tooltips
     tipBismillah: "Bismillah Menu",
@@ -148,7 +120,6 @@ const translations = {
     lblIlmHadithText: "\"The best of you are those who learn the Quran and teach it.\" (Bukhari)"
   },
   ar: {
-    langName: "العربية",
     dir: "rtl",
     titleSettings: "إعدادات التزكية",
     titleFiles: "مدير الملفات الحافظ",
@@ -180,14 +151,6 @@ const translations = {
     lblSetGenLangDesc: "تبديل اتجاه التخطيط ولغة واجهة المستخدم",
     lblSetGenVer: "إصدار نظام الحلال",
     lblSetPrivTitle: "لوحة تحكم خصوصية الأمانة",
-    lblSetPrivScore: "درجة الخصوصية: حماية عالية",
-    lblSetPrivScoreDesc: "تم تعطيل جميع تحليلات النظام، والتحقق من عزل التطبيقات.",
-    lblSetPrivShield: "جدار الحماية الحلال (halalfire)",
-    lblSetPrivShieldDesc: "تصفية اتصالات الشبكة وحظر أدوات التتبع على مستوى النظام",
-    lblSetPrivTelemetry: "حظر القياس عن بعد واللوائح",
-    lblSetPrivTelemetryDesc: "اعتراض ومنع جمع البيانات الوصفية بواسطة خوادم الحزم",
-    lblSetPrivSandbox: "عزل تطبيقات Flatpak (halalbox)",
-    lblSetPrivSandboxDesc: "عزل التطبيقات الخارجية تماماً في بيئات معزولة وآمنة",
     lblSetIslTitle: "تفضيلات الخدمة الإسلامية",
     lblSetIslCalc: "طريقة الحساب",
     lblSetIslCalcDesc: "تعديل معلمات الحساب الجغرافية للصلاة",
@@ -212,13 +175,6 @@ const translations = {
     lblHdkCrescentDesc: "شكل هلالي يوضح الفترات المتبقية قبل تنبيهات الأذان.",
 
     // File Manager
-    lblFileNavHome: "المنزل",
-    lblFileNavIslamic: "الوثائق الإسلامية",
-    lblFileNavSecurity: "الأمان الأساسي",
-    lblFileNavVault: "خزنة العقيدة",
-    lblFileVaultTitle: "خزنة العقيدة مغلقة",
-    lblFileVaultDesc: "أدخل كلمة المرور لفك تشفير وثائق الزكاة والحج الخاصة بك.",
-    lblFileVaultBtn: "فتح الخزنة",
 
     // Islamic App Tab Titles
     lblIslNavQuran: "قارئ القرآن",
@@ -228,8 +184,6 @@ const translations = {
     lblIslNavCalendar: "التقويم",
 
     // Islamic Apps Inner
-    lblQuranTafsirShow: "إظهار التفسير",
-    lblQuranTafsirHide: "إخفاء التفسير",
     lblPrayerListTitle: "الصلوات اليومية - القاهرة، مصر",
     lblPrayerCalcIndicator: "الطريقة: الهيئة العامة المصرية للمساحة",
     lblQiblaTitle: "اتجاه القبلة (البوصلة التفاعلية)",
@@ -238,10 +192,7 @@ const translations = {
     lblQiblaBtn: "محاكاة معايرة البوصلة",
     lblZakatTitle: "حاسبة نصاب الزكاة والالتزام بها",
     lblZakatNisabVal: "حد النصاب الفعلي (85 جرام ذهب):",
-    lblZakatGoldVal: "سعر جرام الذهب الحالي:",
     lblZakatISavings: "إجمالي المدخرات والنقد (الذي حال عليه الحول)",
-    lblZakatIGold: "قيمة مدخرات الذهب والفضة المملوكة",
-    lblZakatIInvest: "قيمة الصناديق الاستثمارية والأسهم",
     lblZakatResNisab: "حالة وجوب النصاب",
     lblZakatResDue: "الزكاة المستحقة (2.5%)",
     lblCalTitle: "مزامنة التقويم الهجري",
@@ -260,13 +211,6 @@ const translations = {
     lblPsdBtn: "إدارة أذونات التطبيقات",
 
     // Browser Shield BSD
-    lblBshTitle: "حماية المتصفح",
-    lblBshTrackers: "تم حظر 14 متتبعاً",
-    lblBshDns: "تشفير DoH نشط",
-    lblBshFilter: "مرشح المحتوى: صارم",
-    lblBrQuranTitle: "بوابة الشبكة الإسلامية",
-    lblBrQuranDesc: "مرحباً بك في الدليل الإسلامي المتكامل. ابحث في الآيات والأحاديث والفتاوى.",
-    lblBrQuranBtn: "بحث الآيات",
 
     // Dock Tooltips
     tipBismillah: "قائمة بسم الله",
@@ -293,7 +237,6 @@ const translations = {
     lblIlmHadithText: "\"خياركم من تعلم القرآن وعلمه.\" (البخاري)"
   },
   ur: {
-    langName: "اردو",
     dir: "rtl",
     titleSettings: "تزکیہ ترتیبات",
     titleFiles: "حافظ فائل مینیجر",
@@ -325,14 +268,6 @@ const translations = {
     lblSetGenLangDesc: "ترتیب کی سمت اور زبان کو تبدیل کریں",
     lblSetGenVer: "حلال او ایس ورژن",
     lblSetPrivTitle: "امانۃ رازداری ڈیش بورڈ",
-    lblSetPrivScore: "رازداری سکور: اعلیٰ ترین سیکیورٹی",
-    lblSetPrivScoreDesc: "سسٹم کے تمام تجزئیے بند ہیں اور سیکیورٹی تصدیق شدہ ہے۔",
-    lblSetPrivShield: "حلال فائر فائر وال شیلڈ",
-    lblSetPrivShieldDesc: "نیٹ ورک ٹریفک کو مانیٹر کریں اور ٹریکرز کو بلاک کریں",
-    lblSetPrivTelemetry: "ٹیلی میٹری بلاک کریں",
-    lblSetPrivTelemetryDesc: "پیکیج سرورز کی طرف سے معلومات جمع کرنے پر پابندی لگائیں",
-    lblSetPrivSandbox: "ایپلی کیشنز تنہائی (halalbox)",
-    lblSetPrivSandboxDesc: "ایپس کو سیکیورٹی سینڈ باکسز میں الگ رکھیں",
     lblSetIslTitle: "اسلامی ترجیحات",
     lblSetIslCalc: "حساب کا طریقہ",
     lblSetIslCalcDesc: "نماز کے اوقات کے حساب کے لیے جغرافیائی پیرامیٹرز تبدیل کریں",
@@ -357,13 +292,6 @@ const translations = {
     lblHdkCrescentDesc: "اذان کے انتباہات سے پہلے باقی ماندہ وقت کو ظاہر کرنے والی ہلال کی شکل۔",
 
     // File Manager
-    lblFileNavHome: "ہوم",
-    lblFileNavIslamic: "اسلامی دستاویزات",
-    lblFileNavSecurity: "سیکیورٹی کور",
-    lblFileNavVault: "عقیدہ والٹ",
-    lblFileVaultTitle: "عقیدہ والٹ مقفل ہے",
-    lblFileVaultDesc: "زکوٰۃ اور حج کے ذاتی ریکارڈ دیکھنے کے لیے پاس ورڈ درج کریں۔",
-    lblFileVaultBtn: "والٹ کھولیں",
 
     // Islamic App Tab Titles
     lblIslNavQuran: "قرآن ریڈر",
@@ -373,8 +301,6 @@ const translations = {
     lblIslNavCalendar: "کیلنڈر",
 
     // Islamic Apps Inner
-    lblQuranTafsirShow: "تفسیر دکھائیں",
-    lblQuranTafsirHide: "تفسیر چھپائیں",
     lblPrayerListTitle: "روزانہ کی نمازیں - قاہرہ، مصر",
     lblPrayerCalcIndicator: "طریقہ: مصری جنرل اتھارٹی برائے سروے",
     lblQiblaTitle: "قبلہ کی سمت (بوصلہ تفاعلی)",
@@ -383,10 +309,7 @@ const translations = {
     lblQiblaBtn: "بوصلہ کی ترتیب درست کریں",
     lblZakatTitle: "زکوٰۃ نصاب کیلکولیٹر",
     lblZakatNisabVal: "حد نصاب (85 گرام سونا):",
-    lblZakatGoldVal: "سونے کی فی گرام قیمت:",
     lblZakatISavings: "کل نقد رقم اور بچت (جس پر ایک قمری سال گزر چکا ہو)",
-    lblZakatIGold: "ملکیتی سونے اور چاندی کے اثاثوں کی مالیت",
-    lblZakatIInvest: "انویسٹمنٹ فنڈز اور شیئرز کی مالیت",
     lblZakatResNisab: "وجوب نصاب کی حیثیت",
     lblZakatResDue: "قابل ادائیگی زکوٰۃ (2.5%)",
     lblCalTitle: "ہجری کیلنڈر مطابقت",
@@ -405,13 +328,6 @@ const translations = {
     lblPsdBtn: "ایپلی کیشنز کے اختیارات",
 
     // Browser Shield BSD
-    lblBshTitle: "براؤزر تحفظ",
-    lblBshTrackers: "14 ٹریکرز بلاک کیے گئے",
-    lblBshDns: "محفوظ DoH فعال",
-    lblBshFilter: "فلٹرنگ: سخت",
-    lblBrQuranTitle: "اسلامی ویب پورٹل",
-    lblBrQuranDesc: "انٹیگریٹڈ اسلامی ڈائریکٹری میں خوش آمدید۔ آیات، احادیث اور فتاویٰ تلاش کریں۔",
-    lblBrQuranBtn: "آیات سرچ کریں",
 
     // Dock Tooltips
     tipBismillah: "بسم اللہ مینو",
@@ -438,7 +354,6 @@ const translations = {
     lblIlmHadithText: "\"تم میں سے بہترین وہ ہے جو قرآن سیکھے اور اسے دوسروں کو سکھائے۔\" (بخاری)"
   },
   fr: {
-    langName: "Français",
     dir: "ltr",
     titleSettings: "Paramètres Tazkiyah",
     titleFiles: "Gestionnaire de Fichiers Hafiz",
@@ -466,14 +381,6 @@ const translations = {
     lblSetGenLangDesc: "Changer la langue et la direction de l'interface",
     lblSetGenVer: "Version de Halal OS",
     lblSetPrivTitle: "Tableau de Bord de Confidentialité Amanah",
-    lblSetPrivScore: "Score de Confidentialité : Haute Protection",
-    lblSetPrivScoreDesc: "Télémétrie désactivée, isolation des applications vérifiée.",
-    lblSetPrivShield: "Pare-feu halalfire",
-    lblSetPrivShieldDesc: "Filtrage des requêtes réseau et blocage des traqueurs",
-    lblSetPrivTelemetry: "Bloquer la Télémétrie",
-    lblSetPrivTelemetryDesc: "Interdire la collecte de métadonnées par les serveurs distants",
-    lblSetPrivSandbox: "Isolation des Applications (halalbox)",
-    lblSetPrivSandboxDesc: "Isoler strictement les applications dans des bacs à sable sécurisés",
     lblSetIslTitle: "Préférences Islamiques Natives",
     lblSetIslCalc: "Méthode de Calcul",
     lblSetIslCalcDesc: "Modifier les paramètres géographiques des angles de prière",
@@ -494,20 +401,11 @@ const translations = {
     lblHdkControls: "Curseurs & Interrupteurs",
     lblHdkCrescent: "Indicateur de Progression en Croissant",
     lblHdkCrescentDesc: "Croissant lunaire représentant le temps restant avant la prière.",
-    lblFileNavHome: "Accueil",
-    lblFileNavIslamic: "Documents Islamiques",
-    lblFileNavSecurity: "Sécurité Système",
-    lblFileNavVault: "Coffre-fort Foi",
-    lblFileVaultTitle: "Coffre-fort Verrouillé",
-    lblFileVaultDesc: "Entrez votre mot de passe pour accéder aux registres de Zakat et Hajj.",
-    lblFileVaultBtn: "Déverrouiller le Coffre",
     lblIslNavQuran: "Lecteur Coran",
     lblIslNavPrayer: "Heures de Prière",
     lblIslNavQibla: "Boussole Qibla",
     lblIslNavZakat: "Calculateur Zakat",
     lblIslNavCalendar: "Calendrier Hégirien",
-    lblQuranTafsirShow: "Afficher le Tafsir",
-    lblQuranTafsirHide: "Masquer le Tafsir",
     lblPrayerListTitle: "Prières Quotidiennes - Le Caire, Égypte",
     lblPrayerCalcIndicator: "Méthode : Autorité Générale Égyptienne d'Arpentage",
     lblQiblaTitle: "Direction de la Qibla (Boussole Interactive)",
@@ -516,10 +414,7 @@ const translations = {
     lblQiblaBtn: "Calibrer la Boussole",
     lblZakatTitle: "Calculateur d'Obligation de Zakat",
     lblZakatNisabVal: "Seuil de Nisab (85g d'Or) :",
-    lblZakatGoldVal: "Prix du gramme d'or :",
     lblZakatISavings: "Épargne totale / liquidités (détenues depuis 1 an lunaire)",
-    lblZakatIGold: "Valeur des biens possédés en or et argent",
-    lblZakatIInvest: "Valeur des fonds d'investissement et actions",
     lblZakatResNisab: "Statut d'Éligibilité au Nisab",
     lblZakatResDue: "Zakat à Payer (2.5%)",
     lblCalTitle: "Synchronisation Calendrier Hégirien",
@@ -532,13 +427,6 @@ const translations = {
     lblPsdScoreDesc: "Zéro télémétrie, résolution DNS locale",
     lblPsdBlockTitle: "Journal des Blocages (En Direct)",
     lblPsdBtn: "Gérer les Permissions",
-    lblBshTitle: "Protection du Navigateur",
-    lblBshTrackers: "14 Traqueurs Bloqués",
-    lblBshDns: "DoH Sécurisé Actif",
-    lblBshFilter: "Filtre Moral : Strict",
-    lblBrQuranTitle: "Portail Web Islamique",
-    lblBrQuranDesc: "Bienvenue dans le répertoire islamique souverain. Recherchez versets, hadiths et fatwas.",
-    lblBrQuranBtn: "Rechercher",
     tipBismillah: "Menu Bismillah",
     tipSettings: "Paramètres",
     tipFiles: "Gestionnaire de Fichiers",
@@ -561,7 +449,6 @@ const translations = {
     lblIlmHadithText: "\"Le meilleur d'entre vous est celui qui apprend le Coran et l'enseigne.\" (Bukhari)"
   },
   id: {
-    langName: "Bahasa Indonesia",
     dir: "ltr",
     titleSettings: "Pengaturan Tazkiyah",
     titleFiles: "Manajer Berkas Hafiz",
@@ -589,14 +476,6 @@ const translations = {
     lblSetGenLangDesc: "Ganti arah tata letak dan bahasa antarmuka pengguna",
     lblSetGenVer: "Versi Halal OS",
     lblSetPrivTitle: "Dasbor Privasi Amanah",
-    lblSetPrivScore: "Skor Privasi: Perlindungan Tinggi",
-    lblSetPrivScoreDesc: "Semua telemetri dinonaktifkan, isolasi sandbox aplikasi diverifikasi.",
-    lblSetPrivShield: "Perisai Firewall halalfire",
-    lblSetPrivShieldDesc: "Menyaring lalu lintas jaringan dan memblokir pelacak secara menyeluruh",
-    lblSetPrivTelemetry: "Blokir Telemetri & Log",
-    lblSetPrivTelemetryDesc: "Cegah pengumpulan metadata oleh peladen eksternal",
-    lblSetPrivSandbox: "Isolasi Aplikasi Flatpak (halalbox)",
-    lblSetPrivSandboxDesc: "Isolasi ketat aplikasi pihak ketiga dalam sandbox keamanan",
     lblSetIslTitle: "Preferensi Fitur Islami",
     lblSetIslCalc: "Metode Perhitungan",
     lblSetIslCalcDesc: "Ubah parameter sudut geografis jadwal salat",
@@ -617,20 +496,11 @@ const translations = {
     lblHdkControls: "Penggeser & Sakelar",
     lblHdkCrescent: "Indikator Kemajuan Bulan Sabit",
     lblHdkCrescentDesc: "Bentuk bulan sabit yang memetakan sisa waktu sebelum azan.",
-    lblFileNavHome: "Beranda",
-    lblFileNavIslamic: "Dokumen Islami",
-    lblFileNavSecurity: "Inti Keamanan",
-    lblFileNavVault: "Brankas Iman",
-    lblFileVaultTitle: "Brankas Iman Terkunci",
-    lblFileVaultDesc: "Masukkan kata sandi untuk membuka catatan zakat dan haji pribadi.",
-    lblFileVaultBtn: "Buka Brankas",
     lblIslNavQuran: "Pembaca Al-Qur'an",
     lblIslNavPrayer: "Jadwal Salat",
     lblIslNavQibla: "Pencari Kiblat",
     lblIslNavZakat: "Kalkulator Zakat",
     lblIslNavCalendar: "Kalender Hijriah",
-    lblQuranTafsirShow: "Tampilkan Tafsir",
-    lblQuranTafsirHide: "Sembunyikan Tafsir",
     lblPrayerListTitle: "Salat Harian - Kairo, Mesir",
     lblPrayerCalcIndicator: "Metode: Otoritas Umum Survei Mesir",
     lblQiblaTitle: "Arah Kiblat (Kompas Interaktif)",
@@ -639,10 +509,7 @@ const translations = {
     lblQiblaBtn: "Kalibrasi Kompas",
     lblZakatTitle: "Kalkulator Kewajiban Nisab Zakat",
     lblZakatNisabVal: "Batas Nisab Terkini (85g Emas):",
-    lblZakatGoldVal: "Harga emas per gram:",
     lblZakatISavings: "Total Tabungan / Uang Tunai (telah mencapai haul 1 tahun Hijriah)",
-    lblZakatIGold: "Nilai aset emas dan perak yang dimiliki",
-    lblZakatIInvest: "Nilai dana investasi dan saham",
     lblZakatResNisab: "Status Kewajiban Nisab",
     lblZakatResDue: "Zakat yang Harus Dibayar (2.5%)",
     lblCalTitle: "Sinkronisasi Kalender Hijriah",
@@ -655,13 +522,6 @@ const translations = {
     lblPsdScoreDesc: "Tanpa telemetri, resolusi DNS lokal",
     lblPsdBlockTitle: "Catatan Blokir (Langsung)",
     lblPsdBtn: "Kelola Izin Aplikasi",
-    lblBshTitle: "Perlindungan Peramban",
-    lblBshTrackers: "14 Pelacak Diblokir",
-    lblBshDns: "DoH Aman Aktif",
-    lblBshFilter: "Filter Moral: Ketat",
-    lblBrQuranTitle: "Portal Web Islami",
-    lblBrQuranDesc: "Selamat datang di direktori Islami terintegrasi. Cari ayat, koleksi hadis, dan fatwa.",
-    lblBrQuranBtn: "Cari Ayat",
     tipBismillah: "Menu Bismillah",
     tipSettings: "Pengaturan",
     tipFiles: "Manajer Berkas",
@@ -702,27 +562,6 @@ let setupState = {
 let maxZIndex = 100;
 let openWindows = new Set();
 
-// Dynamic state extensions for GUI Improvement Plan
-
-// Terminal state extensions
-let terminalTabs = [
-  { id: 0, title: "Kalam-1" }
-];
-let activeTerminalTabId = 0;
-let terminalSplits = 0; // 0 = none
-let terminalHistory = [];
-let terminalHistoryIndex = -1;
-let currentTerminalTheme = "midnight";
-
-// Browser state extensions
-let browserTabs = [
-  { id: 0, title: "Quran Web", url: "https://quran.halalos.org", page: "quran" },
-  { id: 1, title: "Privacy Wiki", url: "https://wiki.halalos.org", page: "wiki" },
-  { id: 2, title: "Block Stats", url: "https://audit.halalos.org", page: "audit" }
-];
-let activeBrowserTabId = 0;
-let browserSplitActive = false;
-
 // Qibla Finder Drag State
 let qiblaRotationAngle = 136; // initial angle
 let isDraggingQibla = false;
@@ -760,16 +599,6 @@ function syncLivePrayerSchedule() {
     }
   } catch (e) { /* keep defaults before init */ }
 }
-
-// Graded authentic Hadith collections list
-const internalHadithDb = [
-  { text: "\"Actions are judged by intentions...\" (Sahih al-Bukhari 1)", grade: "Sahih" },
-  { text: "\"None of you truly believes until he wishes for his brother what he wishes for himself.\" (Sahih al-Bukhari 13)", grade: "Sahih" },
-  { text: "\"The best among you are those who have the best manners and character.\" (Sahih al-Bukhari 6035)", grade: "Sahih" },
-  { text: "\"Allah does not look at your appearance or wealth, but rather He looks at your hearts and deeds.\" (Sahih Muslim 2564)", grade: "Sahih" },
-  { text: "\"A good word is charity.\" (Sahih al-Bukhari 2989)", grade: "Sahih" }
-];
-
 
 // --- DUAL-MODE SYSTEM BRIDGE (Offline PWA + Local Microservices) ---
 const halalSystemBridge = {
@@ -897,23 +726,6 @@ const halalSystemBridge = {
     }
   },
 
-  async queryAI(prompt, language = "en") {
-    if (this.services.ai.status !== "online") return null;
-    try {
-      const res = await fetch(`${this.endpoints.ai}/api/v1/chat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, language }),
-        signal: AbortSignal.timeout(6000)
-      });
-      if (!res.ok) return null;
-      const data = await res.json();
-      return data.response || null;
-    } catch {
-      return null;
-    }
-  },
-
   async fetchStoreCatalog() {
     if (this.services.store.status === "online") {
       try {
@@ -1020,14 +832,6 @@ window.addEventListener("DOMContentLoaded", () => {
   // Initialize draggable windows
   makeWindowsDraggable();
 
-  // Set up terminal click listener
-  const termClick = document.getElementById("terminal-click-area-0");
-  if (termClick) {
-    termClick.addEventListener("click", () => {
-      focusTerminal(0);
-    });
-  }
-
   // Populate Quran initial surah
 
   // Populate Zakat default calculations
@@ -1042,8 +846,6 @@ window.addEventListener("DOMContentLoaded", () => {
   // Init dock right-click context menu
   initDockContextMenus();
 
-  // Initialize Amina AI Suggestion Chips
-  populateAminaChips();
 
   // Load initial HDK Component Code Specimen
   showRustComponentCode("HalalButton");
@@ -1275,7 +1077,6 @@ function changeSystemLanguage(lang) {
   // Explicit translations adjustments
   document.getElementById("title-settings").textContent = dict.titleSettings;
   document.getElementById("title-files").textContent = dict.titleFiles;
-  document.getElementById("title-terminal").textContent = dict.titleTerminal;
   document.getElementById("title-browser").textContent = dict.titleBrowser;
   document.getElementById("title-amina").textContent = dict.titleAmina;
   document.getElementById("title-islamic").textContent = dict.titleIslamic;
@@ -1382,6 +1183,7 @@ function openWindow(id) {
   }
 
   openWindows.add(id);
+  applyDockPins();
   focusWindow(win);
 }
 
@@ -1411,6 +1213,7 @@ function closeWindow(id) {
   }
 
   openWindows.delete(id);
+  applyDockPins();
 }
 
 // --- 6. SETTINGS SUB PANEL CONTROLS ---
@@ -1696,631 +1499,6 @@ function togglePrivacyShieldDropdown() {
   el.style.display = el.style.display === "none" ? "flex" : "none";
 }
 
-// --- 7. BROWSER SHIELD & URL LOGIC ---
-function selectBrowserTab(tabIndex) {
-  activeBrowserTabId = tabIndex;
-  
-  document.querySelectorAll(".browser-v-tab").forEach((tab, idx) => {
-    if (idx !== 3) { // skip split tab button
-      tab.classList.toggle("active", idx === tabIndex);
-    }
-  });
-
-  const tab = browserTabs[tabIndex];
-  if (tab) {
-    navigateBrowser(tab.url);
-  }
-}
-
-function toggleBrowserSplit() {
-  browserSplitActive = !browserSplitActive;
-  
-  const secPane = document.getElementById("browser-viewport-secondary");
-  const splitBtn = document.getElementById("browser-v-tab-split");
-  
-  if (browserSplitActive) {
-    secPane.style.display = "flex";
-    splitBtn.classList.add("active");
-    showInshaNotification("Browser Split View Enabled", "Side-by-side reading layout active.", "info");
-  } else {
-    secPane.style.display = "none";
-    splitBtn.classList.remove("active");
-    showInshaNotification("Browser Split View Disabled", "Single view standard active.", "info");
-  }
-}
-
-function handleBrowserGo(e) {
-  if (e.key === "Enter") {
-    navigateBrowser(e.target.value);
-  }
-}
-
-let haramBlockedUrl = "";
-
-function navigateBrowser(url) {
-  const urlEl = document.getElementById("browser-url");
-  urlEl.value = url;
-
-  const quranPage = document.getElementById("browser-page-quran");
-  const wikiPage = document.getElementById("browser-page-wiki");
-  const auditPage = document.getElementById("browser-page-audit");
-  const blockerOverlay = document.getElementById("browser-haram-blocker");
-
-  // Check Haram Blocker
-  const isHaram = ["haram.com", "gamble.net", "winmoney.biz", "betonline.org", "casino.com"].some(domain => url.toLowerCase().includes(domain));
-  
-  if (isHaram) {
-    haramBlockedUrl = url;
-    blockerOverlay.style.display = "flex";
-    quranPage.style.display = "none";
-    wikiPage.style.display = "none";
-    auditPage.style.display = "none";
-    showInshaNotification("Threat Blocked by Faith Filter", `Restricted access attempts to flagged domain: ${url}`, "danger");
-    return;
-  }
-  
-  blockerOverlay.style.display = "none";
-
-  if (url.includes("wiki.halalos.org")) {
-    quranPage.style.display = "none";
-    wikiPage.style.display = "flex";
-    auditPage.style.display = "none";
-    activeBrowserTabId = 1;
-  } else if (url.includes("audit.halalos.org")) {
-    quranPage.style.display = "none";
-    wikiPage.style.display = "none";
-    auditPage.style.display = "flex";
-    activeBrowserTabId = 2;
-  } else {
-    quranPage.style.display = "flex";
-    wikiPage.style.display = "none";
-    auditPage.style.display = "none";
-    activeBrowserTabId = 0;
-  }
-
-  // Update tabs sidebar highlight
-  document.querySelectorAll(".browser-v-tab").forEach((tab, idx) => {
-    if (idx !== 3) { // skip split tab button
-      tab.classList.toggle("active", idx === activeBrowserTabId);
-    }
-  });
-}
-
-function bypassHaramBlocker() {
-  const blockerOverlay = document.getElementById("browser-haram-blocker");
-  blockerOverlay.style.display = "none";
-  
-  // Show page content
-  document.getElementById("browser-page-quran").style.display = "none";
-  document.getElementById("browser-page-wiki").style.display = "none";
-  document.getElementById("browser-page-audit").style.display = "flex"; // route to audit page to log details
-  
-  showInshaNotification("Access Override Logged", "Override approved. Logs transmitted to local security audit filesystem.", "warning");
-}
-
-function browserGoHome() {
-  navigateBrowser("https://quran.halalos.org");
-}
-
-function toggleBrowserShieldDropdown() {
-  const el = document.getElementById("browser-shield-dropdown");
-  el.style.display = el.style.display === "none" ? "flex" : "none";
-}
-
-
-// --- 9. KALAM TERMINAL INTERACTIVE CLI ENGINE ---
-const terminalCommands = ["help", "neofetch", "hadith", "quran", "clear", "halalpkg", "theme", "ramadan", "prayer", "salah"];
-
-function handleTerminalKey(e, tabId = 0) {
-  const textInput = document.getElementById(`terminal-text-input-${tabId}`);
-  const val = textInput.value.trim();
-
-  if (e.key === "Tab") {
-    e.preventDefault();
-    const suggestion = document.getElementById(`terminal-suggestion-${tabId}`).textContent;
-    if (suggestion !== "") {
-      textInput.value = suggestion;
-      document.getElementById(`terminal-suggestion-${tabId}`).textContent = "";
-    }
-  }
-
-  if (e.key === "ArrowUp") {
-    e.preventDefault();
-    if (terminalHistory.length > 0) {
-      if (terminalHistoryIndex === -1) {
-        terminalHistoryIndex = terminalHistory.length - 1;
-      } else if (terminalHistoryIndex > 0) {
-        terminalHistoryIndex--;
-      }
-      textInput.value = terminalHistory[terminalHistoryIndex];
-    }
-  }
-
-  if (e.key === "ArrowDown") {
-    e.preventDefault();
-    if (terminalHistoryIndex > -1) {
-      if (terminalHistoryIndex < terminalHistory.length - 1) {
-        terminalHistoryIndex++;
-        textInput.value = terminalHistory[terminalHistoryIndex];
-      } else {
-        terminalHistoryIndex = -1;
-        textInput.value = "";
-      }
-    }
-  }
-
-  if (e.key === "Enter") {
-    if (val !== "") {
-      terminalHistory.push(val);
-      terminalHistoryIndex = -1;
-      executeTerminalCommand(val, tabId);
-      textInput.value = "";
-      document.getElementById(`terminal-suggestion-${tabId}`).textContent = "";
-    }
-  }
-}
-
-function updateTerminalSuggestion(val, tabId = 0) {
-  const sug = document.getElementById(`terminal-suggestion-${tabId}`);
-  if (val === "") {
-    sug.textContent = "";
-    return;
-  }
-
-  const match = terminalCommands.find(cmd => cmd.startsWith(val.toLowerCase()));
-  if (match) {
-    sug.textContent = match;
-  } else {
-    sug.textContent = "";
-  }
-}
-
-function executeTerminalCommand(cmdText, tabId = 0) {
-  const history = document.getElementById(`terminal-history-${tabId}`);
-  
-  const cmdLine = document.createElement("div");
-  cmdLine.className = "terminal-line";
-  cmdLine.innerHTML = `
-    <div class="terminal-prompt-row">
-      <span class="terminal-prompt-symbol">halalos@kalam:~#</span>
-      <span>${cmdText}</span>
-    </div>
-  `;
-  history.appendChild(cmdLine);
-
-  const tokens = cmdText.split(" ");
-  const baseCmd = tokens[0].toLowerCase();
-  
-  const responseBlock = document.createElement("div");
-  responseBlock.style.color = "#E4E4E4";
-  responseBlock.style.paddingLeft = "20px";
-  responseBlock.style.whiteSpace = "pre-wrap";
-  
-  if (baseCmd === "help") {
-    responseBlock.textContent = `Available utilities:
-  neofetch       Display system specification branding details.
-  daemons        Inspect local microservices & Rust daemon status.
-  hadith         Print a graded authentic Hadith statement.
-  quran          Print Surah details and local translation.
-  halalpkg       Package Manager command tool interface.
-  theme [name]   Change console styling (midnight/forest/gold/matrix).
-  ramadan        Display a crescent ASCII countdown widget to Ramadan.
-  prayer/salah   Display the daily prayer schedule and countdown widget.
-  clear          Flush terminal history logs.`;
-  } 
-  else if (baseCmd === "daemons" || baseCmd === "services" || baseCmd === "systemctl") {
-    const sub = tokens[1] ? tokens[1].toLowerCase() : "";
-    if (sub === "ping" || sub === "check") {
-      halalSystemBridge.checkHealth();
-      responseBlock.innerHTML = `<span style="color: var(--color-emerald-active);">Probing local daemon sockets...</span>\nHealth checks dispatched across ports 8088, 8080, 8082, 3000.`;
-    } else {
-      let daemonRows = "";
-      Object.entries(halalSystemBridge.services).forEach(([k, s]) => {
-        const isOnline = s.status === "online" || s.status === "active";
-        const col = isOnline ? "var(--color-emerald-active)" : "var(--color-gold-light)";
-        const mark = isOnline ? "[ACTIVE]" : "[OFFLINE/PWA]";
-        const portStr = s.port ? String(s.port) : "Kernel";
-        daemonRows += `  ${s.name.padEnd(24)} Port ${portStr.padEnd(6)} <span style="color:${col};font-weight:700;">${mark}</span> (${s.latency}ms)\n`;
-      });
-      responseBlock.innerHTML = `
-<span style="color: var(--color-emerald-active); font-weight: 700;">☪ HALAL OS MICROSERVICES & DAEMONS CONTROLLER</span>
-------------------------------------------------------------
-${daemonRows}------------------------------------------------------------
-System Mode: <span style="color:var(--color-emerald-active);font-weight:700;">${halalSystemBridge.isDualModeActive ? "Dual-Mode (Connected)" : "Dual-Mode (Offline Standalone PWA)"}</span>
-Type 'daemons ping' to re-verify live socket connectivity.
-`;
-    }
-  }
-  else if (baseCmd === "neofetch") {
-    responseBlock.innerHTML = `
-<span style="color: var(--color-emerald-active); font-weight:700;">       ☪       </span>   <span style="color: var(--color-gold-light); font-weight: 700;">halalos@kalam</span>
-<span style="color: var(--color-emerald-active); font-weight:700;">    .▄███▄.    </span>   -------------
-<span style="color: var(--color-emerald-active); font-weight:700;">  .███▀ ▀███.  </span>   OS: Halal OS 2.0.0 (trixie)
-<span style="color: var(--color-emerald-active); font-weight:700;">  ███  🕋  ███ </span>   Kernel: Linux 6.6.15-halal-hardened-x86_64
-<span style="color: var(--color-emerald-active); font-weight:700;">  ███.   .███  </span>   Uptime: 2 hours, 18 mins
-<span style="color: var(--color-emerald-active); font-weight:700;">   ▀███████▀   </span>   Shell: bash 5.2.21 (Kalam wrapper)
-<span style="color: var(--color-emerald-active); font-weight:700;">     ▀▀█▀▀     </span>   DE: Halal Desktop v2.0 (GTK4/Rust Compositor)
-                  Local AI Assistant: Amina (Weights: on-device)
-                  Memory: 4125MiB / 16384MiB (25%)
-`;
-  }
-  else if (baseCmd === "hadith") {
-    const randomHadith = internalHadithDb[Math.floor(Math.random() * internalHadithDb.length)];
-    responseBlock.innerHTML = `<span style="color: var(--color-gold-light); font-weight:600;">Authentic Hadith grading: ${randomHadith.grade}</span>\n${randomHadith.text}`;
-  }
-  else if (baseCmd === "quran") {
-    responseBlock.textContent = `Surah load instructions: Use the browser or Islamic suite widgets.
-Quick preview of Surah 112:1-2:
-  قُلْ هُوَ اللَّهُ أَحَدٌ (Say, "He is Allah, [who is] One,")
-  اللَّهُ الصَّمَدُ (Allah, the Eternal Refuge.)`;
-  }
-  else if (baseCmd === "clear") {
-    history.innerHTML = "";
-    return;
-  }
-  else if (baseCmd === "halalpkg") {
-    if (tokens[1] === "install") {
-      const pkg = tokens[2] || "application";
-      responseBlock.innerHTML = `Reading package lists... Done
-Building dependency tree... Done
-Calculating updates... Done
-<span style="color: var(--color-emerald-active);">Fetching package: ${pkg}.hpkg (Atomic rollbacks verified)</span>
-Installing ${pkg} sandbox profile (seccomp enabled)...
-Installation complete. [Package verified via GPG keys]`;
-      showInshaNotification("Package Installed", `Successfully set up ${pkg}.hpkg`, "success");
-    } else {
-      responseBlock.textContent = `halalpkg package manager interface.
-Usage:
-  halalpkg install [package_name]  Installs a verified .hpkg file.`;
-    }
-  }
-  else if (baseCmd === "theme") {
-    const t = tokens[1];
-    if (t === "midnight" || t === "forest" || t === "gold" || t === "matrix") {
-      changeTerminalTheme(t);
-      const sel = document.getElementById("terminal-theme-select");
-      if (sel) sel.value = t;
-      responseBlock.textContent = `Terminal theme set to: ${t.toUpperCase()}`;
-    } else {
-      responseBlock.textContent = `Usage: theme [midnight|forest|gold|matrix]`;
-    }
-  }
-  else if (baseCmd === "ramadan") {
-    responseBlock.innerHTML = `
-<span style="color: var(--color-gold-light); font-weight: 700;">       *   .                  </span>
-<span style="color: var(--color-gold-light); font-weight: 700;">      .  ☪                    </span>
-<span style="color: var(--color-gold-light); font-weight: 700;">        .  *                  </span>
-<span style="color: var(--color-emerald-active); font-weight: 700;">  ============================</span>
-<span style="color: var(--color-emerald-active); font-weight: 700;">    RAMADAN COUNTDOWN TIMER   </span>
-<span style="color: var(--color-emerald-active); font-weight: 700;">  ============================</span>
-  Days remaining: <span style="color: var(--color-gold); font-weight:700;">236 Days</span>
-  Fasting state: <span style="color: var(--color-text-secondary);">Inactive (eating window active)</span>
-  Next Ramadan: 1 Ramadan 1448 AH
-`;
-  }
-  else if (baseCmd === "prayer" || baseCmd === "salah") {
-    syncLivePrayerSchedule();
-    const nextText = (document.getElementById("top-prayer-text") || {}).textContent || "";
-    responseBlock.innerHTML = `
-<span style="color: var(--color-gold-light); font-weight: 700;">  🕌 DAILY SALAH SCHEDULE (${(setupState.method || setupState.prayerMethod || "egyptian").toUpperCase()})</span>
-  ------------------------------
-  Fajr    : ${prayerSchedule.Fajr}
-  Shuruq  : ${prayerSchedule.Shuruq}
-  Dhuhr   : ${prayerSchedule.Dhuhr}
-  Asr     : ${prayerSchedule.Asr}
-  Maghrib : ${prayerSchedule.Maghrib}
-  Isha    : ${prayerSchedule.Isha}
-  ------------------------------
-  Countdown: <span style="color: var(--color-emerald-active); font-weight:700;">${nextText}</span>
-`;
-  }
-  else {
-    responseBlock.textContent = `kalam: command not found: ${baseCmd}. Type 'help' to check utilities.`;
-  }
-
-  history.appendChild(responseBlock);
-  
-  const wrap = document.getElementById(`terminal-click-area-${tabId}`);
-  wrap.scrollTop = wrap.scrollHeight;
-}
-
-function changeTerminalTheme(theme) {
-  currentTerminalTheme = theme;
-  document.querySelectorAll(".terminal-wrapper").forEach(wrap => {
-    wrap.className = `terminal-wrapper theme-${theme}`;
-  });
-  showInshaNotification("Terminal Theme Changed", `Console style set to: ${theme.toUpperCase()}`, "info");
-}
-
-// --- 10. AMINA AI ASSISTANT CHAT ENGINE ---
-function handleAminaKeyUp(e) {
-  if (e.key === "Enter") {
-    submitAminaText();
-  }
-}
-
-function submitAminaText() {
-  const inputEl = document.getElementById("amina-text-input");
-  const query = inputEl.value.trim();
-  if (query === "") return;
-
-  appendAminaBubble(query, "user");
-  inputEl.value = "";
-
-  // Temporarily clear suggestion chips while typing/processing
-  const container = document.getElementById("amina-suggestion-chips");
-  if (container) container.innerHTML = "";
-
-  setTimeout(() => {
-    processAminaQuery(query);
-  }, 400);
-}
-
-function appendAminaBubble(text, sender, isIncremental = false) {
-  const history = document.getElementById("amina-chat-history");
-  const bubble = document.createElement("div");
-  bubble.className = `amina-bubble ${sender}`;
-  
-  if (sender === "user") {
-    bubble.innerHTML = text.replace(/\n/g, "<br>");
-    history.appendChild(bubble);
-    history.scrollTop = history.scrollHeight;
-    return;
-  }
-  
-  // Assistant response
-  history.appendChild(bubble);
-  
-  if (!isIncremental) {
-    bubble.innerHTML = text.replace(/\n/g, "<br>");
-    addBubbleActions(bubble, text);
-    history.scrollTop = history.scrollHeight;
-  } else {
-    // Show typing dots first
-    bubble.innerHTML = `
-      <div class="typing-indicator">
-        <span class="typing-dot"></span>
-        <span class="typing-dot"></span>
-        <span class="typing-dot"></span>
-      </div>
-    `;
-    history.scrollTop = history.scrollHeight;
-    
-    // Simulate thinking delay
-    setTimeout(() => {
-      bubble.innerHTML = "";
-      let index = 0;
-      const speed = 12; // ms per character
-      
-      const interval = setInterval(() => {
-        if (index < text.length) {
-          bubble.innerHTML = text.substring(0, index + 1).replace(/\n/g, "<br>");
-          index++;
-          history.scrollTop = history.scrollHeight;
-        } else {
-          clearInterval(interval);
-          addBubbleActions(bubble, text);
-          speakAminaResponse(text);
-          history.scrollTop = history.scrollHeight;
-        }
-      }, speed);
-    }, 1000);
-  }
-}
-
-function addBubbleActions(bubble, text) {
-  const actions = document.createElement("div");
-  actions.className = "amina-bubble-actions";
-  actions.innerHTML = `
-    <button class="amina-action-btn" onclick="copyAminaText(this, \`${text.replace(/`/g, '\\`').replace(/\$/g, '\\$')}\`)"><i class="ti ti-copy"></i> Copy</button>
-    <button class="amina-action-btn" onclick="speakAminaResponse(\`${text.replace(/`/g, '\\`').replace(/\$/g, '\\$')}\`)"><i class="ti ti-volume"></i> Speak</button>
-  `;
-  bubble.appendChild(actions);
-}
-
-function copyAminaText(btn, text) {
-  navigator.clipboard.writeText(text).then(() => {
-    btn.innerHTML = `<i class="ti ti-check"></i> Copied`;
-    setTimeout(() => {
-      btn.innerHTML = `<i class="ti ti-copy"></i> Copy`;
-    }, 2000);
-  });
-}
-
-function speakAminaResponse(text) {
-  if (!('speechSynthesis' in window)) return;
-  
-  // Strip markdown syntax
-  const cleanText = text.replace(/[*#`_\-]/g, "").replace(/\(.*?\)/g, "").replace(/\[.*?\]/g, "");
-  
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(cleanText);
-  utterance.rate = 1.05;
-  utterance.pitch = 1.05;
-  
-  const voices = window.speechSynthesis.getVoices();
-  const femaleVoice = voices.find(v => v.name.includes("Google US English") || v.name.includes("Zira") || v.name.includes("Female") || v.name.includes("en-US") || v.lang.startsWith("en"));
-  if (femaleVoice) utterance.voice = femaleVoice;
-  
-  window.speechSynthesis.speak(utterance);
-}
-
-function populateAminaChips(chips = ["What time is Fajr?", "Read Al-Ikhlas", "Check Privacy Score", "Switch to Arabic", "Open Files"]) {
-  const container = document.getElementById("amina-suggestion-chips");
-  if (!container) return;
-  container.innerHTML = "";
-  
-  chips.forEach(c => {
-    const el = document.createElement("div");
-    el.className = "amina-suggestion-chip";
-    el.textContent = c;
-    el.onclick = () => submitAminaQueryDirect(c);
-    container.appendChild(el);
-  });
-}
-
-function submitAminaQueryDirect(text) {
-  const inputEl = document.getElementById("amina-text-input");
-  if (inputEl) inputEl.value = text;
-  submitAminaText();
-}
-
-function checkAminaSystemCommands(q) {
-  const ql = q.toLowerCase();
-  
-  if (ql.startsWith("open ")) {
-    const app = ql.replace("open ", "").trim();
-    if (app === "files" || app === "file manager" || app === "hafiz") {
-      openWindow("window-files");
-      return "📁 Opening **Hafiz File Manager** for you.";
-    } else if (app === "browser" || app === "web") {
-      openWindow("window-browser");
-      return "🌐 Opening **Halal Browser**.";
-    } else if (app === "settings" || app === "tazkiyah") {
-      openWindow("window-settings");
-      return "⚙️ Opening **Tazkiyah Settings** panel.";
-    } else if (app === "terminal" || app === "kalam") {
-      openWindow("window-terminal");
-      return "💻 Opening **Kalam Terminal** window.";
-    } else if (app === "islamic" || app === "suite") {
-      openWindow("window-islamic");
-      return "🕌 Opening the **Islamic Native Suite** features.";
-    } else if (app === "amina" || app === "assistant") {
-      openWindow("window-amina");
-      return "🤖 Re-centering **Amina AI** workspace.";
-    }
-  }
-  
-  if (ql.includes("enable firewall") || ql.includes("turn on firewall") || ql.includes("start firewall")) {
-    openWindow("window-settings"); selectSettingsSubTab("privacy");
-    return "🛡 The firewall starts with Halal OS. Its state is in the privacy settings I opened.";
-  }
-  
-  if (ql.includes("disable firewall") || ql.includes("turn off firewall") || ql.includes("stop firewall")) {
-    return "⚠️ I cannot turn off the firewall. An administrator can, with: `sudo systemctl stop halal-firewall`";
-  }
-  
-  if (ql.includes("switch language to arabic") || ql.includes("change language to arabic") || ql.includes("set language to arabic")) {
-    changeSystemLanguage("ar");
-    return "مرحباً! تم تحويل لغة النظام إلى العربية بنجاح.";
-  }
-  
-  if (ql.includes("switch language to english") || ql.includes("change language to english") || ql.includes("set language to english")) {
-    changeSystemLanguage("en");
-    return "Sure, system language switched back to English.";
-  }
-  
-  return null;
-}
-
-async function processAminaQuery(q) {
-  const queryLower = q.toLowerCase();
-  let response = "";
-  let nextChips = ["What time is Fajr?", "Read Al-Ikhlas", "Check Privacy Score", "Switch to Arabic", "Open Files"];
-
-  // 1. Check if it is a natural language system command
-  const sysCmdReply = checkAminaSystemCommands(q);
-  if (sysCmdReply) {
-    response = sysCmdReply;
-    nextChips = ["Open Browser", "Lock Vault", "Enable Firewall", "What time is Fajr?"];
-  } else {
-    // 2. Try querying live local AI daemon via System Bridge
-    let liveAiResponse = null;
-    try {
-      if (window.halalSystemBridge && typeof window.halalSystemBridge.queryAI === "function") {
-        liveAiResponse = await window.halalSystemBridge.queryAI(q, setupState.lang || "en");
-      }
-    } catch (e) {
-      console.warn("Amina local AI query fallback:", e);
-    }
-
-    if (liveAiResponse) {
-      response = liveAiResponse;
-      nextChips = ["What time is Fajr?", "Read Al-Ikhlas", "Check Privacy Score", "Open Files"];
-    }
-    // 3. Real offline astronomical & local calculation fallbacks
-    else if (queryLower.includes("prayer") || queryLower.includes("salah") || queryLower.includes("time") || queryLower.includes("fajr") || queryLower.includes("maghrib") || queryLower.includes("asr")) {
-      syncLivePrayerSchedule();
-      response = `⏰ **Astronomical Prayer Times Today**:
-- Fajr: ${prayerSchedule.Fajr}
-- Sunrise: ${prayerSchedule.Shuruq}
-- Dhuhr: ${prayerSchedule.Dhuhr}
-- Asr: ${prayerSchedule.Asr}
-- Maghrib: ${prayerSchedule.Maghrib}
-- Isha: ${prayerSchedule.Isha}
-*Next prayer countdown: ${document.getElementById("top-prayer-text") ? document.getElementById("top-prayer-text").textContent : ""}*`;
-      nextChips = ["Read Al-Ikhlas", "Open Islamic Suite", "Check Privacy Score"];
-    }
-    else if (queryLower.includes("quran") || queryLower.includes("verse") || queryLower.includes("ikhlas")) {
-      response = `📖 **Quran Recitation Al-Ikhlas (112:1-2)**:
-- Arabic: قُلْ هُوَ اللَّهُ أَحَدٌ * اللَّهُ الصَّمَدُ
-- English: "Say, 'He is Allah, [who is] One, Allah, the Eternal Refuge.'"
-*(Source: Uthmani Authenticated Corpus)*`;
-      nextChips = ["What time is Maghrib?", "Open Quran Reader", "Switch to Arabic"];
-    }
-    else if (queryLower.includes("zakat") || queryLower.includes("charity") || queryLower.includes("nisab")) {
-      const goldNisabUsd = (85 * 75.0).toFixed(2);
-      response = `🧮 **Zakat Obligation Calculation (2.5% above Nisab)**:
-Standard Gold Nisab is 85g (≈ $${goldNisabUsd}). Silver Nisab is 595g (≈ $565.25).
-*Your calculated Zakat due: ${document.getElementById("zakat-due-value") ? document.getElementById("zakat-due-value").textContent : "$0.00"}*`;
-      nextChips = ["Open Zakat Calculator", "What time is Maghrib?", "Check Privacy Score"];
-    }
-    else if (queryLower.includes("score") || queryLower.includes("privacy") || queryLower.includes("security")) {
-      const radial = document.getElementById("psd-radial-score");
-      const scoreVal = radial ? radial.textContent : "98";
-      response = `🔒 **Amanah Privacy Score: ${scoreVal}/100**
-- Firewall Status: ${protectionText("firewall")}
-- Telemetry: Blocked
-- Sandbox: Active
-Verify your specific permissions mapping inside Tazkiyah settings.`;
-      nextChips = ["Enable Firewall", "Lock Vault", "Open Settings"];
-    }
-    else if (queryLower.includes("language") || queryLower.includes("arabic")) {
-      response = `🌐 I support multilingual operations. To switch language layout to Arabic, please type **"switch language to Arabic"** or change it in Tazkiyah Settings general tab.`;
-      nextChips = ["Switch to Arabic", "Open Files", "What time is Fajr?"];
-    }
-    else if (queryLower.includes("install")) {
-      response = `📦 You can install verified applications using the package manager. Run \`halalpkg install [app_name]\` in Kalam Terminal.`;
-      nextChips = ["Open Terminal", "Enable Firewall", "Read Al-Ikhlas"];
-    }
-    else {
-      response = `🤖 **Amina AI Local Inference**:
-I processed your request on-device. All metadata resides completely within local memory storage coordinates. How else may I assist your system control or faith preferences?`;
-      nextChips = ["What time is Fajr?", "Check Privacy Score", "Lock Vault"];
-    }
-  }
-
-  appendAminaBubble(response, "assistant", true);
-  
-  // Re-populate suggestion chips after thinking delay
-  setTimeout(() => {
-    populateAminaChips(nextChips);
-  }, 2200);
-}
-
-let micActive = false;
-function toggleAminaVoice() {
-  const mic = document.getElementById("amina-mic");
-  const wave = document.getElementById("amina-voice-wave");
-  micActive = !micActive;
-  
-  if (micActive) {
-    mic.classList.add("active");
-    if (wave) wave.style.display = "flex";
-    
-    setTimeout(() => {
-      if (micActive) {
-        document.getElementById("amina-text-input").value = "What time is Asr prayer?";
-        submitAminaText();
-        toggleAminaVoice(); // turn off
-      }
-    }, 2000);
-  } else {
-    mic.classList.remove("active");
-    if (wave) wave.style.display = "none";
-  }
-}
-
 // --- 11. ISLAMIC SERVICES INNER TAB LOGIC ---
 
 // Prayer Schedule Generation
@@ -2371,7 +1549,7 @@ function renderPrayersList() {
 const appsList = [
   { id: "window-settings", name: "Settings", icon: "ti-settings", cat: "system" },
   { id: "window-files", name: "File Manager", icon: "ti-folder", cat: "system" },
-  { id: "window-terminal", name: "Terminal", icon: "ti-terminal", cat: "system" },
+  { id: "terminal", name: "Terminal", icon: "ti-terminal", cat: "system" },
   { id: "window-browser", name: "Browser", icon: "ti-world", cat: "system" },
   { id: "window-store", name: "Halal Store", icon: "ti-building-store", cat: "system" },
   { id: "window-amina", name: "Amina AI", icon: "ti-sparkles", cat: "system" },
@@ -2421,7 +1599,7 @@ function renderLauncherApps() {
     const dict = translations[setupState.lang];
     if (app.id === "window-settings") displayName = dict.titleSettings;
     if (app.id === "window-files") displayName = dict.titleFiles;
-    if (app.id === "window-terminal") displayName = dict.titleTerminal;
+    if (app.id === "terminal") displayName = dict.titleTerminal;
     if (app.id === "window-browser") displayName = dict.titleBrowser;
     if (app.id === "window-amina") displayName = dict.titleAmina;
     if (app.id === "quran") displayName = dict.lblIslNavQuran;
@@ -2434,10 +1612,12 @@ function renderLauncherApps() {
         openWindow("window-islamic");
         selectIslamicSubTab(app.id);
       } else {
-        openWindow(app.id);
+        launchApp(app.id);
       }
       toggleLauncher();
     };
+
+    if (app.cat === "system") card.oncontextmenu = (e) => showDockMenu(e, app.id);
 
     let bg = "rgba(255,255,255,0.05)";
     let fg = "white";
@@ -2487,7 +1667,7 @@ function filterLauncherApps(query) {
         openWindow("window-islamic");
         selectIslamicSubTab(app.id);
       } else {
-        openWindow(app.id);
+        launchApp(app.id);
       }
       toggleLauncher();
       document.getElementById("menu-search").value = "";
@@ -2830,31 +2010,23 @@ function startFastingTimer() {
 }
 
 // Dock Context Menu
+function showDockMenu(e, id) {
+  e.preventDefault();
+  contextMenuTargetAppId = id;
+  const menu = document.getElementById("dock-context-menu");
+  menu.style.display = "flex";
+  menu.style.left = `${e.clientX}px`;
+  menu.style.top = `${Math.max(8, Math.min(e.clientY, innerHeight - menu.offsetHeight - 8))}px`;
+  document.getElementById("lbl-dcm-pin").textContent = dockUnpinned.has(id) ? "Pin to Dock" : "Unpin from Dock";
+}
+
 function initDockContextMenus() {
-  const dock = document.querySelector(".amal-bar");
-  
-  dock.addEventListener("contextmenu", (e) => {
-    const dockItem = e.target.closest(".dock-item");
-    if (!dockItem) return;
-    
-    if (dockItem.id === "dock-launcher" || dockItem.id === "dock-quran" || dockItem.id === "dock-prayer" || dockItem.id === "dock-qibla" || dockItem.id === "dock-zakat") {
-      return;
-    }
-    
-    e.preventDefault();
-    contextMenuTargetAppId = dockItem.id.replace("dock-", "");
-    
-    const menu = document.getElementById("dock-context-menu");
-    menu.style.display = "flex";
-    menu.style.left = `${e.clientX}px`;
-    menu.style.top = `${e.clientY - 180}px`;
-    
-    const pinEl = document.getElementById("lbl-dcm-pin");
-    const appInfo = appsList.find(a => a.id === contextMenuTargetAppId);
-    pinEl.textContent = appInfo ? "Unpin from Dock" : "Pin to Dock";
-    
+  applyDockPins();
+  document.querySelector(".amal-bar").addEventListener("contextmenu", (e) => {
+    const item = e.target.closest('.dock-item[id^="dock-window-"], #dock-terminal');
+    if (item) showDockMenu(e, item.id.replace("dock-", ""));
   });
-  
+
   document.addEventListener("click", (e) => {
     const menu = document.getElementById("dock-context-menu");
     if (menu && !e.target.closest(".dock-context-menu") && !e.target.closest(".dock-item")) {
@@ -2866,7 +2038,7 @@ function initDockContextMenus() {
 // Custom handler methods for menu items
 function dockMenuLaunch() {
   if (contextMenuTargetAppId) {
-    openWindow(contextMenuTargetAppId);
+    launchApp(contextMenuTargetAppId);
   }
   document.getElementById("dock-context-menu").style.display = "none";
 }
@@ -2878,161 +2050,26 @@ function dockMenuClose() {
   document.getElementById("dock-context-menu").style.display = "none";
 }
 
-function toggleDockPin() {
-  showInshaNotification("Dock Configuration Changed", "Application shortcut pinned status updated.", "info");
-  document.getElementById("dock-context-menu").style.display = "none";
+/** The terminal is the system's own; everything else is a window of this page. */
+function launchApp(id) {
+  if (id === "terminal") openNativeSettings("terminal"); else openWindow(id);
 }
 
-// Terminal Tabs & splits
-function addNewTerminalTab() {
-  const newId = terminalTabs.length;
-  const tabTitle = `Kalam-${newId + 1}`;
-  terminalTabs.push({ id: newId, title: tabTitle });
-  
-  const tabsBar = document.querySelector(".terminal-tabs-bar");
-  const addBtn = tabsBar.querySelector(".terminal-tab-add");
-  
-  const newTab = document.createElement("div");
-  newTab.className = "terminal-tab";
-  newTab.id = `terminal-tab-${newId}`;
-  newTab.onclick = () => selectTerminalTab(newId);
-  newTab.innerHTML = `<i class="ti ti-terminal"></i> <span id="lbl-term-tab-${newId}">${tabTitle}</span> <div class="terminal-tab-close" onclick="closeTerminalTab(event, ${newId})"><i class="ti ti-x"></i></div>`;
-  
-  tabsBar.insertBefore(newTab, addBtn);
-  selectTerminalTab(newId);
-  showInshaNotification("Terminal Tab Created", `Opened session: ${tabTitle}`, "info");
-}
+const dockUnpinned = new Set(JSON.parse(localStorage.getItem("halal_dock_unpinned") || "[]"));
 
-// Tab closing handler
-function closeTerminalTab(e, id) {
-  e.stopPropagation();
-  if (terminalTabs.length <= 1) {
-    showInshaNotification("Terminal Close Blocked", "Must retain at least one console session active.", "warning");
-    return;
-  }
-  
-  const tabEl = document.getElementById(`terminal-tab-${id}`);
-  if (tabEl) tabEl.remove();
-  
-  terminalTabs = terminalTabs.filter(t => t.id !== id);
-  
-  if (activeTerminalTabId === id) {
-    const nextTab = terminalTabs[0];
-    selectTerminalTab(nextTab.id);
-  }
-}
-
-function selectTerminalTab(id) {
-  activeTerminalTabId = id;
-  document.querySelectorAll(".terminal-tab").forEach(tab => {
-    tab.classList.toggle("active", tab.id === `terminal-tab-${id}`);
+/** An unpinned app is in the dock only while its window is open. */
+function applyDockPins() {
+  document.querySelectorAll('.dock-item[id^="dock-window-"], #dock-terminal').forEach((item) => {
+    const id = item.id.replace("dock-", "");
+    item.style.display = dockUnpinned.has(id) && !openWindows.has(id) ? "none" : "";
   });
-  
-  showInshaNotification("Tab Switched", `Active Session: Kalam-${id + 1}`, "info");
 }
 
-function splitTerminal(direction) {
-  terminalSplits++;
-  const container = document.getElementById("terminal-panes-container");
-  container.className = `terminal-panes-container split-${direction}`;
-  
-  const splitPane = document.createElement("div");
-  splitPane.className = "terminal-pane";
-  splitPane.id = `terminal-pane-split-${terminalSplits}`;
-  
-  const splitId = terminalSplits;
-  splitPane.innerHTML = `
-    <div class="terminal-wrapper" id="terminal-click-area-split-${splitId}" onclick="focusTerminalSplit(${splitId})">
-      <div class="terminal-banner">☪ KALAM SPLIT SESSION (${direction.toUpperCase()}-${splitId})
-Base: Debian Hardened Sandbox | Live Logs Egress
-Type 'help' to review parameters.
-      </div>
-      <div class="terminal-history" id="terminal-history-split-${splitId}"></div>
-      <div class="terminal-prompt-row">
-        <span class="terminal-prompt-symbol">halalos@split-kalam:~#</span>
-        <div class="terminal-input-wrapper">
-          <input type="text" class="terminal-input" id="terminal-text-input-split-${splitId}" autocomplete="off" spellcheck="false" onkeydown="handleTerminalSplitKey(event, ${splitId})">
-        </div>
-      </div>
-    </div>
-  `;
-  container.appendChild(splitPane);
-  showInshaNotification("Console Split Activated", `Arranged workspace splits: ${direction}`, "info");
-}
-
-function resetTerminalSplits() {
-  const container = document.getElementById("terminal-panes-container");
-  container.className = "terminal-panes-container";
-  
-  const pane0 = document.getElementById("terminal-pane-0");
-  container.innerHTML = "";
-  container.appendChild(pane0);
-  terminalSplits = 0;
-  
-  showInshaNotification("Console Splits Cleared", "Reset terminal view back to single console pane.", "info");
-}
-
-function focusTerminal(id = 0) {
-  const el = document.getElementById(`terminal-text-input-${id}`);
-  if (el) el.focus();
-}
-
-function focusTerminalSplit(splitId) {
-  const el = document.getElementById(`terminal-text-input-split-${splitId}`);
-  if (el) el.focus();
-}
-
-function handleTerminalSplitKey(e, splitId) {
-  const textInput = document.getElementById(`terminal-text-input-split-${splitId}`);
-  const val = textInput.value.trim();
-  
-  if (e.key === "Enter" && val !== "") {
-    executeTerminalSplitCommand(val, splitId);
-    textInput.value = "";
-  }
-}
-
-function executeTerminalSplitCommand(cmdText, splitId) {
-  const history = document.getElementById(`terminal-history-split-${splitId}`);
-  
-  const cmdLine = document.createElement("div");
-  cmdLine.className = "terminal-line";
-  cmdLine.innerHTML = `
-    <div class="terminal-prompt-row">
-      <span class="terminal-prompt-symbol">halalos@split-kalam:~#</span>
-      <span>${cmdText}</span>
-    </div>
-  `;
-  history.appendChild(cmdLine);
-
-  const responseBlock = document.createElement("div");
-  responseBlock.style.color = "#E4E4E4";
-  responseBlock.style.paddingLeft = "20px";
-  responseBlock.style.whiteSpace = "pre-wrap";
-  
-  const baseCmd = cmdText.split(" ")[0].toLowerCase();
-  
-  if (baseCmd === "help") {
-    responseBlock.textContent = `Split pane help summary:
-neofetch       Display system parameters.
-hadith         Print authentic hadith citation.
-clear          Reset log screen.`;
-  } else if (baseCmd === "neofetch") {
-    responseBlock.textContent = `OS: Halal OS 2.0.0 (Hardened Sandbox)\nUptime: 2h 18m\nDE: Halal Desktop Compositor (Wayland)`;
-  } else if (baseCmd === "hadith") {
-    const randomHadith = internalHadithDb[Math.floor(Math.random() * internalHadithDb.length)];
-    responseBlock.textContent = `Grading: ${randomHadith.grade}\n${randomHadith.text}`;
-  } else if (baseCmd === "clear") {
-    history.innerHTML = "";
-    return;
-  } else {
-    responseBlock.textContent = `command not found: ${baseCmd}. Type 'help' for guidelines.`;
-  }
-  
-  history.appendChild(responseBlock);
-  
-  const wrap = document.getElementById(`terminal-click-area-split-${splitId}`);
-  wrap.scrollTop = wrap.scrollHeight;
+function toggleDockPin() {
+  if (!dockUnpinned.delete(contextMenuTargetAppId)) dockUnpinned.add(contextMenuTargetAppId);
+  localStorage.setItem("halal_dock_unpinned", JSON.stringify([...dockUnpinned]));
+  applyDockPins();
+  document.getElementById("dock-context-menu").style.display = "none";
 }
 
 // Quran audio waveform
@@ -3321,7 +2358,7 @@ function showCredits() { showInsha('Linux, Debian, KDE Plasma, Chromium, Rust, G
 const kbdShortcuts = {
   // Super key shortcuts (simulated with Meta or Ctrl+Shift on web)
   'f': () => openWindow('window-files'),
-  't': () => openWindow('window-terminal'),
+  't': () => launchApp('terminal'),
   'b': () => openWindow('window-browser'),
   ',': () => openWindow('window-settings'),
   'i': () => openWindow('window-islamic'),
@@ -4016,6 +3053,8 @@ function selectIslamicSubTab(tab) {
   } else if (tab === 'zakat') {
     calculateZakat();
     renderZakatLedger();
+  } else if (tab === 'study') {
+    renderStudy();
   } else if (tab === 'calendar') {
     renderHijriCalendar();
   }
@@ -4909,7 +3948,7 @@ function renderZakatLedger() {
   }
 }
 
-/* --- Official Zakat Certificate Generator --- */
+/* --- The printable record of zakat payments --- */
 /** The same figures always give the same number, so a changed paper shows. */
 function certificateNumber(state, ledger) {
   const text = JSON.stringify([state.currency, state.netZakatable, state.nisabLimit, state.zakatDue, ledger]);

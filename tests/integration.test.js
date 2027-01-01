@@ -72,7 +72,7 @@ async function runTestSuite() {
   if (fs.existsSync(appJsPath)) {
     const appJsContent = fs.readFileSync(appJsPath, 'utf8');
     assert(appJsContent.includes('halalSystemBridge'), 'app.js contains halalSystemBridge object');
-    assert(appJsContent.includes('async function processAminaQuery'), 'app.js has async processAminaQuery');
+    assert(!/\d+ (Trackers Blocked|Days<)|processAminaQuery|executeTerminalCommand/.test(appJsContent + fs.readFileSync(htmlPath, 'utf8')), 'No invented answers, counters or terminal are left in the page');
     assert(appJsContent.includes('toggleDaemonStatusDropdown'), 'app.js implements toggleDaemonStatusDropdown');
   }
 

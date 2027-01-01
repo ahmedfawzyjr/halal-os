@@ -444,7 +444,7 @@
                   <div class="settings-row">
                     <div class="settings-row-info">
                       <div class="settings-row-title" id="lbl-set-gen-ver">Halal OS Version</div>
-                      <div class="settings-row-desc">Version 2.0.0 Stable Build (Powered by AntiGravity)</div>
+                      <div class="settings-row-desc">Version 2.0.0</div>
                     </div>
                     <span class="tag tag-green" style="font-weight: 600;">LTS</span>
                   </div>
@@ -987,7 +987,7 @@
                   <div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;line-height:1.5">Privacy First. Faith Forward.<br>Built for the Ummah. Open to the World.</div>
                   <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
                     <button class="btn btn-sm btn-primary" onclick="checkForUpdates()"><i class="ti ti-refresh"></i> Check for Updates</button>
-                    <button class="btn btn-sm" onclick="openWindow('window-terminal')"><i class="ti ti-terminal"></i> View Changelog</button>
+                    <a class="btn btn-sm" href="https://github.com/ahmedfawzyjr/halal-os/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer"><i class="ti ti-file-text"></i> View Changelog</a>
                   </div>
                 </div>
 
@@ -1037,7 +1037,7 @@
 
                 <!-- Bismillah footer -->
                 <div style="text-align:center;padding:16px 0 8px;font-family:var(--font-quran);font-size:18px;color:var(--color-gold);opacity:0.8">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
-                <div style="text-align:center;font-size:11px;color:var(--color-text-muted)">Made with ♥ for 1.8 billion people. Built with Google AntiGravity AI IDE.</div>
+                <div style="text-align:center;font-size:11px;color:var(--color-text-muted)">Made with ♥ for 1.8 billion people.</div>
               </div>
 
             </main>
@@ -1067,68 +1067,6 @@
         </div>
       </div>
 
-      <!-- ==================== WINDOW: KALAM (TERMINAL) ==================== -->
-      <div class="os-window glass-panel-elevated" id="window-terminal" style="left: 140px; top: 120px;">
-        <div class="window-titlebar">
-          <div class="wt-title">
-            <span class="network-dot red" title="Standard Network permissions: full LAN/WAN access"></span>
-            <i class="ti ti-terminal"></i>
-            <span id="title-terminal">Kalam Terminal</span>
-          </div>
-          <div class="wt-controls" role="group" aria-label="Window Actions">
-            <button class="window-dot minimize" onclick="minimizeWindow('window-terminal')" title="Minimize" aria-label="Minimize Terminal Window"></button>
-            <button class="window-dot maximize" onclick="maximizeWindow('window-terminal')" title="Maximize" aria-label="Maximize Terminal Window"></button>
-            <button class="window-dot close" onclick="closeWindow('window-terminal')" title="Close" aria-label="Close Terminal Window"></button>
-          </div>
-        </div>
-        <div class="window-content" style="background: #060806; flex-direction: column;">
-          <!-- Tabs Bar -->
-          <div class="terminal-tabs-bar">
-            <div class="terminal-tab active" id="terminal-tab-0" onclick="selectTerminalTab(0)">
-              <i class="ti ti-terminal"></i> <span id="lbl-term-tab-0">Kalam-1</span>
-            </div>
-            <div class="terminal-tab-add" onclick="addNewTerminalTab()"><i class="ti ti-plus"></i></div>
-          </div>
-          <!-- Toolbar with splits control -->
-          <div class="terminal-toolbar" style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-size: 10px; color: var(--color-text-muted);" id="lbl-term-info">Interactive Kalam Console</span>
-              <select id="terminal-theme-select" aria-label="Terminal colours" onchange="changeTerminalTheme(this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: var(--color-text-secondary); padding: 2px 6px; border-radius: var(--r-small); outline: none; font-size: 10px; cursor: pointer;">
-                <option value="midnight">Midnight Theme</option>
-                <option value="forest">Forest Green Theme</option>
-                <option value="gold">Gold Amber Theme</option>
-                <option value="matrix">Matrix Hack Theme</option>
-              </select>
-            </div>
-            <div style="display: flex; gap: 6px;">
-              <button class="terminal-toolbar-btn" onclick="splitTerminal('vertical')"><i class="ti ti-columns"></i> Split Vertically</button>
-              <button class="terminal-toolbar-btn" onclick="splitTerminal('horizontal')"><i class="ti ti-layout-rows"></i> Split Horizontally</button>
-              <button class="terminal-toolbar-btn" onclick="resetTerminalSplits()"><i class="ti ti-aspect-ratio"></i> Reset Splits</button>
-            </div>
-          </div>
-          <!-- Panes Container -->
-          <div class="terminal-panes-container" id="terminal-panes-container">
-            <div class="terminal-pane" id="terminal-pane-0">
-              <div class="terminal-wrapper theme-midnight" id="terminal-click-area-0" onclick="focusTerminal(0)">
-                <div class="terminal-banner" id="terminal-banner-text-0">☪ KALAM TERMINAL v2.0.0 (Tab-1)
-Base: Debian GNU/Linux 13 (trixie) x86_64
-System load: 0.12 | Network shield: ACTIVE
-Type 'help' to view available Islamic and system terminal utilities.
-                </div>
-                <div class="terminal-history" id="terminal-history-0"></div>
-                <div class="terminal-prompt-row">
-                  <span class="terminal-prompt-symbol">halalos@kalam:~#</span>
-                  <div class="terminal-input-wrapper">
-                    <span class="terminal-suggestion" id="terminal-suggestion-0"></span>
-                    <input type="text" class="terminal-input" id="terminal-text-input-0" aria-label="Terminal command" autocomplete="off" spellcheck="false" onkeydown="handleTerminalKey(event, 0)" oninput="updateTerminalSuggestion(this.value, 0)">
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <!-- ==================== WINDOW: BROWSER ==================== -->
       <div class="os-window glass-panel-elevated" id="window-browser" style="left: 180px; top: 160px;">
         <div class="window-titlebar">
@@ -1143,128 +1081,7 @@ Type 'help' to view available Islamic and system terminal utilities.
             <button class="window-dot close" onclick="closeWindow('window-browser')" title="Close" aria-label="Close Browser Window"></button>
           </div>
         </div>
-        <div class="window-content">
-          <!-- Sidebar for vertical tabs -->
-          <div class="browser-tabs-sidebar" id="browser-tabs-sidebar">
-            <div class="browser-v-tab active" id="browser-v-tab-0" onclick="selectBrowserTab(0)">
-              <i class="ti ti-book-2"></i> <span id="lbl-bvt-quran">Quran Web</span>
-            </div>
-            <div class="browser-v-tab" id="browser-v-tab-1" onclick="selectBrowserTab(1)">
-              <i class="ti ti-shield"></i> <span id="lbl-bvt-wiki">Privacy Wiki</span>
-            </div>
-            <div class="browser-v-tab" id="browser-v-tab-2" onclick="selectBrowserTab(2)">
-              <i class="ti ti-chart-bar"></i> <span id="lbl-bvt-audit">Block Stats</span>
-            </div>
-            <div class="browser-v-tab" id="browser-v-tab-split" onclick="toggleBrowserSplit()" style="margin-top: auto; border-top: 1px solid var(--color-border); padding-top: 10px; color: var(--color-gold-light);">
-              <i class="ti ti-columns"></i> <span id="lbl-bvt-split">Split Page</span>
-            </div>
-          </div>
-
-          <div class="browser-layout">
-            <div class="browser-toolbar">
-              <div class="browser-nav-btn" onclick="browserGoHome()"><i class="ti ti-home"></i></div>
-              <div class="browser-address-bar-wrapper">
-                <input type="text" class="browser-address-bar" id="browser-url" aria-label="Web address" value="https://quran.halalos.org" onkeyup="handleBrowserGo(event)">
-                <i class="ti ti-shield-check browser-shield-btn" id="browser-shield-icon" onclick="toggleBrowserShieldDropdown()"></i>
-                
-                <!-- Browser Shield Dropdown -->
-                <div id="browser-shield-dropdown" class="glass-panel-elevated" style="position: absolute; right: 0; top: 38px; width: 240px; border-radius: var(--r-small); padding: 12px; display: none; flex-direction: column; gap: 8px; z-index: 100;">
-                  <div style="font-weight: 700; font-size: 12px;" id="lbl-bsh-title">Browser Protection</div>
-                  <div style="font-size: 11px; color: var(--color-text-secondary);"><i class="ti ti-eye-off" style="color: var(--color-success);"></i> <span id="lbl-bsh-trackers">14 Trackers Blocked</span></div>
-                  <div style="font-size: 11px; color: var(--color-text-secondary);"><i class="ti ti-shield-lock" style="color: var(--color-success);"></i> <span id="lbl-bsh-dns">Secure DoH Active</span></div>
-                  <div style="font-size: 11px; color: var(--color-text-secondary);"><i class="ti ti-ban" style="color: var(--color-success);"></i> <span id="lbl-bsh-filter">Faith Filter: Strict</span></div>
-                </div>
-              </div>
-            </div>
-            
-            <!-- Browser Viewport which supports single/split views -->
-            <div class="browser-viewport" id="browser-viewport-container" style="display: flex; width: 100%; height: 100%;">
-              
-              <!-- Left / Primary view -->
-              <div class="browser-viewport-pane" id="browser-viewport-primary" style="flex: 1; height: 100%; display: flex; flex-direction: column; position: relative;">
-                
-                <!-- Blocker Page Overlay inside viewport -->
-                <div class="haram-blocker-page" id="browser-haram-blocker" style="display: none;">
-                  <div class="hb-badge" id="lbl-hb-badge">Restricted Domain</div>
-                  <div class="hb-title" id="hb-title-text">Blocked by Halal OS Shield</div>
-                  <div class="hb-quran">إِنَّمَا يُرِيدُ الشَّيْطَانُ أَن يُوقِعَ بَيْنَكُمُ الْعَدَاوَةَ وَالْبَغْضَاءَ فِي الْخَمْرِ وَالْمَيْسِرِ</div>
-                  <div class="hb-translation" id="lbl-hb-translation">"Satan only wants to cause between you animosity and hatred through intoxicants and gambling..." (Surah Al-Ma'idah 5:91)</div>
-                  <p style="font-size: 12px; color: var(--color-text-muted); max-width: 480px;" id="lbl-hb-desc">This website has been flagged for violating Islamic guidelines and local sandbox security policies. All access attempts are logged.</p>
-                  <div class="hb-buttons">
-                    <button class="btn btn-primary" onclick="browserGoHome()" id="lbl-hb-btn-safe">Go Back to Safety</button>
-                    <button class="btn" style="border-color: var(--color-danger); color: #ff8f8f;" onclick="bypassHaramBlocker()" id="lbl-hb-btn-bypass">Override Sandbox (Logged)</button>
-                  </div>
-                </div>
-
-                <div class="browser-demo-page" id="browser-page-quran">
-                  <h2 style="font-size: 18px; font-weight: 700; border-bottom: 1px solid var(--color-border); padding-bottom: 8px;" id="lbl-br-quran-title">Islamic Web Hub</h2>
-                  <p style="font-size: 13px; color: var(--color-text-secondary);" id="lbl-br-quran-desc">Welcome to the integrated Islamic directory. Search across verses, Hadith collections, and fatwas.</p>
-                  <div style="display: flex; gap: 8px;">
-                    <input type="text" placeholder="Enter surah or keyword..." aria-label="Search the Quran" style="flex:1; padding:8px 12px; border-radius:var(--r-small); border: 1px solid var(--color-border); background:rgba(255,255,255,0.05); color:white; outline:none;" id="browser-search-input">
-                    <button class="btn btn-primary" onclick="searchBrowserQuran()" id="lbl-br-quran-btn">Search</button>
-                  </div>
-                  <div class="quran-reader-pane" style="background: rgba(0,0,0,0.1); border: 1px solid var(--color-border);" id="browser-quran-result-pane">
-                    <div class="quran-verse-block">
-                      <div class="quran-arabic-text" style="font-size: 22px;">اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ</div>
-                      <div class="quran-translation-text" style="font-size: 12px;">"Read! In the name of your Lord who created" (Surah Al-Alaq 96:1)</div>
-                    </div>
-                  </div>
-                </div>
-                
-                <div class="browser-demo-page" id="browser-page-wiki" style="display: none;">
-                  <h2 style="font-size: 18px; font-weight: 700; border-bottom: 1px solid var(--color-border); padding-bottom: 8px;">Privacy Wiki Project</h2>
-                  <p style="font-size: 13px; color: var(--color-text-secondary);">Decentralized directory detailing digital defense tactics, zero-knowledge sync algorithms, and open source applications.</p>
-                  <div class="settings-row" style="background: rgba(255,255,255,0.02); flex-direction: column; align-items: flex-start; gap: 6px;">
-                    <div>
-                      <div style="font-size: 13px; font-weight: 600;">Why On-Device AI?</div>
-                      <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px; line-height: 1.5;">Cloud-native speech services record transcription histories, associating queries with specific user IDs. Amina AI processes weights locally utilizing WebGPU acceleration to ensure offline absolute confidentiality.</div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Custom Block Stats Demo Page -->
-                <div class="browser-demo-page" id="browser-page-audit" style="display: none;">
-                  <h2 style="font-size: 18px; font-weight: 700; border-bottom: 1px solid var(--color-border); padding-bottom: 8px;" id="lbl-bvt-audit-title">Privacy Protection Statistics</h2>
-                  <div class="privacy-score-widget" style="padding: 12px; background: rgba(27,94,32,0.1); border: 1px solid rgba(27,94,32,0.3);">
-                    <div style="font-size: 32px;">🛡️</div>
-                    <div>
-                      <div style="font-size: 13px; font-weight: 600;" id="lbl-bp-stat-score">Zero Telemetry Confirmed</div>
-                      <div style="font-size: 11px; color: var(--color-text-muted);" id="lbl-bp-stat-desc">All tracking pixels, canvas metrics, and DNS redirects have been intercepted.</div>
-                    </div>
-                  </div>
-                  <div class="settings-card-group">
-                    <div class="settings-row">
-                      <span style="font-size: 12px; font-weight:600;" id="lbl-bp-stat-blocked">Blocked Trackers (Today)</span>
-                      <strong style="color: var(--color-gold-light); font-family: var(--font-mono);" id="bp-stat-blocked-count">148</strong>
-                    </div>
-                    <div class="settings-row">
-                      <span style="font-size: 12px; font-weight:600;" id="lbl-bp-stat-cookie">Blocked Cookies Intercepted</span>
-                      <strong style="color: var(--color-gold-light); font-family: var(--font-mono);">29</strong>
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-
-              <!-- Right View (Split view pane, initially hidden) -->
-              <div class="browser-viewport-pane" id="browser-viewport-secondary" style="flex: 1; height: 100%; display: none; border-left: 1px solid var(--color-border); flex-direction: column; background: var(--color-bg-elevated);">
-                <div class="browser-demo-page">
-                  <h2 style="font-size: 16px; font-weight: 700; border-bottom: 1px solid var(--color-border); padding-bottom: 8px;">Split-View Document Reader</h2>
-                  <p style="font-size: 12px; color: var(--color-text-secondary);">Browse side-by-side tabs in one screen workspace. This matches high-productivity developer layouts.</p>
-                  <div class="quran-reader-pane" style="background: rgba(0,0,0,0.1); padding: 12px; border: 1px solid var(--color-border);">
-                    <div style="font-family: var(--font-mono); font-size: 11px; color: var(--color-text-secondary);">
-[System Logs - Split Workspace]
-Session ID: 41f20
-DNS resolution mapping: localhost
-LAN status: sandbox Isolated
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </div>
+        <div class="window-content"><div class="safa-page" id="safa-main"></div></div>
       </div>
 
       <!-- ==================== WINDOW: AMINA (AI ASSISTANT) ==================== -->
@@ -1283,33 +1100,24 @@ LAN status: sandbox Isolated
         </div>
         <div class="window-content">
           <div class="amina-layout">
-            <div class="amina-messages" id="amina-chat-history">
-              <div class="amina-bubble assistant" id="amina-welcome">
-                Assalamualaikum! I am Amina, your local-first Islamic-native voice and text assistant. 
-                I run completely on-device without cloud transmission. Ask me system controls or Islamic queries.
+            <nav class="amina-suggestion-container" id="amina-nav" aria-label="Amina"></nav>
+            <div class="amina-page" id="amina-main" hidden></div>
+            <div class="amina-chat" id="amina-chat">
+              <div class="amina-messages" id="amina-chat-history" role="log" aria-live="polite"></div>
+              <div id="amina-voice-wave" class="amina-voice-wave" style="display: none; justify-content: center; align-items: center; gap: 4px; padding: 6px; background: rgba(0,0,0,0.1); border-radius: var(--r-small); margin: 0 16px;">
+                <span class="voice-wave-bar" style="height: 8px;"></span>
+                <span class="voice-wave-bar" style="height: 16px;"></span>
+                <span class="voice-wave-bar" style="height: 24px;"></span>
+                <span class="voice-wave-bar" style="height: 14px;"></span>
+                <span class="voice-wave-bar" style="height: 8px;"></span>
               </div>
-            </div>
-            
-            <!-- Voice Wave Visualizer Bars -->
-            <div id="amina-voice-wave" class="amina-voice-wave" style="display: none; justify-content: center; align-items: center; gap: 4px; padding: 6px; background: rgba(0,0,0,0.1); border-radius: var(--r-small); margin: 0 16px;">
-              <span class="voice-wave-bar" style="height: 8px;"></span>
-              <span class="voice-wave-bar" style="height: 16px;"></span>
-              <span class="voice-wave-bar" style="height: 24px;"></span>
-              <span class="voice-wave-bar" style="height: 14px;"></span>
-              <span class="voice-wave-bar" style="height: 8px;"></span>
-            </div>
-
-            <!-- Suggestion Chips Container -->
-            <div class="amina-suggestion-container" id="amina-suggestion-chips">
-              <!-- Dynamically populated -->
-            </div>
-
-            <div class="amina-input-panel">
-              <input type="text" class="amina-input" id="amina-text-input" aria-label="Message to Amina" placeholder="Type message or instruction..." onkeyup="handleAminaKeyUp(event)">
-              <div class="amina-voice-visualizer" id="amina-mic" onclick="toggleAminaVoice()">
-                <i class="ti ti-microphone"></i>
-              </div>
-              <button class="btn btn-primary" aria-label="Send" onclick="submitAminaText()" style="padding: 10px 14px; border-radius: var(--r-pill);"><i class="ti ti-send"></i></button>
+              <div class="amina-suggestion-container" id="amina-suggestion-chips"></div>
+              <select class="zakat-text-input amina-mode" id="amina-mode" aria-label="Kind of answer"></select>
+              <form class="amina-input-panel" id="amina-form">
+                <input type="text" class="amina-input" id="amina-text-input" aria-label="Message to Amina" maxlength="2000" dir="auto" autocomplete="off">
+                <button type="button" class="amina-voice-visualizer" id="amina-mic" aria-label="Speak" aria-pressed="false"><i class="ti ti-microphone" aria-hidden="true"></i></button>
+                <button type="submit" class="btn btn-primary" aria-label="Send" style="padding: 10px 14px; border-radius: var(--r-pill);"><i class="ti ti-send" aria-hidden="true"></i></button>
+              </form>
             </div>
           </div>
         </div>
@@ -1336,7 +1144,7 @@ LAN status: sandbox Isolated
                 <i class="ti ti-book-2"></i> <span id="lbl-isl-nav-quran">Quran Reader</span>
               </div>
               <div class="islamic-nav-btn" data-tab="hadith" onclick="selectIslamicSubTab('hadith')" role="tab" tabindex="0" aria-selected="false">
-                <i class="ti ti-quote"></i> <span>Hadith</span>
+                <i class="ti ti-quote"></i> <span id="lbl-isl-nav-hadith">Hadith</span>
               </div>
               <div class="islamic-nav-btn" data-tab="prayer" onclick="selectIslamicSubTab('prayer')" role="tab" tabindex="0" aria-selected="false">
                 <i class="ti ti-clock"></i> <span id="lbl-isl-nav-prayer">Prayer Times</span>
@@ -1346,6 +1154,9 @@ LAN status: sandbox Isolated
               </div>
               <div class="islamic-nav-btn" data-tab="zakat" onclick="selectIslamicSubTab('zakat')" role="tab" tabindex="0" aria-selected="false">
                 <i class="ti ti-calculator"></i> <span id="lbl-isl-nav-zakat">Zakat Calc</span>
+              </div>
+              <div class="islamic-nav-btn" data-tab="study" onclick="selectIslamicSubTab('study')" role="tab" tabindex="0" aria-selected="false">
+                <i class="ti ti-bookmark"></i> <span id="lbl-isl-nav-study"></span>
               </div>
               <div class="islamic-nav-btn" data-tab="calendar" onclick="selectIslamicSubTab('calendar')" role="tab" tabindex="0" aria-selected="false">
                 <i class="ti ti-calendar"></i> <span id="lbl-isl-nav-calendar">Calendar</span>
@@ -1582,22 +1393,22 @@ LAN status: sandbox Isolated
                       <div style="display: flex; gap: 8px;">
                         <div style="flex: 1;">
                           <label style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 2px; display: block;">Gold holdings (grams)</label>
-                          <input type="number" id="zakat-gold-grams" class="zakat-text-input" style="width: 100%; margin: 0; padding: 6px 10px; font-size: 12px;" value="24" oninput="calculateZakat()">
+                          <input type="number" id="zakat-gold-grams" class="zakat-text-input" style="width: 100%; margin: 0; padding: 6px 10px; font-size: 12px;" value="0" oninput="calculateZakat()">
                         </div>
                         <div style="flex: 1;">
                           <label style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 2px; display: block;">Silver holdings (grams)</label>
-                          <input type="number" id="zakat-silver-grams" class="zakat-text-input" style="width: 100%; margin: 0; padding: 6px 10px; font-size: 12px;" value="150" oninput="calculateZakat()">
+                          <input type="number" id="zakat-silver-grams" class="zakat-text-input" style="width: 100%; margin: 0; padding: 6px 10px; font-size: 12px;" value="0" oninput="calculateZakat()">
                         </div>
                       </div>
 
                       <div style="display: flex; gap: 8px;">
                         <div style="flex: 1;">
                           <label style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 2px; display: block;">Trade Merchandise / Inventory</label>
-                          <input type="number" id="zakat-business" class="zakat-text-input" style="width: 100%; margin: 0; padding: 6px 10px; font-size: 12px;" value="2500" oninput="calculateZakat()">
+                          <input type="number" id="zakat-business" class="zakat-text-input" style="width: 100%; margin: 0; padding: 6px 10px; font-size: 12px;" value="0" oninput="calculateZakat()">
                         </div>
                         <div style="flex: 1;">
                           <label style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 2px; display: block;">Stocks, Crypto & Funds</label>
-                          <input type="number" id="zakat-investments" class="zakat-text-input" style="width: 100%; margin: 0; padding: 6px 10px; font-size: 12px;" value="3500" oninput="calculateZakat()">
+                          <input type="number" id="zakat-investments" class="zakat-text-input" style="width: 100%; margin: 0; padding: 6px 10px; font-size: 12px;" value="0" oninput="calculateZakat()">
                         </div>
                       </div>
 
@@ -1608,7 +1419,7 @@ LAN status: sandbox Isolated
                         </div>
                         <div style="flex: 1;">
                           <label style="font-size: 11px; color: var(--color-danger); margin-bottom: 2px; display: block;">Less: Debts & Immediate Dues</label>
-                          <input type="number" id="zakat-debts" class="zakat-text-input" style="width: 100%; margin: 0; padding: 6px 10px; font-size: 12px; border-color: rgba(239, 68, 68, 0.3);" value="1000" oninput="calculateZakat()">
+                          <input type="number" id="zakat-debts" class="zakat-text-input" style="width: 100%; margin: 0; padding: 6px 10px; font-size: 12px; border-color: rgba(239, 68, 68, 0.3);" value="0" oninput="calculateZakat()">
                         </div>
                       </div>
                     </div>
@@ -1619,15 +1430,15 @@ LAN status: sandbox Isolated
                       <div class="zakat-result-box" style="width: 100%; padding: 10px; border-radius: var(--r-small);">
                         <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--color-text-secondary);">
                           <span>Net Zakatable:</span>
-                          <span id="zakat-net-worth" style="font-family: var(--font-mono); font-weight: 600;">$18,687.74</span>
+                          <span id="zakat-net-worth" style="font-family: var(--font-mono); font-weight: 600;">$0.00</span>
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2px;">
                           <span style="font-size: 11px; font-weight: 600;" id="lbl-zakat-res-nisab">Nisab Status</span>
-                          <span class="tag tag-green" id="zakat-nisab-badge" style="font-size: 10px; padding: 1px 6px;">Met (وجبت)</span>
+                          <span class="tag" id="zakat-nisab-badge" style="font-size: 10px; padding: 1px 6px;"></span>
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 6px; margin-top: 4px;">
                           <span style="font-size: 12px; font-weight: 700;" id="lbl-zakat-res-due">Zakat (2.5%)</span>
-                          <span style="font-size: 16px; font-weight: 800; color: var(--color-emerald-active); font-family: var(--font-mono);" id="zakat-due-value">$467.19</span>
+                          <span style="font-size: 16px; font-weight: 800; color: var(--color-emerald-active); font-family: var(--font-mono);" id="zakat-due-value">$0.00</span>
                         </div>
                       </div>
                       <button class="btn btn-sm btn-primary" onclick="switchZakatSubView('ledger')" style="width: 100%; font-size: 11px; padding: 5px;"><i class="ti ti-plus"></i> Record Payment</button>
@@ -1692,11 +1503,17 @@ LAN status: sandbox Isolated
                       <strong id="zakat-ledger-total-paid" style="font-family: var(--font-mono); color: var(--color-emerald-active); font-size: 12px;">$0.00</strong>
                       <span style="margin: 0 8px; color: var(--color-text-muted);">|</span>
                       <span>Remaining Obligation: </span>
-                      <strong id="zakat-ledger-remaining-due" style="font-family: var(--font-mono); color: var(--color-gold-light); font-size: 12px;">$467.19</strong>
+                      <strong id="zakat-ledger-remaining-due" style="font-family: var(--font-mono); color: var(--color-gold-light); font-size: 12px;">$0.00</strong>
                     </div>
-                    <button class="btn btn-sm" onclick="openZakatCertificate()" style="background: var(--color-gold); color: #412402; font-weight: 700; border: none; font-size: 11px;"><i class="ti ti-certificate"></i> Generate Certificate</button>
+                    <button class="btn btn-sm" onclick="openZakatCertificate()" style="background: var(--color-gold); color: #412402; font-weight: 700; border: none; font-size: 11px;"><i class="ti ti-certificate"></i> Payment record</button>
                   </div>
                 </div>
+              </div>
+
+              <!-- Tab: My worship (study.js) -->
+              <div class="islamic-tab-panel" id="isl-tab-study" style="display: none;">
+                <nav class="amina-suggestion-container" id="study-nav" aria-label="My worship"></nav>
+                <div id="study-main"></div>
               </div>
 
               <!-- Tab: Calendar -->
@@ -1894,7 +1711,7 @@ python sdk/halal_sdk.py submission my-app</div>
         </div>
 
         <!-- Terminal -->
-        <div class="dock-item" id="dock-window-terminal" onclick="openWindow('window-terminal')" tabindex="0" role="button" aria-label="Open Kalam Terminal Console">
+        <div class="dock-item" id="dock-terminal" onclick="openNativeSettings('terminal')" tabindex="0" role="button" aria-label="Open Kalam Terminal Console">
           <i class="ti ti-terminal"></i>
           <span class="dock-tooltip" id="tip-terminal">Terminal</span>
         </div>
@@ -2063,49 +1880,49 @@ python sdk/halal_sdk.py submission my-app</div>
     <div class="zakat-certificate-card">
       <div class="zakat-cert-header">
         <div class="zakat-cert-bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>
-        <div class="zakat-cert-title-en">BAYT AL-MAL • SOVEREIGN ISLAMIC TREASURY</div>
-        <div class="zakat-cert-title-ar">شهادة أداء الزكاة الشرعية الرسمية</div>
-        <div class="zakat-cert-sub">Official Certificate of Islamic Zakat Fulfillment & Disbursement</div>
+        <div class="zakat-cert-title-en">MY ZAKAT RECORD</div>
+        <div class="zakat-cert-title-ar">سجل زكاتي الشخصي</div>
+        <div class="zakat-cert-sub">Written by you on this computer. It is not an official receipt or a fatwa.</div>
       </div>
 
       <div class="zakat-cert-divider"></div>
 
       <div class="zakat-cert-meta-grid">
         <div>
-          <span class="cert-label">Certificate Ref:</span>
-          <span class="cert-val font-mono" id="cert-ref-number">HOS-ZKT-2026-8842</span>
+          <span class="cert-label">Record number:</span>
+          <span class="cert-val font-mono" id="cert-ref-number"></span>
         </div>
         <div>
           <span class="cert-label">Gregorian Date:</span>
-          <span class="cert-val font-mono" id="cert-date-gregorian">2026-09-04</span>
+          <span class="cert-val font-mono" id="cert-date-gregorian"></span>
         </div>
         <div>
           <span class="cert-label">Hijri Date:</span>
-          <span class="cert-val" id="cert-date-hijri">1448-03-22 AH</span>
+          <span class="cert-val" id="cert-date-hijri"></span>
         </div>
         <div>
           <span class="cert-label">Fulfillment Status:</span>
-          <span class="cert-val tag tag-green" id="cert-status-badge">Fulfilled (تم الأداء)</span>
+          <span class="cert-val tag tag-green" id="cert-status-badge"></span>
         </div>
       </div>
 
       <div class="zakat-cert-donor-box">
         <label for="cert-donor-name" class="cert-label">Donor Name (المزكّي):</label>
-        <input type="text" id="cert-donor-name" class="cert-donor-input" value="Anonymous Servant of Allah / فاعل خير" placeholder="Enter Donor / Organization Name">
+        <input type="text" id="cert-donor-name" class="cert-donor-input" placeholder="Enter Donor / Organization Name">
       </div>
 
       <div class="zakat-cert-financial-table">
         <div class="cert-row">
           <span>Total Net Zakatable Wealth (صافي الأموال الزكوية)</span>
-          <strong class="font-mono" id="cert-total-assets">$18,687.74</strong>
+          <strong class="font-mono" id="cert-total-assets">$0.00</strong>
         </div>
         <div class="cert-row">
           <span>Assessed Zakat Obligation Rate (النسبة الشرعية 2.5%)</span>
-          <strong class="font-mono" id="cert-zakat-due">$467.19</strong>
+          <strong class="font-mono" id="cert-zakat-due">$0.00</strong>
         </div>
         <div class="cert-row">
           <span>Total Recorded Disbursements (المبالغ المؤداة والموزعة)</span>
-          <strong class="font-mono text-emerald" id="cert-total-paid">$467.19</strong>
+          <strong class="font-mono text-emerald" id="cert-total-paid">$0.00</strong>
         </div>
         <div class="cert-row cert-row-total">
           <span>Remaining Balance Due (المتبقي في الذمة)</span>
@@ -2118,28 +1935,9 @@ python sdk/halal_sdk.py submission my-app</div>
         <div class="cert-quran-en">"Take from their wealth a charity by which you purify them and cause them increase, and invoke [Allah's blessings] upon them." (Surah At-Tawbah 9:103)</div>
       </div>
 
-      <div class="zakat-cert-signatures">
-        <div class="cert-seal">
-          <div class="seal-inner">
-            <i class="ti ti-building-bank"></i>
-            <span>BAYT AL-MAL<br>SEAL OF RECORD</span>
-          </div>
-        </div>
-        <div class="cert-sign-lines">
-          <div class="cert-sign-col">
-            <div class="sign-line"></div>
-            <span>Treasury Comptroller Verification</span>
-          </div>
-          <div class="cert-sign-col">
-            <div class="sign-line"></div>
-            <span>Ledger Cryptographic Timestamp</span>
-          </div>
-        </div>
-      </div>
-
       <div class="zakat-cert-actions no-print">
         <button class="btn btn-secondary" onclick="closeZakatCertificate()"><i class="ti ti-x"></i> Close</button>
-        <button class="btn btn-primary" onclick="printZakatCertificate()"><i class="ti ti-printer"></i> Print / Export PDF Certificate</button>
+        <button class="btn btn-primary" onclick="printZakatCertificate()"><i class="ti ti-printer"></i> Print or save as PDF</button>
       </div>
     </div>
   </div>
@@ -2166,6 +1964,9 @@ python sdk/halal_sdk.py submission my-app</div>
   <script src="access.js"></script>
   <script src="cloud-crypto.js"></script>
   <script src="cloud.js"></script>
+  <script src="amina.js"></script>
+  <script src="study.js"></script>
+  <script src="safa.js"></script>
   <script>
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {

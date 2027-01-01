@@ -121,7 +121,7 @@ const PDF = '%PDF-1.1\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Typ
     await aisha.click(`${main} [data-act="doc-share"]`);
     await aisha.check('.cloud-dialog [name="write"]');
     await dialog(aisha, { username: 'bilal' });
-    await view(bilal, 'documents');
+    await until(async () => { await view(bilal, 'documents'); return bilal.locator(`${main} [data-act="doc-open"]`).count(); }, 'the shared document');
     await bilal.click(`${main} [data-act="doc-open"]`);
     await aisha.click(`${main} [data-act="doc-open"]`);
     await Promise.all([aisha.waitForSelector(text), bilal.waitForSelector(text)]);

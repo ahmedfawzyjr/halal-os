@@ -539,7 +539,7 @@ fn status(proxy: &Proxy) -> serde_json::Value {
     serde_json::json!({
         "tor": settings.tor,
         "tor_ready": proxy.tor_ready(),
-        "blocked_domains": proxy.engine.blocked_domains.len(),
+        "blocked_domains": proxy.engine.blocked_domains.len() + proxy.engine.listed.len(),
         "parental": settings.parental.as_ref().map(|p| serde_json::json!({
             "level": p.level, "quiet_hour_start": p.quiet_hour_start, "quiet_hour_end": p.quiet_hour_end,
             "quiet_now": p.is_quiet_hour(hour), "daily_limit_minutes": p.daily_limit_minutes,

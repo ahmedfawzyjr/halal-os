@@ -101,11 +101,6 @@ const up = () => new Promise((resolve) => { http.get(`http://127.0.0.1:${PORT}/`
     await page.evaluate(() => { setHadithView('query', 'الدين النصيحة'); setHadithView('book', 'muslim'); });
     await page.waitForFunction(() => /صحيح مسلم/.test(document.getElementById('hadith-list').textContent));
   });
-  await test('the browser page searches both', async () => {
-    await page.evaluate(() => { openWindow('window-browser'); document.getElementById('browser-search-input').value = 'الصبر'; return searchBrowserQuran(); });
-    const text = await page.textContent('#browser-quran-result-pane');
-    assert.match(text, /\d+ verses/); assert.match(text, /Sahih Muslim: [1-9]/);
-  });
   await test('the daily verse is the same all day and differs the next', async () => {
     const verse = (d) => page.evaluate(async (x) => { await showDailyVerse(new Date(x)); return document.getElementById('ilm-daily-verse').textContent; }, d);
     const a = await verse('2027-01-01T01:00Z');

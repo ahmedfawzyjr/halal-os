@@ -141,7 +141,8 @@ sudo cp -r ../sdk/* "$WORKDIR/chroot/usr/share/halalos/sdk/"
 [ -f ../kernel/99-halal-hardening.sysctl.conf ] && sudo cp ../kernel/99-halal-hardening.sysctl.conf "$WORKDIR/chroot/etc/sysctl.d/"
 [ -f ../browser/chromium-policy/halal_managed_policies.json ] && sudo cp ../browser/chromium-policy/halal_managed_policies.json "$WORKDIR/chroot/etc/chromium/policies/managed/halal_os.json"
 sudo cp -r ../browser/extension "$WORKDIR/chroot/usr/share/halalos/browser-extension"
-sudo cp -r ../index.html ../index.css ../app.js ../quran.js ../system.js ../access.js ../cloud-crypto.js ../cloud.js ../system-info.js ../start.html ../start.js ../desktop-shell.js ../sw.js ../manifest.json ../favicon.svg ../locales ../assets "$WORKDIR/chroot/usr/share/halalos/desktop/"
+sudo cp -r ../browser/lists "$WORKDIR/chroot/usr/share/halalos/browser-lists"
+sudo cp -r ../index.html ../index.css ../app.js ../quran.js ../system.js ../access.js ../cloud-crypto.js ../cloud.js ../amina.js ../study.js ../safa.js ../system-info.js ../start.html ../start.js ../desktop-shell.js ../sw.js ../manifest.json ../favicon.svg ../locales ../assets "$WORKDIR/chroot/usr/share/halalos/desktop/"
 
 sudo mkdir -p "$WORKDIR/chroot/usr/share/halalos/desktop/islamic"
 # Copied, not linked: an update bundle may hold no links, and squashfs stores equal files once

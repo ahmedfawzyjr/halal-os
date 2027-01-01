@@ -696,5 +696,23 @@ class TestRealSpeech(ApiCase):
         self.assertTrue(any(v["language"] == "ar" for v in self.ok("GET", "/voice/settings")["voices"]))
 
 
+class PlainQuestions(unittest.TestCase):
+    """What people really ask, in both languages."""
+
+    def test_questions_reach_the_right_answer(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"HALAL_AI_DB_PATH": os.path.join(folder, "a.db")}):
+            engine = local_engine.AminaLocalEngine()
+            for question, action, words in (
+                    ("What time is Fajr?", "SHOW_PRAYER_TIMES", "Fajr"), ("when is asr in London", "SHOW_PRAYER_TIMES", "London"),
+                    ("متى صلاة الفجر؟", "SHOW_PRAYER_TIMES", "الفجر"), ("العصر الساعة كام", "SHOW_PRAYER_TIMES", "العصر"),
+                    ("surah fajr", "RECITATION_START", "89"), ("qibla", "OPEN_QIBLA_COMPASS", "true north"), ("اتجاه القبلة", "OPEN_QIBLA_COMPASS", "الشمال")):
+                answer = engine.execute_command(question)
+                self.assertEqual(answer["action"], action, question)
+                self.assertIn(words, answer["response"])
+            self.assertNotEqual(engine.execute_command("ماذا أقول قبل النوم")["action"], "OPEN_QIBLA_COMPASS")
+            engine.services.reminders.configure({"city": "istanbul"})
+            self.assertIn("Istanbul", engine.execute_command("prayer times")["response"])
+
+
 if __name__ == "__main__":
     unittest.main()

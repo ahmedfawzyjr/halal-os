@@ -12,6 +12,7 @@ that is sent as NDJSON.
 import base64
 import binascii
 import os
+import re
 import tempfile
 import wave
 from typing import Callable, Dict, Iterator, List, Optional, Tuple
@@ -39,6 +40,7 @@ from zakat_ledger import MissingPrice, ZakatLedger
 MAX_BODY = 1_000_000
 MAX_MEDIA_BODY = 28_000_000
 MEDIA_PATHS = ("/api/v1/voice/transcribe", "/api/v1/voice/command", "/api/v1/image/describe")
+ARABIC = re.compile(r"[\u0600-\u06ff]")
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
 APP_ORIGINS = ("tauri://localhost", "http://tauri.localhost", "https://tauri.localhost")
 
@@ -405,7 +407,7 @@ def command_shortcuts(services: Services, sentence: str) -> Optional[Dict[str, o
             result = system_control.run(*wanted)
         except ValueError as e:
             result = {"action": wanted[0], "done": False, "tool": None, "error": str(e)}
-        return {"response": "تم." if result["done"] is not False else f"تعذر التنفيذ: {result['error']}", "action": "SYSTEM_CONTROL", "data": result, "confidence": 0.95}
+        return {"response": ("Done." if not ARABIC.search(sentence) else "تم.") if result["done"] is not False else f"{'تعذر التنفيذ' if ARABIC.search(sentence) else 'That did not work'}: {result['error']}", "action": "SYSTEM_CONTROL", "data": result, "confidence": 0.95}
     text = quran_text.fold_arabic(sentence) + " " + sentence.lower()
     try:
         if "حديث اليوم" in text or "daily hadith" in text or "hadith of the day" in text:

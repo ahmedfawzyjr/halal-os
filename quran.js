@@ -253,24 +253,6 @@ async function copyHadith(id, number) {
   showInsha('Hadith copied', 'success');
 }
 
-/** The search page of the browser window: verses, then hadith for Arabic words. */
-async function searchBrowserQuran() {
-  const query = document.getElementById('browser-search-input').value.trim();
-  const pane = document.getElementById('browser-quran-result-pane');
-  if (!query) return;
-  pane.textContent = 'Searching…';
-  try {
-    let html = `<h3>Quran</h3>${verseResults(await searchQuran(query, 20), query)}`;
-    if (isArabic(query)) {
-      for (const id of ['bukhari', 'muslim']) {
-        const { book, total, results } = await findHadith(id, query, 10);
-        html += `<h3>${escapeHtml(book.name_en)}: ${total}</h3>${results.map((h) => hadithHtml(book, h)).join('')}`;
-      }
-    }
-    pane.innerHTML = html;
-  } catch (e) { console.warn(e); pane.textContent = 'The texts could not be loaded.'; }
-}
-
 /** The verse in the side panel changes each day. */
 async function showDailyVerse(date = new Date()) {
   const el = document.getElementById('ilm-daily-verse');

@@ -11,14 +11,16 @@ const script = (files, extra = []) => ({ files, languageOptions: { ecmaVersion: 
 
 module.exports = [
   { ignores: ['dist/**', '**/target/**', 'src-tauri/**', 'node_modules/**'] },
-  script(['app.js'], ['event', 'SURAH_DATA', 'loadQuranSurah', 'renderQuranVerses', 'renderHadith', 'access', 'notificationAllowed', 'setAccess', 'openNativeSettings', 'protectionText', 'toggleHighContrastMode', 'cycleUiFontScale', 'refreshSystemPanels', 'module']),
+  script(['app.js'], ['event', 'SURAH_DATA', 'loadQuranSurah', 'renderQuranVerses', 'renderHadith', 'renderStudy', 'access', 'notificationAllowed', 'setAccess', 'openNativeSettings', 'protectionText', 'toggleHighContrastMode', 'cycleUiFontScale', 'refreshSystemPanels', 'module']),
   script(['quran.js'], ['escapeHtml', 'showInsha', 'quranPlayerState', 'updateQuranPlayerControls', 'scrollVerseIntoView', 'getSavedBookmarks', 'updateBookmarksBadge', 'openWindow', 'selectIslamicSubTab']),
   script(['system.js'], ['escapeHtml', 'showInsha']),
   script(['access.js'], ['showInsha', 'settingsRow', 'settingsGroup', 'settingsButton', 'escapeHtml', 'module']),
   script(['cloud-crypto.js']),
   script(['cloud.js'], ['escapeHtml', 'showInsha', 'formatBytes', 'openNativeSettings', 'settingsGroup', 'settingsRow', 'CloudIdentity', 'cloudVault', 'cloudKeep', 'b64', 'unb64', 'utf8']),
+  script(['amina.js', 'study.js', 'safa.js'], ['escapeHtml', 'showInsha', 'openNativeSettings', 'openWindow', 'selectIslamicSubTab', 'loadQuranSurah', 'b64', 'cloudT', 'cloudEsc', 'cloudRow', 'cloudField', 'cloudButton', 'cloudEmpty', 'cloudAsk', 'cloudSize', 'cloudDate',
+    'aiApi', 'aiForm', 'aiArea', 'aiNumber', 'aiSelect', 'aiCheck', 'aiWire', 'aminaLang', 'OfflineAudioContext', 'TextDecoderStream']),
   script(['sw.js', 'start.js']),
   script(['browser/extension/*.js'], ['chrome', 'importScripts', 'call', 'PROXY', 'AI', 'dayKey', 'screenTime', 'minutes', 'cloudSignIn', 'syncBookmarks', 'localBookmarks']),
-  script(['tests/browser_*.test.js'], [...node, 'OffscreenCanvas', 'openWindow', 'closeWindow', 'selectSettingsSubTab', 'setAccess', 'showInsha', 'showInshaNotification', 'maximizeWindow', 'selectIslamicSubTab', 'quranPlayerState', 'toggleQuranTafsir', 'goToQuranPart', 'playAyahAudio', 'setHadithView', 'searchBrowserQuran', 'showDailyVerse', 'chrome', 'openReader', 'checkPrayers', 'countMinute', 'screenTime', 'cloudSignIn', 'syncBookmarks', 'localBookmarks', 'selectCloudView', 'cloudUi', 'cloudApi', 'CloudIdentity', 'cloudMerge', 'changeSystemLanguage']),
+  script(['tests/browser_*.test.js'], [...node, 'OffscreenCanvas', 'openWindow', 'closeWindow', 'selectSettingsSubTab', 'setAccess', 'showInsha', 'showInshaNotification', 'maximizeWindow', 'selectIslamicSubTab', 'quranPlayerState', 'toggleQuranTafsir', 'goToQuranPart', 'playAyahAudio', 'setHadithView', 'renderSafa', 'launchApp', 'showDailyVerse', 'chrome', 'openReader', 'checkPrayers', 'countMinute', 'screenTime', 'cloudSignIn', 'syncBookmarks', 'localBookmarks', 'selectCloudView', 'cloudUi', 'cloudApi', 'CloudIdentity', 'cloudMerge', 'changeSystemLanguage', 'nativeSettings', 'HTMLAnchorElement', 'aiApi', 'renderAmina', 'renderStudy']),
   script(['desktop-shell.js', 'system-info.js', 'build-dist.js', 'eslint.config.js', 'tests/!(browser_*).js'], node),
 ];

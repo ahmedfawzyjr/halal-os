@@ -373,7 +373,11 @@ def moderate_content(text: str) -> Dict[str, object]:
     }
 
 
-def _detect_city_from_prompt(query: str) -> Tuple[str, Dict[str, object]]:
+_PRAYERS = r"(fajr|dhuhr|zuhr|asr|maghrib|isha|الفجر|الظهر|العصر|المغرب|العشاء?)"
+_PRAYER_QUESTION = re.compile(rf"\b(when|what time|متي|امتي|وقت|موعد|ميعاد|الساعه كام)\b.*\b{_PRAYERS}\b|\b{_PRAYERS}\b.*\b(time|when|امتي|متي|الساعه كام)\b", re.I)
+
+
+def _detect_city_from_prompt(query: str, default: str = "cairo") -> Tuple[str, Dict[str, object]]:
     q_low = query.lower()
     q_norm = normalize_arabic(query)
     for key, info in WORLD_CITIES.items():
@@ -381,7 +385,7 @@ def _detect_city_from_prompt(query: str) -> Tuple[str, Dict[str, object]]:
         city_ar = normalize_arabic(str(info["name_ar"]))
         if city_en in q_low or city_ar in q_norm:
             return key, info
-    return "cairo", WORLD_CITIES["cairo"]
+    return default, WORLD_CITIES[default]
 
 
 def _extract_first_number(text: str) -> Optional[float]:
@@ -579,6 +583,8 @@ class AminaLocalEngine:
         query_strip = (query or "").strip()
         query_lower = query_strip.lower()
         query_norm = normalize_arabic(query_strip)
+        arabic = not query_strip or bool(re.search(r"[\u0600-\u06ff]", query_strip))
+        home = str(self.services.reminders.settings()["city"])
 
         # 0. Volume, brightness, Wi-Fi, home devices, weather, news, daily hadith
         shortcut = api_routes.command_shortcuts(self.services, query_strip) if query_strip else None
@@ -586,8 +592,8 @@ class AminaLocalEngine:
             return shortcut
 
         # 1. Qibla queries -> REAL spherical trigonometry calculation
-        if any(k in query_norm or k in query_lower for k in ["قبل", "qibla", "كعب"]):
-            city_key, city = _detect_city_from_prompt(query_strip)
+        if any(k in query_norm or k in query_lower for k in ["القبله", "للقبله", "قبله الصلا", "qibla", "كعب"]):
+            city_key, city = _detect_city_from_prompt(query_strip, home)
             calc = PrayerCalculationEngine(city["lat"], city["lon"], city["tz"], method=str(city["method"]), quiet=True)
             bearing = round(calc.get_qibla_direction(), 2)
             dist = round(calc.get_qibla_distance_km(), 1)
@@ -595,6 +601,7 @@ class AminaLocalEngine:
                 "response": (
                     f"اتجاه القبلة لمدينة {city['name_ar']} ({city['name']}): "
                     f"{bearing}° من الشمال الحقيقي، والمسافة إلى الكعبة المشرفة {dist} كم."
+                    if arabic else f"From {city['name']} the qibla is {bearing}° from true north; the Kaaba is {dist} km away."
                 ),
                 "action": "OPEN_QIBLA_COMPASS",
                 "data": {"city": city_key, "qibla_bearing_deg": bearing, "kaaba_distance_km": dist},
@@ -602,11 +609,9 @@ class AminaLocalEngine:
             }
 
         # 2. Prayer times -> REAL astronomical calculation + next prayer countdown
-        if any(k in query_lower or k in query_norm for k in [
-            "مواقيت", "موعد الصلا", "ميعاد الصلا", "prayer time", "اذان", "adhan",
-            "وقت الفجر", "وقت الظهر", "وقت العصر", "وقت المغرب", "وقت العشا",
-        ]):
-            city_key, city = _detect_city_from_prompt(query_strip)
+        asks_when = _PRAYER_QUESTION.search(query_norm) and not any(k in query_norm for k in ("surah", "سوره", "chapter"))
+        if asks_when or any(k in query_lower or k in query_norm for k in ["مواقيت", "موعد الصلا", "ميعاد الصلا", "prayer time", "اذان", "adhan"]):
+            city_key, city = _detect_city_from_prompt(query_strip, home)
             now, offset = city_now(city)
             calc = PrayerCalculationEngine(city["lat"], city["lon"], offset, method=str(city["method"]), quiet=True)
             schedule = calc.get_prayer_times(now)
@@ -617,6 +622,11 @@ class AminaLocalEngine:
                     f"• الفجر: {schedule['Fajr']} | الشروق: {schedule['Shuruq']} | الظهر: {schedule['Dhuhr']}\n"
                     f"• العصر: {schedule['Asr']} | المغرب: {schedule['Maghrib']} | العشاء: {schedule['Isha']}\n"
                     f"الصلاة القادمة: {nxt['name']} الساعة {nxt['time']} (متبقي {nxt['formatted_remaining']})."
+                    if arabic else
+                    f"Prayer times in {city['name']} ({now.strftime('%Y-%m-%d')}, {calc.method}):\n"
+                    f"• Fajr {schedule['Fajr']} | Sunrise {schedule['Shuruq']} | Dhuhr {schedule['Dhuhr']}\n"
+                    f"• Asr {schedule['Asr']} | Maghrib {schedule['Maghrib']} | Isha {schedule['Isha']}\n"
+                    f"Next: {nxt['name']} at {nxt['time']}, in {nxt['formatted_remaining']}."
                 ),
                 "action": "SHOW_PRAYER_TIMES",
                 "data": {"city": city_key, "method": calc.method, "prayers": schedule, "next_prayer": nxt},
@@ -668,6 +678,9 @@ class AminaLocalEngine:
                     f"حاسبة الزكاة الشرعية:\n• نصاب الذهب: {self.knowledge.ZAKAT_NISAB['gold_grams']} جم\n"
                     f"• نصاب الفضة: {self.knowledge.ZAKAT_NISAB['silver_grams']} جم\n"
                     f"• النسبة: 2.5% عند بلوغ النصاب ومرور حول هجري كامل."
+                    if arabic else
+                    f"Zakat is 2.5% of what has stayed above the nisab for a lunar year.\n• Gold nisab: {self.knowledge.ZAKAT_NISAB['gold_grams']} g\n"
+                    f"• Silver nisab: {self.knowledge.ZAKAT_NISAB['silver_grams']} g"
                 ),
                 "action": "OPEN_ZAKAT_CALCULATOR",
                 "data": self.knowledge.ZAKAT_NISAB,
@@ -722,7 +735,8 @@ class AminaLocalEngine:
                 else f"المتبقي على رمضان {ramadan['hijri_year']} هـ حوالي {ramadan['days_remaining']} يوماً."
             )
             return {
-                "response": f"التاريخ الهجري اليوم: {hijri['formatted_ar']} ({hijri['formatted_en']}). {ram_msg}",
+                "response": f"التاريخ الهجري اليوم: {hijri['formatted_ar']} ({hijri['formatted_en']}). {ram_msg}" if arabic else
+                            f"Today is {hijri['formatted_en']}. " + (f"It is day {ramadan['ramadan_day']} of Ramadan." if ramadan["in_ramadan"] else f"About {ramadan['days_remaining']} days until Ramadan {ramadan['hijri_year']}."),
                 "action": "OPEN_HIJRI_CALENDAR",
                 "data": {"hijri": hijri, "ramadan": ramadan},
                 "confidence": 0.98,
@@ -763,6 +777,9 @@ class AminaLocalEngine:
                 "وعليكم السلام ورحمة الله. أنا أمينة (محرك محلي أوفلاين). "
                 "يمكنني حساب مواقيت الصلاة الفلكية، اتجاه القبلة، التاريخ الهجري، الزكاة، "
                 "والبحث في فهرس القرآن (114 سورة) والأحاديث الصحيحة."
+                if arabic else
+                "I am Amina, and I run on this computer. I can tell prayer times, the qibla and the Hijri date, "
+                "work out zakat, and search the Quran and the hadith."
             ),
             "action": "GENERAL_NLU_RESPONSE",
             "confidence": 0.85,

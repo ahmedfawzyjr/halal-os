@@ -2,6 +2,7 @@
 @font-face{font-family:"tabler-icons";font-weight:400;font-display:block;src:url("tabler-icons.woff2") format("woff2")}
 .ti{font-family:"tabler-icons"!important;speak:none;font-style:normal;font-weight:400;font-variant:normal;text-transform:none;line-height:1;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 .ti-accessible:before{content:"\eba9"}
+.ti-alert-triangle:before{content:"\ea06"}
 .ti-align-left:before{content:"\ea09"}
 .ti-apps:before{content:"\ebb6"}
 .ti-archive:before{content:"\ea0b"}
@@ -23,6 +24,7 @@
 .ti-building-bank:before{content:"\ebe2"}
 .ti-building-mosque:before{content:"\fa57"}
 .ti-building-store:before{content:"\ea4e"}
+.ti-bulb:before{content:"\ea51"}
 .ti-calculator:before{content:"\eb80"}
 .ti-calendar:before{content:"\ea53"}
 .ti-cards:before{content:"\f510"}
@@ -36,6 +38,7 @@
 .ti-cloud-upload:before{content:"\ea75"}
 .ti-code:before{content:"\ea77"}
 .ti-code-plus:before{content:"\ee43"}
+.ti-coin:before{content:"\eb82"}
 .ti-coins:before{content:"\f65d"}
 .ti-color-swatch:before{content:"\eb61"}
 .ti-columns:before{content:"\eb83"}
@@ -129,6 +132,7 @@
 .ti-terminal-2:before{content:"\ebef"}
 .ti-text-size:before{content:"\f2b1"}
 .ti-trash:before{content:"\eb41"}
+.ti-unlink:before{content:"\eb46"}
 .ti-upload:before{content:"\eb47"}
 .ti-user:before{content:"\eb4d"}
 .ti-users:before{content:"\ebf2"}

@@ -172,7 +172,7 @@ pub fn extract_reader_mode(html: &str) -> String {
     }
     out.split_whitespace().collect::<Vec<_>>().join(" ")
 }
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::env;
 use std::fs::{self, OpenOptions};
 use std::io::Write;
@@ -388,8 +388,36 @@ pub struct SafaBrowserEngine {
     pub doh_secondary: &'static str,
     pub filter_rules: Vec<FilterRule>,
     pub blocked_domains: HashSet<String>,
+    /// Domains from the list files, with the kind of each list.
+    pub listed: HashMap<String, ListKind>,
     pub allowed_domains: HashSet<String>,
     pub audit_log_path: Option<PathBuf>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ListKind {
+    Gambling,
+    Adult,
+    Trackers,
+}
+
+impl ListKind {
+    fn named(name: &str) -> Option<Self> {
+        match name {
+            "gambling" => Some(Self::Gambling),
+            "adult" => Some(Self::Adult),
+            "trackers" => Some(Self::Trackers),
+            _ => None,
+        }
+    }
+
+    fn category(self) -> &'static str {
+        match self {
+            Self::Gambling => "Gambling/Maysir",
+            Self::Adult => "Pornography/Fahisha",
+            Self::Trackers => "Telemetry/Ad Tracker",
+        }
+    }
 }
 
 impl SafaBrowserEngine {
@@ -469,6 +497,7 @@ impl SafaBrowserEngine {
             doh_secondary: "https://dns-family.adguard.com/dns-query",
             filter_rules,
             blocked_domains,
+            listed: HashMap::new(),
             allowed_domains: HashSet::new(),
             audit_log_path: None,
         }
@@ -492,6 +521,40 @@ impl SafaBrowserEngine {
             });
         }
         Ok(())
+    }
+
+    /// Reads `<kind>.txt` and `<kind>-<anything>.txt` from a folder, one domain
+    /// per line. See tools/vendor_filter_lists.py.
+    pub fn load_lists(&mut self, dir: &str) -> Result<(), String> {
+        let entries = fs::read_dir(dir).map_err(|e| format!("{}: {}", dir, e))?;
+        for path in entries.flatten().map(|e| e.path()) {
+            let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+            let Some(kind) = name
+                .strip_suffix(".txt")
+                .and_then(|n| ListKind::named(n.split('-').next().unwrap_or("")))
+            else {
+                continue;
+            };
+            let text = fs::read_to_string(&path).map_err(|e| format!("{}: {}", name, e))?;
+            self.listed.extend(
+                text.lines()
+                    .map(str::trim)
+                    .filter(|l| !l.is_empty() && !l.starts_with('#'))
+                    .map(|l| (l.to_lowercase(), kind)),
+            );
+        }
+        Ok(())
+    }
+
+    /// The list that holds `host` or a domain above it.
+    fn list_of(&self, host: &str) -> Option<(&str, ListKind)> {
+        let mut rest = host.trim_end_matches('.');
+        loop {
+            if let Some((domain, kind)) = self.listed.get_key_value(rest) {
+                return Some((domain, *kind));
+            }
+            rest = rest.split_once('.')?.1;
+        }
     }
 
     pub fn host_matches(host: &str, domain: &str) -> bool {
@@ -539,6 +602,12 @@ impl SafaBrowserEngine {
                     format!("Blocked domain matching {}", blocked),
                 ));
             }
+        }
+        if let Some((domain, kind)) = self.list_of(&host) {
+            return Err((
+                kind.category().into(),
+                format!("Blocked domain matching {}", domain),
+            ));
         }
         let target_parts = format!(
             "{} {} {}",
@@ -617,7 +686,7 @@ fn flag_val(args: &[String], key: &str) -> Option<String> {
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
-        println!("safa-browser v2.0.0 — --status | --inspect <url> [--json] | --proxy [--listen addr] | --doh-encode <domain> | --parental-init <file> --pin <pin> [--level family] | --parental-check <file> <url> | --bookmark-add <file> <title> <url> | --bookmark-list <file>");
+        println!("safa-browser v2.0.0 — --status | --inspect <url> [--json] [--lists dir] | --proxy [--listen addr] [--lists dir] | --doh-encode <domain> | --parental-init <file> --pin <pin> [--level family] | --parental-check <file> <url> | --bookmark-add <file> <title> <url> | --bookmark-list <file>");
         return;
     }
 
@@ -626,6 +695,12 @@ fn main() {
         if let Err(e) = engine.load_custom_rules(&rp) {
             eprintln!("Error: {}", e);
             std::process::exit(1);
+        }
+    }
+    if let Some(dir) = flag_val(&args, "--lists") {
+        if let Err(e) = engine.load_lists(&dir) {
+            // The built-in rules still work, and no filter at all would be worse.
+            eprintln!("Error: {}", e);
         }
     }
     if let Some(ap) = flag_val(&args, "--audit-log") {
@@ -637,7 +712,7 @@ fn main() {
             println!(
                 "safa-browser v2.0.0 | DoH={} | BlockedDomains={} | KeywordRules={}",
                 engine.doh_primary,
-                engine.blocked_domains.len(),
+                engine.blocked_domains.len() + engine.listed.len(),
                 engine.filter_rules.len()
             );
         }
@@ -965,5 +1040,31 @@ mod tests {
         let clean = extract_reader_mode(html);
         assert!(clean.contains("Salaam") && clean.contains("Read Quran daily."));
         assert!(!clean.contains("MENU") && !clean.contains("evil()") && !clean.contains("Ads"));
+    }
+
+    #[test]
+    fn lists_cover_subdomains_and_nothing_else() {
+        let mut eng = SafaBrowserEngine::new();
+        eng.load_lists(concat!(env!("CARGO_MANIFEST_DIR"), "/lists"))
+            .unwrap();
+        assert!(eng.listed.len() > 50_000);
+        for url in [
+            "https://www.bet365.com/",
+            "https://pokerstars.com",
+            "http://m.pornhub.com/x",
+        ] {
+            assert!(eng.inspect_url(url).is_err(), "{}", url);
+        }
+        for url in [
+            "https://quran.com",
+            "https://islamqa.info/ar",
+            "https://github.com/a/b",
+            "https://www.youtube.com/",
+            "https://ar.wikipedia.org",
+            "https://duckduckgo.com/?q=zakat",
+            "https://mybet365.com.example",
+        ] {
+            assert_eq!(eng.inspect_url(url), Ok(true), "{}", url);
+        }
     }
 }

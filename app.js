@@ -3585,6 +3585,7 @@ function toggleQiblaGyro() {
 
     if (window.DeviceOrientationEvent) {
       window.addEventListener('deviceorientation', handleOrientationEvent, true);
+      window.addEventListener('deviceorientationabsolute', handleOrientationEvent, true);
       showInsha('📱 Device Orientation Sensor engaged', 'info');
     } else {
       showInsha('Orientation Sensor not available in environment', 'warning');
@@ -3593,13 +3594,15 @@ function toggleQiblaGyro() {
     if (btn) btn.classList.remove('active');
     if (txt) txt.textContent = 'Sensor';
     window.removeEventListener('deviceorientation', handleOrientationEvent, true);
+    window.removeEventListener('deviceorientationabsolute', handleOrientationEvent, true);
     showInsha('Orientation Sensor disengaged', 'info');
   }
 }
 
 function handleOrientationEvent(e) {
   if (!qiblaState.isGyroActive) return;
-  const compassHeading = e.webkitCompassHeading || (360 - e.alpha);
+  if (e.webkitCompassHeading === undefined && !e.absolute) return; // a relative angle says nothing about north
+  const compassHeading = e.webkitCompassHeading ?? (360 - e.alpha);
   if (compassHeading !== undefined && !isNaN(compassHeading)) {
     const relativeAngle = (qiblaState.bearing - compassHeading + 360) % 360;
     const needle = document.getElementById('qibla-needle');
